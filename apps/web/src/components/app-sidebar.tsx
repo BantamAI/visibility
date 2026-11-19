@@ -5,9 +5,11 @@ import {
 	IconBuildings,
 	IconCalendarDollar,
 	IconChartBar,
+	IconClipboardCheck,
 	IconCode,
 	IconCpu,
 	IconDashboard,
+	IconFileDescription,
 	IconKey,
 	IconLink,
 	IconListDetails,
@@ -89,6 +91,11 @@ function brandGroups(organization: OrganizationSummary, brand: BrandWithPrompts)
 				icon: IconMapPins,
 			},
 			{
+				title: "Fact Accuracy",
+				link: { to: "/app/org/$org/brand/$brand/fact-accuracy", params },
+				icon: IconClipboardCheck,
+			},
+			{
 				title: "Share of Voice",
 				link: { to: "/app/org/$org/brand/$brand/share-of-voice", params },
 				icon: IconSpeakerphone,
@@ -134,6 +141,11 @@ function brandGroups(organization: OrganizationSummary, brand: BrandWithPrompts)
 					title: "Place IDs",
 					link: { to: "/app/org/$org/brand/$brand/settings/place-ids", params },
 					icon: IconMapPinCheck,
+				},
+				{
+					title: "Business Facts",
+					link: { to: "/app/org/$org/brand/$brand/settings/business-facts", params },
+					icon: IconFileDescription,
 				},
 				{
 					title: "Local Competitors",

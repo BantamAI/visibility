@@ -85,6 +85,7 @@ import { Route as ApiV1PromptsPromptIdRunsRunIdRouteImport } from './routes/api/
 import { Route as AuthedAppOrgOrgBrandBrandIndexRouteImport } from './routes/_authed/app/org/$org/brand/$brand/index'
 import { Route as AuthedAppOrgOrgBrandBrandSplatRouteImport } from './routes/_authed/app/org/$org/brand/$brand/$'
 import { Route as AuthedAppOrgOrgBrandBrandCitationsRouteImport } from './routes/_authed/app/org/$org/brand/$brand/citations'
+import { Route as AuthedAppOrgOrgBrandBrandFactAccuracyRouteImport } from './routes/_authed/app/org/$org/brand/$brand/fact-accuracy'
 import { Route as AuthedAppOrgOrgBrandBrandLocalVisibilityRouteImport } from './routes/_authed/app/org/$org/brand/$brand/local-visibility'
 import { Route as AuthedAppOrgOrgBrandBrandOpportunitiesRouteImport } from './routes/_authed/app/org/$org/brand/$brand/opportunities'
 import { Route as AuthedAppOrgOrgBrandBrandQueryFanOutRouteImport } from './routes/_authed/app/org/$org/brand/$brand/query-fan-out'
@@ -97,6 +98,7 @@ import { Route as AuthedAppOrgOrgBrandBrandPromptsPromptIdRouteImport } from './
 import { Route as AuthedAppOrgOrgBrandBrandPromptsEditRouteImport } from './routes/_authed/app/org/$org/brand/$brand/prompts/edit'
 import { Route as AuthedAppOrgOrgBrandBrandSettingsIndexRouteImport } from './routes/_authed/app/org/$org/brand/$brand/settings/index'
 import { Route as AuthedAppOrgOrgBrandBrandSettingsBrandRouteImport } from './routes/_authed/app/org/$org/brand/$brand/settings/brand'
+import { Route as AuthedAppOrgOrgBrandBrandSettingsBusinessFactsRouteImport } from './routes/_authed/app/org/$org/brand/$brand/settings/business-facts'
 import { Route as AuthedAppOrgOrgBrandBrandSettingsCompetitorsRouteImport } from './routes/_authed/app/org/$org/brand/$brand/settings/competitors'
 import { Route as AuthedAppOrgOrgBrandBrandSettingsLlmsRouteImport } from './routes/_authed/app/org/$org/brand/$brand/settings/llms'
 import { Route as AuthedAppOrgOrgBrandBrandSettingsLocalCompetitorsRouteImport } from './routes/_authed/app/org/$org/brand/$brand/settings/local-competitors'
@@ -516,6 +518,12 @@ const AuthedAppOrgOrgBrandBrandCitationsRoute =
     path: '/citations',
     getParentRoute: () => AuthedAppOrgOrgBrandBrandRoute,
   } as any)
+const AuthedAppOrgOrgBrandBrandFactAccuracyRoute =
+  AuthedAppOrgOrgBrandBrandFactAccuracyRouteImport.update({
+    id: '/fact-accuracy',
+    path: '/fact-accuracy',
+    getParentRoute: () => AuthedAppOrgOrgBrandBrandRoute,
+  } as any)
 const AuthedAppOrgOrgBrandBrandLocalVisibilityRoute =
   AuthedAppOrgOrgBrandBrandLocalVisibilityRouteImport.update({
     id: '/local-visibility',
@@ -586,6 +594,12 @@ const AuthedAppOrgOrgBrandBrandSettingsBrandRoute =
   AuthedAppOrgOrgBrandBrandSettingsBrandRouteImport.update({
     id: '/settings/brand',
     path: '/settings/brand',
+    getParentRoute: () => AuthedAppOrgOrgBrandBrandRoute,
+  } as any)
+const AuthedAppOrgOrgBrandBrandSettingsBusinessFactsRoute =
+  AuthedAppOrgOrgBrandBrandSettingsBusinessFactsRouteImport.update({
+    id: '/settings/business-facts',
+    path: '/settings/business-facts',
     getParentRoute: () => AuthedAppOrgOrgBrandBrandRoute,
   } as any)
 const AuthedAppOrgOrgBrandBrandSettingsCompetitorsRoute =
@@ -712,6 +726,7 @@ export interface FileRoutesByFullPath {
   '/api/v1/prompts/$promptId/runs/': typeof ApiV1PromptsPromptIdRunsIndexRoute
   '/app/org/$org/brand/$brand/$': typeof AuthedAppOrgOrgBrandBrandSplatRoute
   '/app/org/$org/brand/$brand/citations': typeof AuthedAppOrgOrgBrandBrandCitationsRoute
+  '/app/org/$org/brand/$brand/fact-accuracy': typeof AuthedAppOrgOrgBrandBrandFactAccuracyRoute
   '/app/org/$org/brand/$brand/local-visibility': typeof AuthedAppOrgOrgBrandBrandLocalVisibilityRoute
   '/app/org/$org/brand/$brand/opportunities': typeof AuthedAppOrgOrgBrandBrandOpportunitiesRoute
   '/app/org/$org/brand/$brand/query-fan-out': typeof AuthedAppOrgOrgBrandBrandQueryFanOutRoute
@@ -723,6 +738,7 @@ export interface FileRoutesByFullPath {
   '/app/org/$org/brand/$brand/prompts/$promptId': typeof AuthedAppOrgOrgBrandBrandPromptsPromptIdRoute
   '/app/org/$org/brand/$brand/prompts/edit': typeof AuthedAppOrgOrgBrandBrandPromptsEditRoute
   '/app/org/$org/brand/$brand/settings/brand': typeof AuthedAppOrgOrgBrandBrandSettingsBrandRoute
+  '/app/org/$org/brand/$brand/settings/business-facts': typeof AuthedAppOrgOrgBrandBrandSettingsBusinessFactsRoute
   '/app/org/$org/brand/$brand/settings/competitors': typeof AuthedAppOrgOrgBrandBrandSettingsCompetitorsRoute
   '/app/org/$org/brand/$brand/settings/llms': typeof AuthedAppOrgOrgBrandBrandSettingsLlmsRoute
   '/app/org/$org/brand/$brand/settings/local-competitors': typeof AuthedAppOrgOrgBrandBrandSettingsLocalCompetitorsRoute
@@ -803,6 +819,7 @@ export interface FileRoutesByTo {
   '/api/v1/prompts/$promptId/runs': typeof ApiV1PromptsPromptIdRunsIndexRoute
   '/app/org/$org/brand/$brand/$': typeof AuthedAppOrgOrgBrandBrandSplatRoute
   '/app/org/$org/brand/$brand/citations': typeof AuthedAppOrgOrgBrandBrandCitationsRoute
+  '/app/org/$org/brand/$brand/fact-accuracy': typeof AuthedAppOrgOrgBrandBrandFactAccuracyRoute
   '/app/org/$org/brand/$brand/local-visibility': typeof AuthedAppOrgOrgBrandBrandLocalVisibilityRoute
   '/app/org/$org/brand/$brand/opportunities': typeof AuthedAppOrgOrgBrandBrandOpportunitiesRoute
   '/app/org/$org/brand/$brand/query-fan-out': typeof AuthedAppOrgOrgBrandBrandQueryFanOutRoute
@@ -814,6 +831,7 @@ export interface FileRoutesByTo {
   '/app/org/$org/brand/$brand/prompts/$promptId': typeof AuthedAppOrgOrgBrandBrandPromptsPromptIdRoute
   '/app/org/$org/brand/$brand/prompts/edit': typeof AuthedAppOrgOrgBrandBrandPromptsEditRoute
   '/app/org/$org/brand/$brand/settings/brand': typeof AuthedAppOrgOrgBrandBrandSettingsBrandRoute
+  '/app/org/$org/brand/$brand/settings/business-facts': typeof AuthedAppOrgOrgBrandBrandSettingsBusinessFactsRoute
   '/app/org/$org/brand/$brand/settings/competitors': typeof AuthedAppOrgOrgBrandBrandSettingsCompetitorsRoute
   '/app/org/$org/brand/$brand/settings/llms': typeof AuthedAppOrgOrgBrandBrandSettingsLlmsRoute
   '/app/org/$org/brand/$brand/settings/local-competitors': typeof AuthedAppOrgOrgBrandBrandSettingsLocalCompetitorsRoute
@@ -902,6 +920,7 @@ export interface FileRoutesById {
   '/api/v1/prompts/$promptId/runs/': typeof ApiV1PromptsPromptIdRunsIndexRoute
   '/_authed/app/org/$org/brand/$brand/$': typeof AuthedAppOrgOrgBrandBrandSplatRoute
   '/_authed/app/org/$org/brand/$brand/citations': typeof AuthedAppOrgOrgBrandBrandCitationsRoute
+  '/_authed/app/org/$org/brand/$brand/fact-accuracy': typeof AuthedAppOrgOrgBrandBrandFactAccuracyRoute
   '/_authed/app/org/$org/brand/$brand/local-visibility': typeof AuthedAppOrgOrgBrandBrandLocalVisibilityRoute
   '/_authed/app/org/$org/brand/$brand/opportunities': typeof AuthedAppOrgOrgBrandBrandOpportunitiesRoute
   '/_authed/app/org/$org/brand/$brand/query-fan-out': typeof AuthedAppOrgOrgBrandBrandQueryFanOutRoute
@@ -913,6 +932,7 @@ export interface FileRoutesById {
   '/_authed/app/org/$org/brand/$brand/prompts/$promptId': typeof AuthedAppOrgOrgBrandBrandPromptsPromptIdRoute
   '/_authed/app/org/$org/brand/$brand/prompts/edit': typeof AuthedAppOrgOrgBrandBrandPromptsEditRoute
   '/_authed/app/org/$org/brand/$brand/settings/brand': typeof AuthedAppOrgOrgBrandBrandSettingsBrandRoute
+  '/_authed/app/org/$org/brand/$brand/settings/business-facts': typeof AuthedAppOrgOrgBrandBrandSettingsBusinessFactsRoute
   '/_authed/app/org/$org/brand/$brand/settings/competitors': typeof AuthedAppOrgOrgBrandBrandSettingsCompetitorsRoute
   '/_authed/app/org/$org/brand/$brand/settings/llms': typeof AuthedAppOrgOrgBrandBrandSettingsLlmsRoute
   '/_authed/app/org/$org/brand/$brand/settings/local-competitors': typeof AuthedAppOrgOrgBrandBrandSettingsLocalCompetitorsRoute
@@ -1001,6 +1021,7 @@ export interface FileRouteTypes {
     | '/api/v1/prompts/$promptId/runs/'
     | '/app/org/$org/brand/$brand/$'
     | '/app/org/$org/brand/$brand/citations'
+    | '/app/org/$org/brand/$brand/fact-accuracy'
     | '/app/org/$org/brand/$brand/local-visibility'
     | '/app/org/$org/brand/$brand/opportunities'
     | '/app/org/$org/brand/$brand/query-fan-out'
@@ -1012,6 +1033,7 @@ export interface FileRouteTypes {
     | '/app/org/$org/brand/$brand/prompts/$promptId'
     | '/app/org/$org/brand/$brand/prompts/edit'
     | '/app/org/$org/brand/$brand/settings/brand'
+    | '/app/org/$org/brand/$brand/settings/business-facts'
     | '/app/org/$org/brand/$brand/settings/competitors'
     | '/app/org/$org/brand/$brand/settings/llms'
     | '/app/org/$org/brand/$brand/settings/local-competitors'
@@ -1092,6 +1114,7 @@ export interface FileRouteTypes {
     | '/api/v1/prompts/$promptId/runs'
     | '/app/org/$org/brand/$brand/$'
     | '/app/org/$org/brand/$brand/citations'
+    | '/app/org/$org/brand/$brand/fact-accuracy'
     | '/app/org/$org/brand/$brand/local-visibility'
     | '/app/org/$org/brand/$brand/opportunities'
     | '/app/org/$org/brand/$brand/query-fan-out'
@@ -1103,6 +1126,7 @@ export interface FileRouteTypes {
     | '/app/org/$org/brand/$brand/prompts/$promptId'
     | '/app/org/$org/brand/$brand/prompts/edit'
     | '/app/org/$org/brand/$brand/settings/brand'
+    | '/app/org/$org/brand/$brand/settings/business-facts'
     | '/app/org/$org/brand/$brand/settings/competitors'
     | '/app/org/$org/brand/$brand/settings/llms'
     | '/app/org/$org/brand/$brand/settings/local-competitors'
@@ -1190,6 +1214,7 @@ export interface FileRouteTypes {
     | '/api/v1/prompts/$promptId/runs/'
     | '/_authed/app/org/$org/brand/$brand/$'
     | '/_authed/app/org/$org/brand/$brand/citations'
+    | '/_authed/app/org/$org/brand/$brand/fact-accuracy'
     | '/_authed/app/org/$org/brand/$brand/local-visibility'
     | '/_authed/app/org/$org/brand/$brand/opportunities'
     | '/_authed/app/org/$org/brand/$brand/query-fan-out'
@@ -1201,6 +1226,7 @@ export interface FileRouteTypes {
     | '/_authed/app/org/$org/brand/$brand/prompts/$promptId'
     | '/_authed/app/org/$org/brand/$brand/prompts/edit'
     | '/_authed/app/org/$org/brand/$brand/settings/brand'
+    | '/_authed/app/org/$org/brand/$brand/settings/business-facts'
     | '/_authed/app/org/$org/brand/$brand/settings/competitors'
     | '/_authed/app/org/$org/brand/$brand/settings/llms'
     | '/_authed/app/org/$org/brand/$brand/settings/local-competitors'
@@ -1787,6 +1813,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthedAppOrgOrgBrandBrandCitationsRouteImport
       parentRoute: typeof AuthedAppOrgOrgBrandBrandRoute
     }
+    '/_authed/app/org/$org/brand/$brand/fact-accuracy': {
+      id: '/_authed/app/org/$org/brand/$brand/fact-accuracy'
+      path: '/fact-accuracy'
+      fullPath: '/app/org/$org/brand/$brand/fact-accuracy'
+      preLoaderRoute: typeof AuthedAppOrgOrgBrandBrandFactAccuracyRouteImport
+      parentRoute: typeof AuthedAppOrgOrgBrandBrandRoute
+    }
     '/_authed/app/org/$org/brand/$brand/local-visibility': {
       id: '/_authed/app/org/$org/brand/$brand/local-visibility'
       path: '/local-visibility'
@@ -1869,6 +1902,13 @@ declare module '@tanstack/react-router' {
       path: '/settings/brand'
       fullPath: '/app/org/$org/brand/$brand/settings/brand'
       preLoaderRoute: typeof AuthedAppOrgOrgBrandBrandSettingsBrandRouteImport
+      parentRoute: typeof AuthedAppOrgOrgBrandBrandRoute
+    }
+    '/_authed/app/org/$org/brand/$brand/settings/business-facts': {
+      id: '/_authed/app/org/$org/brand/$brand/settings/business-facts'
+      path: '/settings/business-facts'
+      fullPath: '/app/org/$org/brand/$brand/settings/business-facts'
+      preLoaderRoute: typeof AuthedAppOrgOrgBrandBrandSettingsBusinessFactsRouteImport
       parentRoute: typeof AuthedAppOrgOrgBrandBrandRoute
     }
     '/_authed/app/org/$org/brand/$brand/settings/competitors': {
@@ -1977,6 +2017,7 @@ const AuthedAppOrgOrgSettingsRouteWithChildren =
 interface AuthedAppOrgOrgBrandBrandRouteChildren {
   AuthedAppOrgOrgBrandBrandSplatRoute: typeof AuthedAppOrgOrgBrandBrandSplatRoute
   AuthedAppOrgOrgBrandBrandCitationsRoute: typeof AuthedAppOrgOrgBrandBrandCitationsRoute
+  AuthedAppOrgOrgBrandBrandFactAccuracyRoute: typeof AuthedAppOrgOrgBrandBrandFactAccuracyRoute
   AuthedAppOrgOrgBrandBrandLocalVisibilityRoute: typeof AuthedAppOrgOrgBrandBrandLocalVisibilityRoute
   AuthedAppOrgOrgBrandBrandOpportunitiesRoute: typeof AuthedAppOrgOrgBrandBrandOpportunitiesRoute
   AuthedAppOrgOrgBrandBrandQueryFanOutRoute: typeof AuthedAppOrgOrgBrandBrandQueryFanOutRoute
@@ -1988,6 +2029,7 @@ interface AuthedAppOrgOrgBrandBrandRouteChildren {
   AuthedAppOrgOrgBrandBrandPromptsPromptIdRoute: typeof AuthedAppOrgOrgBrandBrandPromptsPromptIdRoute
   AuthedAppOrgOrgBrandBrandPromptsEditRoute: typeof AuthedAppOrgOrgBrandBrandPromptsEditRoute
   AuthedAppOrgOrgBrandBrandSettingsBrandRoute: typeof AuthedAppOrgOrgBrandBrandSettingsBrandRoute
+  AuthedAppOrgOrgBrandBrandSettingsBusinessFactsRoute: typeof AuthedAppOrgOrgBrandBrandSettingsBusinessFactsRoute
   AuthedAppOrgOrgBrandBrandSettingsCompetitorsRoute: typeof AuthedAppOrgOrgBrandBrandSettingsCompetitorsRoute
   AuthedAppOrgOrgBrandBrandSettingsLlmsRoute: typeof AuthedAppOrgOrgBrandBrandSettingsLlmsRoute
   AuthedAppOrgOrgBrandBrandSettingsLocalCompetitorsRoute: typeof AuthedAppOrgOrgBrandBrandSettingsLocalCompetitorsRoute
@@ -2005,6 +2047,8 @@ const AuthedAppOrgOrgBrandBrandRouteChildren: AuthedAppOrgOrgBrandBrandRouteChil
     AuthedAppOrgOrgBrandBrandSplatRoute: AuthedAppOrgOrgBrandBrandSplatRoute,
     AuthedAppOrgOrgBrandBrandCitationsRoute:
       AuthedAppOrgOrgBrandBrandCitationsRoute,
+    AuthedAppOrgOrgBrandBrandFactAccuracyRoute:
+      AuthedAppOrgOrgBrandBrandFactAccuracyRoute,
     AuthedAppOrgOrgBrandBrandLocalVisibilityRoute:
       AuthedAppOrgOrgBrandBrandLocalVisibilityRoute,
     AuthedAppOrgOrgBrandBrandOpportunitiesRoute:
@@ -2026,6 +2070,8 @@ const AuthedAppOrgOrgBrandBrandRouteChildren: AuthedAppOrgOrgBrandBrandRouteChil
       AuthedAppOrgOrgBrandBrandPromptsEditRoute,
     AuthedAppOrgOrgBrandBrandSettingsBrandRoute:
       AuthedAppOrgOrgBrandBrandSettingsBrandRoute,
+    AuthedAppOrgOrgBrandBrandSettingsBusinessFactsRoute:
+      AuthedAppOrgOrgBrandBrandSettingsBusinessFactsRoute,
     AuthedAppOrgOrgBrandBrandSettingsCompetitorsRoute:
       AuthedAppOrgOrgBrandBrandSettingsCompetitorsRoute,
     AuthedAppOrgOrgBrandBrandSettingsLlmsRoute:
