@@ -1,7 +1,13 @@
 import { db } from "@workspace/lib/db/db";
 import { and, eq, isNull } from "drizzle-orm";
 import { e164 } from "../answer-businesses/card";
-import { businessContacts, type SubjectFactsRecord, subjectFacts, subjectServiceAreas, subjectServices } from "../schema";
+import {
+	businessContacts,
+	type SubjectFactsRecord,
+	subjectFacts,
+	subjectServiceAreas,
+	subjectServices,
+} from "../schema";
 import {
 	type BusinessFacts,
 	clockTime,

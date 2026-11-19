@@ -131,46 +131,56 @@ const bare = (text: string) => text.toLowerCase().replace(/[^\p{L}\p{N}]+/gu, ""
 
 const STATE = /^[A-Za-z]{2}$/;
 
-function claimOf(raw: ExtractedClaims["claims"][number]): FactClaim | null {
-	switch (raw.kind) {
-		case "hours": {
-			const opens = clockTime(raw.opens);
-			const closes = clockTime(raw.closes);
-			const days = WEEKDAYS.filter((day) => raw.days.includes(day));
-			if (raw.roundTheClock) return { kind: "hours", days, open: true, opens: null, closes: null, roundTheClock: true };
-			if (!raw.affirms) return days.length > 0 ? { kind: "hours", days, open: false, opens: null, closes: null, roundTheClock: false } : null;
-			if (!opens && !closes && days.length === 0) return null;
-			return { kind: "hours", days, open: true, opens, closes, roundTheClock: false };
-		}
-		case "phone": {
-			const phone = e164(raw.phone);
-			return phone ? { kind: "phone", phone } : null;
-		}
-		case "service_area": {
-			const city = textOrNull(raw.city);
-			const state = textOrNull(raw.state);
-			return city
-				? { kind: "service_area", city, state: state && STATE.test(state) ? state.toUpperCase() : null, serves: raw.affirms }
-				: null;
-		}
-		case "service": {
-			const service = textOrNull(raw.service);
-			return service ? { kind: "service", service, offers: raw.affirms } : null;
-		}
-		case "licensed":
-			return { kind: "licensed", licensed: raw.affirms, licenseNumber: textOrNull(raw.licenseNumber) };
-		case "insured":
-			return { kind: "insured", insured: raw.affirms };
-		case "status":
-			return raw.status ? { kind: "status", status: raw.status } : null;
-		case "price": {
-			const low = raw.priceLow ?? raw.priceHigh;
-			if (low === null || !(low >= 0)) return null;
-			const high = raw.priceHigh !== null && raw.priceHigh > low ? raw.priceHigh : null;
-			return { kind: "price", service: textOrNull(raw.service), low, high };
-		}
-	}
+type RawClaim = ExtractedClaims["claims"][number];
+
+function hoursOf(raw: RawClaim): FactClaim | null {
+	const opens = clockTime(raw.opens);
+	const closes = clockTime(raw.closes);
+	const days = WEEKDAYS.filter((day) => raw.days.includes(day));
+	if (raw.roundTheClock) return { kind: "hours", days, open: true, opens: null, closes: null, roundTheClock: true };
+	if (!raw.affirms)
+		return days.length > 0
+			? { kind: "hours", days, open: false, opens: null, closes: null, roundTheClock: false }
+			: null;
+	if (!opens && !closes && days.length === 0) return null;
+	return { kind: "hours", days, open: true, opens, closes, roundTheClock: false };
 }
+
+function serviceAreaOf(raw: RawClaim): FactClaim | null {
+	const city = textOrNull(raw.city);
+	const state = textOrNull(raw.state);
+	if (!city) return null;
+	return {
+		kind: "service_area",
+		city,
+		state: state && STATE.test(state) ? state.toUpperCase() : null,
+		serves: raw.affirms,
+	};
+}
+
+function priceOf(raw: RawClaim): FactClaim | null {
+	const low = raw.priceLow ?? raw.priceHigh;
+	if (low === null || !(low >= 0)) return null;
+	const high = raw.priceHigh !== null && raw.priceHigh > low ? raw.priceHigh : null;
+	return { kind: "price", service: textOrNull(raw.service), low, high };
+}
+
+const CLAIM_READERS: Record<FactKind, (raw: RawClaim) => FactClaim | null> = {
+	hours: hoursOf,
+	phone: (raw) => {
+		const phone = e164(raw.phone);
+		return phone ? { kind: "phone", phone } : null;
+	},
+	service_area: serviceAreaOf,
+	service: (raw) => {
+		const service = textOrNull(raw.service);
+		return service ? { kind: "service", service, offers: raw.affirms } : null;
+	},
+	licensed: (raw) => ({ kind: "licensed", licensed: raw.affirms, licenseNumber: textOrNull(raw.licenseNumber) }),
+	insured: (raw) => ({ kind: "insured", insured: raw.affirms }),
+	status: (raw) => (raw.status ? { kind: "status", status: raw.status } : null),
+	price: priceOf,
+};
 
 /**
  * The model's claims, kept only when their passage is the answer's own words, so a claim the model
@@ -184,7 +194,7 @@ export function claimsFrom(extracted: ExtractedClaims, answer: string, citedUrls
 	for (const raw of extracted.claims) {
 		const passage = textOrNull(raw.passage);
 		if (!passage || !answerBare.includes(bare(passage)) || bare(passage) === "") continue;
-		const claim = claimOf(raw);
+		const claim = CLAIM_READERS[raw.kind](raw);
 		if (!claim) continue;
 		const key = JSON.stringify(claim);
 		if (seen.has(key)) continue;

@@ -1,4 +1,4 @@
-export { type Checked, type CheckContext, checkClaim, describeClaim, sameService, type Verdict } from "./compare";
+export { type CheckContext, type Checked, checkClaim, describeClaim, sameService, type Verdict } from "./compare";
 export {
 	brandedPrompt,
 	CLAIM_EXTRACTIONS_PER_DAY,

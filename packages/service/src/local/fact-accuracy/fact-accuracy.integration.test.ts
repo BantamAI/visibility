@@ -21,7 +21,7 @@ import {
 import { withSubject } from "../tenancy";
 import { CLAIMS_USAGE_EVENT, type ExtractClaims, extractFactClaims } from "./derive";
 import { type ExtractedClaims, FACT_CLAIMS_VERSION } from "./extract";
-import { type FactsInput, saveEnteredFacts, SubjectFactsError } from "./record";
+import { type FactsInput, SubjectFactsError, saveEnteredFacts } from "./record";
 import { factAccuracy } from "./report";
 
 const ORG = "fact-accuracy-test-org";
@@ -121,7 +121,13 @@ async function saveRun(promptId: string, text: string): Promise<string> {
 		runId: run.id,
 		subjectId: S,
 		pointId: crypto.randomUUID(),
-		requestedLocation: { pointId: "p", latitude: 35.78, longitude: -78.64, country: "US", timezone: "America/New_York" },
+		requestedLocation: {
+			pointId: "p",
+			latitude: 35.78,
+			longitude: -78.64,
+			country: "US",
+			timezone: "America/New_York",
+		},
 		locationMethod: "geo_coordinate",
 		fidelityTier: "T1",
 	});
@@ -141,7 +147,9 @@ async function saveRun(promptId: string, text: string): Promise<string> {
 
 const extract = () => withSubject(S, () => extractFactClaims(extractor, S, 10));
 const report = () =>
-	withSubject(S, () => factAccuracy(S, { since: new Date(Date.now() - 86_400_000), until: new Date(Date.now() + 60_000) }));
+	withSubject(S, () =>
+		factAccuracy(S, { since: new Date(Date.now() - 86_400_000), until: new Date(Date.now() + 60_000) }),
+	);
 
 async function cleanUp() {
 	await owner.delete(refUsPlaces).where(eq(refUsPlaces.geoid, CARY));

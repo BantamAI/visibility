@@ -2,8 +2,8 @@ import { db } from "@workspace/lib/db/db";
 import { citations, promptRuns, prompts } from "@workspace/lib/db/schema";
 import type { FidelityTier } from "@workspace/lib/providers";
 import { and, asc, eq, gte, inArray, isNotNull, lt, type SQL, sql } from "drizzle-orm";
-import { distanceMeters, type LatLng } from "../service-areas/geo";
 import { answerFactClaims, refUsPlaces, runLocations } from "../schema";
+import { distanceMeters, type LatLng } from "../service-areas/geo";
 import { type CheckContext, checkClaim, describeClaim, type Verdict } from "./compare";
 import { brandedPrompt } from "./derive";
 import type { FactClaim, FactKind } from "./extract";
@@ -17,6 +17,8 @@ export interface FactAccuracyScope {
 	since: Date;
 	until: Date;
 	model?: string;
+	/** Only answers to these prompts; every prompt when left out. */
+	promptIds?: readonly string[];
 }
 
 export interface CheckedClaim {
@@ -108,6 +110,8 @@ export async function factAccuracy(
 ): Promise<FactAccuracyReport> {
 	const inScope: SQL[] = [gte(promptRuns.createdAt, scope.since), lt(promptRuns.createdAt, scope.until)];
 	if (scope.model) inScope.push(eq(promptRuns.model, scope.model));
+	if (scope.promptIds)
+		inScope.push(scope.promptIds.length > 0 ? inArray(promptRuns.promptId, [...scope.promptIds]) : sql`false`);
 	const [facts, [answered], rows] = await Promise.all([
 		loadBusinessFacts(subjectId, loadApiFacts),
 		db
@@ -116,7 +120,12 @@ export async function factAccuracy(
 			.innerJoin(promptRuns, eq(promptRuns.id, runLocations.runId))
 			.innerJoin(prompts, eq(prompts.id, promptRuns.promptId))
 			.where(
-				and(eq(runLocations.subjectId, subjectId), isNotNull(runLocations.factClaimsVersion), brandedPrompt, ...inScope),
+				and(
+					eq(runLocations.subjectId, subjectId),
+					isNotNull(runLocations.factClaimsVersion),
+					brandedPrompt,
+					...inScope,
+				),
 			),
 		db
 			.select({

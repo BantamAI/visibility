@@ -1,5 +1,5 @@
 import { db } from "@workspace/lib/db/db";
-import { brands, citations, prompts, promptRuns, runExtractions, usageEvents } from "@workspace/lib/db/schema";
+import { brands, citations, promptRuns, prompts, runExtractions, usageEvents } from "@workspace/lib/db/schema";
 import type { StructuredResearchResult } from "@workspace/lib/providers";
 import { and, desc, eq, gte, inArray, isNull, lt, or, type SQL, sql } from "drizzle-orm";
 import { answerFactClaims, businessContacts, runLocations } from "../schema";

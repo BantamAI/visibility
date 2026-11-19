@@ -785,31 +785,28 @@ export const operatingStatus = pgEnum("operating_status", ["operating", "tempora
  * and services, which have their own tables. A linked client's facts API record takes precedence.
  * Null is a fact nobody has given.
  */
-export const subjectFacts = pgTable(
-	"subject_facts",
-	{
-		subjectId: text("subject_id")
-			.primaryKey()
-			.references(() => brands.id, { onDelete: "cascade" }),
-		hours: jsonb("hours").$type<WeeklyHours>(),
-		emergency24h: boolean("emergency_24h"),
-		/** E.164, beside the contact's phone: tracking and other lines the business publishes. */
-		otherPhones: text("other_phones").array().notNull().default([]),
-		licensed: boolean("licensed"),
-		licenseNumbers: text("license_numbers").array().notNull().default([]),
-		insured: boolean("insured"),
-		status: operatingStatus("status"),
-		/** Beside the subject's services and their jobs. */
-		otherServices: text("other_services").array().notNull().default([]),
-		servicesNotOffered: text("services_not_offered").array().notNull().default([]),
-		prices: jsonb("prices").$type<PriceRange[]>().notNull().default([]),
-		updatedBy: text("updated_by").notNull(),
-		updatedAt: timestamp("updated_at", { withTimezone: true })
-			.defaultNow()
-			.$onUpdate(() => new Date())
-			.notNull(),
-	},
-).enableRLS();
+export const subjectFacts = pgTable("subject_facts", {
+	subjectId: text("subject_id")
+		.primaryKey()
+		.references(() => brands.id, { onDelete: "cascade" }),
+	hours: jsonb("hours").$type<WeeklyHours>(),
+	emergency24h: boolean("emergency_24h"),
+	/** E.164, beside the contact's phone: tracking and other lines the business publishes. */
+	otherPhones: text("other_phones").array().notNull().default([]),
+	licensed: boolean("licensed"),
+	licenseNumbers: text("license_numbers").array().notNull().default([]),
+	insured: boolean("insured"),
+	status: operatingStatus("status"),
+	/** Beside the subject's services and their jobs. */
+	otherServices: text("other_services").array().notNull().default([]),
+	servicesNotOffered: text("services_not_offered").array().notNull().default([]),
+	prices: jsonb("prices").$type<PriceRange[]>().notNull().default([]),
+	updatedBy: text("updated_by").notNull(),
+	updatedAt: timestamp("updated_at", { withTimezone: true })
+		.defaultNow()
+		.$onUpdate(() => new Date())
+		.notNull(),
+}).enableRLS();
 
 export type SubjectFactsRecord = typeof subjectFacts.$inferSelect;
 

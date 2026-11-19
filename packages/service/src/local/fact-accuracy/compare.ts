@@ -1,5 +1,5 @@
-import { distanceMeters, insideArea, type LatLng } from "../service-areas/geo";
 import { NEAR_AREA_FACTOR } from "../local-mentions/near";
+import { distanceMeters, insideArea, type LatLng } from "../service-areas/geo";
 import type { FactClaim } from "./extract";
 import {
 	type BusinessFacts,
@@ -59,7 +59,8 @@ function serviceWords(service: string): Set<string> {
 	);
 }
 
-const covers = (outer: Set<string>, inner: Set<string>) => inner.size > 0 && [...inner].every((word) => outer.has(word));
+const covers = (outer: Set<string>, inner: Set<string>) =>
+	inner.size > 0 && [...inner].every((word) => outer.has(word));
 
 /** The record's service is the claim's, or a broader or narrower name for the same work. */
 export function sameService(claimed: string, recorded: string): boolean {
@@ -80,7 +81,8 @@ function checkService(claim: Extract<FactClaim, { kind: "service" }>, facts: Bus
 }
 
 const roundTheClock = (hours: BusinessFacts["hours"]) =>
-	hours !== null && WEEKDAYS.every((day) => hours[day].some(({ opens, closes }) => opens === "00:00" && closes === "24:00"));
+	hours !== null &&
+	WEEKDAYS.every((day) => hours[day].some(({ opens, closes }) => opens === "00:00" && closes === "24:00"));
 
 function dayRuns(days: readonly Weekday[], hours: NonNullable<BusinessFacts["hours"]>): string {
 	return days.map((day) => `${DAY_NAMES[day]} ${displayIntervals(hours[day])}`).join("; ");
@@ -195,20 +197,23 @@ export function checkClaim(claim: FactClaim, facts: BusinessFacts, context: Chec
 	}
 }
 
+function describeHours(claim: Extract<FactClaim, { kind: "hours" }>): string {
+	if (claim.roundTheClock) return "Open 24 hours";
+	const days = claim.days.length > 0 ? `${claim.days.map((day) => DAY_NAMES[day]).join(", ")} ` : "";
+	if (!claim.open) return `${days}Closed`;
+	if (claim.opens && claim.closes) return `${days}${displayIntervals([{ opens: claim.opens, closes: claim.closes }])}`;
+	if (claim.opens) return `${days}From ${displayTime(claim.opens)}`;
+	if (claim.closes) return `${days}Until ${displayTime(claim.closes)}`;
+	return `${days}Open`;
+}
+
 /** What the claim says, in the words the report shows beside what's on record. */
 export function describeClaim(claim: FactClaim): string {
 	switch (claim.kind) {
 		case "phone":
 			return claim.phone;
-		case "hours": {
-			if (claim.roundTheClock) return "Open 24 hours";
-			const days = claim.days.length > 0 ? `${claim.days.map((day) => DAY_NAMES[day]).join(", ")} ` : "";
-			if (!claim.open) return `${days}Closed`;
-			if (claim.opens && claim.closes) return `${days}${displayIntervals([{ opens: claim.opens, closes: claim.closes }])}`;
-			if (claim.opens) return `${days}From ${displayTime(claim.opens)}`;
-			if (claim.closes) return `${days}Until ${displayTime(claim.closes)}`;
-			return `${days}Open`;
-		}
+		case "hours":
+			return describeHours(claim);
 		case "service_area":
 			return `${claim.serves ? "Serves" : "Doesn't serve"} ${claim.city}${claim.state ? `, ${claim.state}` : ""}`;
 		case "service":
