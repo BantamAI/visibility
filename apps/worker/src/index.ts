@@ -11,12 +11,12 @@ import { startCredentialRefresh } from "@workspace/lib/secrets";
 import { DERIVE_ANSWER_BUSINESSES_QUEUE } from "@workspace/service/local/answer-businesses";
 import { installLocalCitationCategories, loadLocalNewsDomains } from "@workspace/service/local/citation-categories";
 import { DISCOVER_COMPETITORS_QUEUE } from "@workspace/service/local/competitor-discovery";
+import { EXTRACT_FACT_CLAIMS_QUEUE } from "@workspace/service/local/fact-accuracy";
 import {
 	GRID_SCAN_RUN_QUEUE,
 	GRID_SCAN_RUN_QUEUE_OPTIONS,
 	START_GRID_SCANS_QUEUE,
 } from "@workspace/service/local/grid-scans";
-import { EXTRACT_FACT_CLAIMS_QUEUE } from "@workspace/service/local/fact-accuracy";
 import { DERIVE_LOCAL_MENTIONS_QUEUE } from "@workspace/service/local/local-mentions";
 import { RESOLVE_NAMED_BUSINESSES_QUEUE } from "@workspace/service/local/named-businesses";
 import { REFRESH_PLACE_IDS_QUEUE } from "@workspace/service/local/places";

@@ -9,13 +9,13 @@ import { REFRESH_ROLLUPS_QUEUE, ROLLUP_CATCH_UP_QUEUE } from "@workspace/lib/rol
 import { DERIVE_ANSWER_BUSINESSES_QUEUE } from "@workspace/service/local/answer-businesses";
 import { loadLocalNewsDomains } from "@workspace/service/local/citation-categories";
 import { DISCOVER_COMPETITORS_QUEUE } from "@workspace/service/local/competitor-discovery";
+import { EXTRACT_FACT_CLAIMS_QUEUE } from "@workspace/service/local/fact-accuracy";
 import {
 	GRID_SCAN_RUN_QUEUE,
 	type GridScanRunData,
 	START_GRID_SCANS_QUEUE,
 	VENDOR_CONCURRENCY,
 } from "@workspace/service/local/grid-scans";
-import { EXTRACT_FACT_CLAIMS_QUEUE } from "@workspace/service/local/fact-accuracy";
 import { DERIVE_LOCAL_MENTIONS_QUEUE } from "@workspace/service/local/local-mentions";
 import { RESOLVE_NAMED_BUSINESSES_QUEUE } from "@workspace/service/local/named-businesses";
 import { REFRESH_PLACE_IDS_QUEUE } from "@workspace/service/local/places";
@@ -28,9 +28,9 @@ import { type AnalyzeBrandData, analyzeBrandJob } from "./jobs/analyze-brand";
 import { deriveAnswerBusinessesJob } from "./jobs/answer-businesses";
 import { discoverCompetitorsJob } from "./jobs/competitor-discovery";
 import { DERIVE_RUNS_QUEUE, type DeriveRunsData, deriveRunsJob } from "./jobs/derive-runs";
+import { extractFactClaimsJob } from "./jobs/fact-claims";
 import { type GenerateReportData, generateReportJob } from "./jobs/generate-report";
 import { gridScanRunJob, startGridScansJob } from "./jobs/grid-scans";
-import { extractFactClaimsJob } from "./jobs/fact-claims";
 import { deriveLocalMentionsJob } from "./jobs/local-mentions";
 import { resolveNamedBusinessesJob } from "./jobs/named-businesses";
 import { refreshPlaceIdsJob } from "./jobs/place-ids";

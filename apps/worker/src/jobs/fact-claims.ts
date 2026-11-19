@@ -24,7 +24,8 @@ export async function extractFactClaimsJob(): Promise<void> {
 	for (const subjectId of await subjectsWithLocatedRuns()) {
 		try {
 			const listed = await withSubject(subjectId, () => extractFactClaims(extract, subjectId, EXTRACTIONS_PER_TICK));
-			if (listed.extracted > 0) console.log(`[fact-accuracy] Listed the claims of ${listed.extracted} answer(s) of ${subjectId}`);
+			if (listed.extracted > 0)
+				console.log(`[fact-accuracy] Listed the claims of ${listed.extracted} answer(s) of ${subjectId}`);
 			for (const { runId, error } of listed.failed) {
 				console.error(`[fact-accuracy] Couldn't list the claims in run ${runId}:`, error);
 			}
