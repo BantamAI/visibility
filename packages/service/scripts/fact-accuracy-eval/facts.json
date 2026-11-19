@@ -1,0 +1,392 @@
+{
+	"parrish": {
+		"hours": null,
+		"emergency24h": true,
+		"licensed": true,
+		"licenseNumbers": [],
+		"insured": true,
+		"status": "operating",
+		"servicesNotOffered": [],
+		"prices": [],
+		"phones": ["+19193430783"],
+		"services": [
+			"Drain cleaning",
+			"Hydro jetting",
+			"Sewer lines",
+			"Water heater repair",
+			"Water heater installation",
+			"Fixture plumbing",
+			"Water lines",
+			"Piping and repiping",
+			"Leak detection and repair",
+			"Gas lines",
+			"Plumbing maintenance",
+			"Emergency plumbing",
+			"Commercial plumbing"
+		],
+		"sources": [
+			"https://www.williamparrishplumbing.com/",
+			"https://www.williamparrishplumbing.com/contact/",
+			"https://www.williamparrishplumbing.com/service-areas/"
+		]
+	},
+	"swift": {
+		"hours": null,
+		"emergency24h": true,
+		"licensed": true,
+		"licenseNumbers": ["30734", "15210", "SP.PH.25646"],
+		"insured": true,
+		"status": "operating",
+		"servicesNotOffered": [],
+		"prices": [],
+		"phones": ["+19842010061", "+19197500506"],
+		"services": [
+			"24 hour plumbing service",
+			"Clogged toilet repair",
+			"Drain cleaning",
+			"Drain repair",
+			"Garbage disposals",
+			"Gas line plumbing",
+			"Hydro jetting",
+			"Rooter services",
+			"Sewer line repair",
+			"Sewer cleaning",
+			"Sump pumps",
+			"Tankless water heaters",
+			"Trenchless pipe lining",
+			"Water filtration",
+			"Water heaters",
+			"Water softener systems",
+			"Water purification systems",
+			"Well pump",
+			"Leak detection and repair",
+			"Slab leaks",
+			"Piping and repiping",
+			"Fixture installation",
+			"Fixture repair",
+			"Heating",
+			"Air conditioning",
+			"Heat pumps",
+			"Furnaces",
+			"Commercial plumbing"
+		],
+		"sources": [
+			"https://www.swiftbrothers.com/raleigh-nc",
+			"https://www.swiftbrothers.com/raleigh-nc/plumbing/24-hour-plumbing-service"
+		]
+	},
+	"plumbline": {
+		"hours": null,
+		"emergency24h": true,
+		"licensed": true,
+		"licenseNumbers": ["PC0001039", "ICNON225210", "EC0006915"],
+		"insured": null,
+		"status": "operating",
+		"servicesNotOffered": [],
+		"prices": [
+			{
+				"service": "drain cleaning",
+				"low": 93,
+				"high": 99
+			},
+			{
+				"service": "toilet tune up",
+				"low": 49,
+				"high": null
+			},
+			{
+				"service": "electrical safety inspection",
+				"low": 21,
+				"high": null
+			}
+		],
+		"phones": ["+13034362525", "+17208534555"],
+		"services": [
+			"Plumbing repair",
+			"Plumbing maintenance",
+			"Plumbing installation",
+			"Drain cleaning",
+			"Sewer line repair",
+			"Water heater tune up",
+			"Water heater installation",
+			"Tankless water heaters",
+			"Plumbing inspection",
+			"Gas line installation",
+			"Water filtration",
+			"High pressure jetting",
+			"Hydro jetting",
+			"Sewer cameras",
+			"Sewer repair and replacement",
+			"Reverse osmosis",
+			"Water softeners",
+			"Emergency plumbing",
+			"Sump pumps",
+			"Garbage disposals",
+			"Leak detection",
+			"Repiping",
+			"Heating",
+			"Air conditioning",
+			"Electrical",
+			"EV chargers"
+		],
+		"sources": [
+			"https://plumblineservices.com/",
+			"https://plumblineservices.com/about/service-area",
+			"https://plumblineservices.com/plumbing/drain-cleaning",
+			"https://plumblineservices.com/about/coupons"
+		]
+	},
+	"applewood": {
+		"hours": {
+			"mon": [
+				{
+					"opens": "06:00",
+					"closes": "22:00"
+				}
+			],
+			"tue": [
+				{
+					"opens": "06:00",
+					"closes": "22:00"
+				}
+			],
+			"wed": [
+				{
+					"opens": "06:00",
+					"closes": "22:00"
+				}
+			],
+			"thu": [
+				{
+					"opens": "06:00",
+					"closes": "22:00"
+				}
+			],
+			"fri": [
+				{
+					"opens": "06:00",
+					"closes": "22:00"
+				}
+			],
+			"sat": [
+				{
+					"opens": "06:00",
+					"closes": "22:00"
+				}
+			],
+			"sun": [
+				{
+					"opens": "06:00",
+					"closes": "22:00"
+				}
+			]
+		},
+		"emergency24h": false,
+		"licensed": true,
+		"licenseNumbers": ["EC 0006800", "PC 0000828", "MP 00187434"],
+		"insured": null,
+		"status": "operating",
+		"servicesNotOffered": [],
+		"prices": [
+			{
+				"service": "water heater tune-up and sediment flush",
+				"low": 109,
+				"high": 148
+			},
+			{
+				"service": "heating system check",
+				"low": 148,
+				"high": 198
+			},
+			{
+				"service": "whole-home electrical inspection",
+				"low": 148,
+				"high": 198
+			}
+		],
+		"phones": ["+13033283060"],
+		"services": [
+			"Garbage disposal service",
+			"Pipe repair and replacement",
+			"Sump pump replacement and repair",
+			"Video pipe inspection",
+			"Sink, faucet and toilet repair",
+			"Bathroom plumbing",
+			"Water heater repair",
+			"Water heater installation",
+			"Tankless water heaters",
+			"Whole-house water filter installation",
+			"Water pressure repair",
+			"Drain cleaning",
+			"Water line service",
+			"Cast iron pipe service",
+			"Sewer cleaning",
+			"Hydro jetting",
+			"Trenchless sewer repair",
+			"Heating",
+			"Cooling",
+			"Air conditioning",
+			"Swamp coolers",
+			"Electrical",
+			"Indoor air quality"
+		],
+		"sources": [
+			"https://www.applewoodfixit.com/",
+			"https://www.applewoodfixit.com/about-us/",
+			"https://www.applewoodfixit.com/plumbing/"
+		]
+	},
+	"beequick": {
+		"hours": {
+			"mon": [
+				{
+					"opens": "07:00",
+					"closes": "19:00"
+				}
+			],
+			"tue": [
+				{
+					"opens": "07:00",
+					"closes": "19:00"
+				}
+			],
+			"wed": [
+				{
+					"opens": "07:00",
+					"closes": "19:00"
+				}
+			],
+			"thu": [
+				{
+					"opens": "07:00",
+					"closes": "19:00"
+				}
+			],
+			"fri": [
+				{
+					"opens": "07:00",
+					"closes": "19:00"
+				}
+			],
+			"sat": [
+				{
+					"opens": "07:00",
+					"closes": "19:00"
+				}
+			],
+			"sun": []
+		},
+		"emergency24h": true,
+		"licensed": true,
+		"licenseNumbers": [],
+		"insured": true,
+		"status": "operating",
+		"servicesNotOffered": [],
+		"prices": [
+			{
+				"service": "clogged drain repair",
+				"low": 100,
+				"high": 200
+			}
+		],
+		"phones": ["+16309231942", "+16305016047"],
+		"services": [
+			"Clogged drain repair",
+			"Emergency plumbing",
+			"Gutter and rain spout installation",
+			"Kitchen sink jetting or rodding",
+			"Leaky faucet repair",
+			"Sewer camera inspection and location",
+			"Sewer line rodding",
+			"Sewer repairs and clean out station",
+			"Sump pump repair and replacement",
+			"Toilet repair",
+			"Underground plumbing",
+			"Village code violation help",
+			"Water heater installation",
+			"Water seepage control",
+			"Hydro jetting"
+		],
+		"sources": [
+			"https://beequickplumbingsewersinc.com/",
+			"https://beequickplumbingsewersinc.com/service-areas/",
+			"https://beequickplumbingsewersinc.com/our-services/clogged-drain-repair/"
+		]
+	},
+	"lacassa": {
+		"hours": {
+			"mon": [
+				{
+					"opens": "08:00",
+					"closes": "17:00"
+				}
+			],
+			"tue": [
+				{
+					"opens": "08:00",
+					"closes": "17:00"
+				}
+			],
+			"wed": [
+				{
+					"opens": "08:00",
+					"closes": "17:00"
+				}
+			],
+			"thu": [
+				{
+					"opens": "08:00",
+					"closes": "17:00"
+				}
+			],
+			"fri": [
+				{
+					"opens": "08:00",
+					"closes": "17:00"
+				}
+			],
+			"sat": [],
+			"sun": []
+		},
+		"emergency24h": true,
+		"licensed": true,
+		"licenseNumbers": ["055-044572"],
+		"insured": null,
+		"status": "operating",
+		"servicesNotOffered": [],
+		"prices": [
+			{
+				"service": "water heater maintenance",
+				"low": 89,
+				"high": null
+			}
+		],
+		"phones": ["+16308802126", "+16303817598", "+16303497067"],
+		"services": [
+			"Commercial plumbing",
+			"Water heater repair and installation",
+			"Tankless water heater repair and installation",
+			"Sewer repair",
+			"Residential plumbing",
+			"Emergency plumbing",
+			"Water line repair",
+			"Garbage disposal repair and installation",
+			"Gas line repair",
+			"Sump pump installation and repair",
+			"Repiping",
+			"Drain cleaning",
+			"Water filtration",
+			"Leak detection",
+			"Bathroom remodels",
+			"Shower installation",
+			"Drain clogs",
+			"Toilet clogs",
+			"Slab leaks"
+		],
+		"sources": [
+			"https://lacassaplumbing.com/",
+			"https://lacassaplumbing.com/customer-service/",
+			"https://lacassaplumbing.com/coupons/"
+		]
+	}
+}
