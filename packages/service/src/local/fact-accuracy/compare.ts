@@ -142,20 +142,18 @@ function checkServiceArea(
 	return unverified;
 }
 
-const licenseKey = (license: string) => license.toUpperCase().replace(/[^A-Z0-9]/g, "");
+/** Boards and directories prefix the same number differently ("L.15210", "15210"), so only its digits count. */
+const licenseKey = (license: string) => license.replace(/\D/g, "").replace(/^0+/, "");
 
 function checkLicensed(claim: Extract<FactClaim, { kind: "licensed" }>, facts: BusinessFacts): Checked {
 	if (facts.licensed === null) return unverified;
 	const numbers = facts.licenseNumbers.length > 0 ? ` (${facts.licenseNumbers.join(", ")})` : "";
 	const onRecord = `${facts.licensed ? "Licensed" : "Not licensed"}${numbers}`;
 	if (claim.licensed !== facts.licensed) return checked(false, onRecord);
-	if (claim.licenseNumber && facts.licenseNumbers.length > 0) {
-		const wanted = licenseKey(claim.licenseNumber);
-		return checked(
-			facts.licenseNumbers.some((license) => licenseKey(license) === wanted),
-			onRecord,
-		);
-	}
+	const wanted = claim.licenseNumber && licenseKey(claim.licenseNumber);
+	// A business holds licenses its record may not list, in other trades and states, so a number not on
+	// record is no evidence the answer is wrong.
+	if (wanted && !facts.licenseNumbers.some((license) => licenseKey(license) === wanted)) return unverified;
 	return checked(true, onRecord);
 }
 

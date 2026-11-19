@@ -103,6 +103,7 @@ Kinds of claim:
 
 Rules:
 - Only claims about this business. Skip other businesses, a namesake the answer places somewhere else, and statements about businesses in general or the law ("plumbers in North Carolina must be licensed").
+- For a company with several locations, only claims about this location. Other branches and the cities they're in aren't places this business serves; skip them.
 - Only what the answer states as fact. Skip advice to check or call, statements that it couldn't find or verify something, and guesses ("may", "might", "likely", "typically" said of businesses in general).
 - If the answer says it found no license, or no record of one, for this business, that is a licensed claim with affirms false.
 - One fact per claim: give each day range of hours, each service and each city its own claim.

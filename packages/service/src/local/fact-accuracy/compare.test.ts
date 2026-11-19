@@ -102,15 +102,18 @@ describe("checkClaim", () => {
 		});
 	});
 
-	it("flags a license claim that contradicts the record, or names another license", () => {
-		expect(checkClaim({ kind: "licensed", licensed: true, licenseNumber: "pl 12345" }, facts()).verdict).toBe("match");
-		expect(checkClaim({ kind: "licensed", licensed: true, licenseNumber: "PL-99999" }, facts()).verdict).toBe(
-			"mismatch",
-		);
+	it("flags a license claim that contradicts the record", () => {
+		expect(checkClaim({ kind: "licensed", licensed: true, licenseNumber: "L.12345" }, facts()).verdict).toBe("match");
 		expect(checkClaim({ kind: "licensed", licensed: false, licenseNumber: null }, facts())).toEqual({
 			verdict: "mismatch",
 			onRecord: "Licensed (PL-12345)",
 		});
+	});
+
+	it("can't tell from a license number the record doesn't list", () => {
+		expect(checkClaim({ kind: "licensed", licensed: true, licenseNumber: "MP210586" }, facts()).verdict).toBe(
+			"unverified",
+		);
 	});
 
 	it("checks insurance and whether it's operating", () => {
