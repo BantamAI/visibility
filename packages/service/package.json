@@ -14,6 +14,8 @@
 		"test:pgtap": "bash scripts/run-pgtap.sh"
 	},
 	"exports": {
+		"./local/action-log": "./src/local/action-log/index.ts",
+		"./local/action-log/keys": "./src/local/action-log/keys.ts",
 		"./local/answer-businesses": "./src/local/answer-businesses/index.ts",
 		"./local/citation-categories": "./src/local/citation-categories/index.ts",
 		"./local/citation-gaps": "./src/local/citation-gaps/index.ts",

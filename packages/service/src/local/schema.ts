@@ -5,6 +5,7 @@ import {
 	bigint,
 	boolean,
 	check,
+	date,
 	doublePrecision,
 	foreignKey,
 	index,
@@ -271,12 +272,76 @@ export interface UncoveredScanPoint {
 	standInPointId: string | null;
 }
 
+export const factClaimKind = pgEnum("fact_claim_kind", [
+	"hours",
+	"phone",
+	"service_area",
+	"service",
+	"licensed",
+	"insured",
+	"status",
+	"price",
+]);
+
+export const subjectActionKind = pgEnum("subject_action_kind", ["opportunity", "citation_gap", "fact_mismatch"]);
+export type SubjectActionKind = (typeof subjectActionKind.enumValues)[number];
+
+/**
+ * Something staff did for a subject: an opportunity taken, a citation gap worked on or a wrong fact
+ * corrected. `recheck_after_days` after `done_on`, its prompts run again on the routes and points of
+ * their latest scans before it, and the report compares the two. `item_key` finds the item again on
+ * the page it came from. `area_id` has no foreign key, so an action outlives its area.
+ */
+export const subjectActions = pgTable(
+	"subject_actions",
+	{
+		id: uuid("id").defaultRandom().primaryKey().notNull(),
+		subjectId: text("subject_id")
+			.references(() => brands.id, { onDelete: "cascade" })
+			.notNull(),
+		kind: subjectActionKind("kind").notNull(),
+		itemKey: text("item_key").notNull(),
+		title: text("title").notNull(),
+		/** The kind of a corrected fact, whose mismatches the report counts. */
+		factKind: factClaimKind("fact_kind"),
+		/** Only a citation gap's area; null re-checks every area. */
+		areaId: uuid("area_id"),
+		promptIds: uuid("prompt_ids").array().notNull(),
+		note: text("note"),
+		doneOn: date("done_on", { mode: "string" }).notNull(),
+		recheckAfterDays: smallint("recheck_after_days").default(14).notNull(),
+		markedBy: text("marked_by").notNull(),
+		/** When its re-check scans started, or it was found to have nothing to re-run. */
+		recheckStartedAt: timestamp("recheck_started_at", { withTimezone: true }),
+		createdAt: timestamp("created_at", { withTimezone: true }).defaultNow().notNull(),
+		updatedAt: timestamp("updated_at", { withTimezone: true })
+			.defaultNow()
+			.$onUpdate(() => new Date())
+			.notNull(),
+	},
+	(table) => [
+		index("subject_actions_subject_id_idx").on(table.subjectId),
+		index("subject_actions_recheck_due_idx")
+			.on(table.doneOn, table.recheckAfterDays)
+			.where(sql`${table.recheckStartedAt} IS NULL`),
+		unique("subject_actions_id_subject_id_key").on(table.id, table.subjectId),
+		check("subject_actions_fact_kind_check", sql`(${table.kind} = 'fact_mismatch') = (${table.factKind} IS NOT NULL)`),
+		check("subject_actions_item_key_check", sql`btrim(${table.itemKey}) <> ''`),
+		check("subject_actions_title_check", sql`btrim(${table.title}) <> ''`),
+		check("subject_actions_prompt_ids_check", sql`cardinality(${table.promptIds}) >= 1`),
+		check("subject_actions_recheck_after_days_check", sql`${table.recheckAfterDays} BETWEEN 1 AND 90`),
+	],
+).enableRLS();
+
+export type SubjectAction = typeof subjectActions.$inferSelect;
+
 export const gridScanStatus = pgEnum("grid_scan_status", ["running", "complete"]);
 export const gridScanRunStatus = pgEnum("grid_scan_run_status", ["pending", "answered", "failed"]);
 
 /**
  * One prompt on one route across every active point of one kind in a service area.
- * `area_id` has no foreign key, so a scan outlives its area.
+ * `area_id` has no foreign key, so a scan outlives its area. A scan with an `action_id` is that
+ * action's re-check, not part of the schedule. An action can't be deleted once it has one.
  */
 export const gridScans = pgTable(
 	"grid_scans",
@@ -304,10 +369,18 @@ export const gridScans = pgTable(
 		costUsd: numeric("cost_usd", { precision: 12, scale: 6, mode: "number" }),
 		createdAt: timestamp("created_at", { withTimezone: true }).defaultNow().notNull(),
 		completedAt: timestamp("completed_at", { withTimezone: true }),
+		actionId: uuid("action_id"),
 	},
 	(table) => [
 		index("grid_scans_subject_id_idx").on(table.subjectId, table.createdAt),
+		index("grid_scans_action_id_idx").on(table.actionId).where(sql`${table.actionId} IS NOT NULL`),
 		unique("grid_scans_id_subject_id_key").on(table.id, table.subjectId),
+		// Ties a re-check to an action of the same subject.
+		foreignKey({
+			name: "grid_scans_action_fk",
+			columns: [table.actionId, table.subjectId],
+			foreignColumns: [subjectActions.id, subjectActions.subjectId],
+		}),
 		check("grid_scans_repeats_check", sql`${table.repeats} >= 1`),
 		check("grid_scans_points_planned_check", sql`${table.pointsPlanned} >= 1`),
 		check(
@@ -809,17 +882,6 @@ export const subjectFacts = pgTable("subject_facts", {
 }).enableRLS();
 
 export type SubjectFactsRecord = typeof subjectFacts.$inferSelect;
-
-export const factClaimKind = pgEnum("fact_claim_kind", [
-	"hours",
-	"phone",
-	"service_area",
-	"service",
-	"licensed",
-	"insured",
-	"status",
-	"price",
-]);
 
 /**
  * The claims a located run's branded answer makes about the subject, as an LLM lists them, checked
