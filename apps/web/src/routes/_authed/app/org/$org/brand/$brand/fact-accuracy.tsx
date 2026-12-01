@@ -2,6 +2,7 @@ import { IconExternalLink } from "@tabler/icons-react";
 import { keepPreviousData, useQuery } from "@tanstack/react-query";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { getModelMeta } from "@workspace/config/models";
+import { actionItemKey } from "@workspace/service/local/action-log/keys";
 import type { CheckedClaim, FactKind, FactTally } from "@workspace/service/local/fact-accuracy";
 import { ModelIcon } from "@workspace/ui/brand/model-icon";
 import { Badge } from "@workspace/ui/components/badge";
@@ -9,6 +10,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@work
 import { Skeleton } from "@workspace/ui/components/skeleton";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@workspace/ui/components/table";
 import { useState } from "react";
+import { MarkDone } from "@/components/action-log/mark-done";
 import { ALL_MODELS_VALUE, FilterBar } from "@/components/filter-bar";
 import { InfoTip, plural } from "@/components/local-metrics/shared";
 import { FilterSection, PageHeader } from "@/components/page-header";
@@ -89,7 +91,8 @@ function Sources({ claim }: { claim: CheckedClaim }) {
 	);
 }
 
-function MismatchCard({ claim }: { claim: CheckedClaim }) {
+/** Marking a wrong fact done covers every answer that makes the same claim, so all their prompts re-run. */
+function MismatchCard({ claim, brandId, promptIds }: { claim: CheckedClaim; brandId: string; promptIds: string[] }) {
 	return (
 		<Card>
 			<CardContent className="grid gap-4 pt-6 md:grid-cols-[1fr_16rem]">
@@ -99,6 +102,14 @@ function MismatchCard({ claim }: { claim: CheckedClaim }) {
 						<EngineLabel model={claim.model} />
 						<span className="text-muted-foreground">
 							{new Date(claim.askedAt).toLocaleDateString()} · {TIER_LABELS[claim.tier] ?? claim.tier}
+						</span>
+						<span className="ml-auto">
+							<MarkDone
+								brandId={brandId}
+								item={{ kind: "fact_mismatch", factKind: claim.kind, claimed: claim.claimed }}
+								promptIds={promptIds}
+								label={`Correcting the wrong ${KIND_LABELS[claim.kind].toLowerCase()} claim "${claim.claimed}"`}
+							/>
 						</span>
 					</div>
 					<blockquote className="border-l-2 pl-3 text-sm italic">{claim.passage}</blockquote>
@@ -208,7 +219,10 @@ function ClaimRows({ claims }: { claims: CheckedClaim[] }) {
 
 type Result = Awaited<ReturnType<typeof getFactAccuracyFn>>;
 
-function ReportBody({ result }: { result: Result }) {
+const claimKey = (claim: CheckedClaim) =>
+	actionItemKey({ kind: "fact_mismatch", factKind: claim.kind, claimed: claim.claimed });
+
+function ReportBody({ result, brandId }: { result: Result; brandId: string }) {
 	const brandParams = useBrandParams();
 	const [showMatches, setShowMatches] = useState(false);
 	const { report } = result;
@@ -268,7 +282,16 @@ function ReportBody({ result }: { result: Result }) {
 					<p className="text-muted-foreground text-sm">No answer in this period contradicts your facts.</p>
 				) : (
 					mismatches.map((claim) => (
-						<MismatchCard key={`${claim.runId}-${claim.passage}-${claim.claimed}`} claim={claim} />
+						<MismatchCard
+							key={`${claim.runId}-${claim.passage}-${claim.claimed}`}
+							claim={claim}
+							brandId={brandId}
+							promptIds={[
+								...new Set(
+									mismatches.filter((other) => claimKey(other) === claimKey(claim)).map(({ promptId }) => promptId),
+								),
+							]}
+						/>
 					))
 				)}
 			</div>
@@ -389,7 +412,7 @@ function FactAccuracyPage() {
 					</CardContent>
 				</Card>
 			) : (
-				<ReportBody result={data} />
+				<ReportBody result={data} brandId={brandId} />
 			)}
 		</PageHeader>
 	);

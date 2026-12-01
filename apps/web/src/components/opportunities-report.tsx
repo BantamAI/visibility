@@ -7,6 +7,7 @@
 
 import type { LocalOpportunitiesReport } from "@workspace/service/local/opportunities";
 import { useState } from "react";
+import { MarkDone } from "@/components/action-log/mark-done";
 import { BrandPromptLink } from "@/components/brand-prompt-link";
 import { LOCAL_CATEGORY_META, LocalSourceList } from "@/components/local-opportunities";
 import type { CitedPage, OpportunitiesReport as OpportunitiesReportData, ReportPrompt } from "@/server/opportunities";
@@ -78,7 +79,7 @@ function Panel({ children }: { children: React.ReactNode }) {
 	return <div className="mt-2 rounded-md bg-muted/30 p-1">{children}</div>;
 }
 
-function OpportunityCard({ o }: { o: Opportunity }) {
+function OpportunityCard({ o, brandId }: { o: Opportunity; brandId: string }) {
 	const [open, setOpen] = useState<Tab | null>(null);
 	const sources = "sources" in o ? o.sources : null;
 	const tabs: { key: Tab; label: string; count: number }[] = [
@@ -89,7 +90,18 @@ function OpportunityCard({ o }: { o: Opportunity }) {
 	];
 	return (
 		<div className="rounded-xl border border-border p-4">
-			<h3 className="text-pretty text-base font-semibold">{o.title}</h3>
+			<div className="flex items-start justify-between gap-3">
+				<h3 className="text-pretty text-base font-semibold">{o.title}</h3>
+				{/* Brand-mode reports have no located scans to re-check. */}
+				{sources && (
+					<MarkDone
+						brandId={brandId}
+						item={{ kind: "opportunity", category: o.category, title: o.title }}
+						promptIds={o.relatedPrompts.flatMap(({ promptId }) => (promptId ? [promptId] : []))}
+						label={o.title}
+					/>
+				)}
+			</div>
 			<p className="mt-1 text-pretty text-sm text-muted-foreground">{o.why}</p>
 
 			<div className="mt-3 border-t border-border/60 pt-3">
@@ -144,7 +156,7 @@ function OpportunityCard({ o }: { o: Opportunity }) {
 	);
 }
 
-export function OpportunitiesReport({ report }: { report: Report }) {
+export function OpportunitiesReport({ report, brandId }: { report: Report; brandId: string }) {
 	const categories = "variant" in report ? LOCAL_CATEGORY_META : CATEGORY_META;
 	return (
 		<div className="space-y-8">
@@ -170,7 +182,7 @@ export function OpportunitiesReport({ report }: { report: Report }) {
 						</div>
 						<div className="space-y-3">
 							{opps.map((o) => (
-								<OpportunityCard key={o.title} o={o} />
+								<OpportunityCard key={o.title} o={o} brandId={brandId} />
 							))}
 						</div>
 					</section>
