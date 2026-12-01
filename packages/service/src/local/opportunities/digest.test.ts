@@ -34,6 +34,7 @@ const gap = (domain: string, category: CitationCategory): CitationGap => ({
 	category,
 	runs: 2,
 	engines: ["chatgpt", "gemini"],
+	promptIds: [],
 	competitors: [{ name: "Acme Plumbing", runs: 2 }],
 	pages: [],
 	score: 4,

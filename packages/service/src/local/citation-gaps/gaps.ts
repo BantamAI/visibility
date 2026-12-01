@@ -84,17 +84,22 @@ export async function areaCitationGaps(subjectId: string, scope: CitationGapScop
 	const where = and(...filters);
 	const mentioned = await inScope(
 		db
-			.select({ runId: localMentions.runId, competitorName: localMentions.competitorName, model: promptRuns.model })
+			.select({
+				runId: localMentions.runId,
+				competitorName: localMentions.competitorName,
+				promptId: promptRuns.promptId,
+				model: promptRuns.model,
+			})
 			.from(localMentions)
 			.$dynamic(),
 		where,
 	);
 
 	const runs = new Map<string, GapRun & { competitors: string[] }>();
-	for (const { runId, competitorName, model } of mentioned) {
+	for (const { runId, competitorName, promptId, model } of mentioned) {
 		const competitor = competitorName === null ? undefined : trackedNames.get(lower(competitorName));
 		if (competitorName !== null && !competitor) continue;
-		const run = runs.get(runId) ?? { runId, model, subjectCounted: false, competitors: [] };
+		const run = runs.get(runId) ?? { runId, promptId, model, subjectCounted: false, competitors: [] };
 		runs.set(runId, run);
 		if (competitor) run.competitors.push(competitor);
 		else run.subjectCounted = true;

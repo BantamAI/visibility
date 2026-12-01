@@ -42,7 +42,7 @@ function OpportunitiesPage() {
 			</EmptyCard>
 		);
 	} else {
-		content = <OpportunitiesReport report={data.report} />;
+		content = <OpportunitiesReport report={data.report} brandId={brandId} />;
 	}
 
 	return (

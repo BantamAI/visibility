@@ -84,6 +84,7 @@ import { Route as ApiV1PromptsPromptIdRunsIndexRouteImport } from './routes/api/
 import { Route as ApiV1PromptsPromptIdRunsRunIdRouteImport } from './routes/api/v1/prompts/$promptId/runs/$runId'
 import { Route as AuthedAppOrgOrgBrandBrandIndexRouteImport } from './routes/_authed/app/org/$org/brand/$brand/index'
 import { Route as AuthedAppOrgOrgBrandBrandSplatRouteImport } from './routes/_authed/app/org/$org/brand/$brand/$'
+import { Route as AuthedAppOrgOrgBrandBrandActionsRouteImport } from './routes/_authed/app/org/$org/brand/$brand/actions'
 import { Route as AuthedAppOrgOrgBrandBrandCitationsRouteImport } from './routes/_authed/app/org/$org/brand/$brand/citations'
 import { Route as AuthedAppOrgOrgBrandBrandFactAccuracyRouteImport } from './routes/_authed/app/org/$org/brand/$brand/fact-accuracy'
 import { Route as AuthedAppOrgOrgBrandBrandLocalVisibilityRouteImport } from './routes/_authed/app/org/$org/brand/$brand/local-visibility'
@@ -512,6 +513,12 @@ const AuthedAppOrgOrgBrandBrandSplatRoute =
     path: '/$',
     getParentRoute: () => AuthedAppOrgOrgBrandBrandRoute,
   } as any)
+const AuthedAppOrgOrgBrandBrandActionsRoute =
+  AuthedAppOrgOrgBrandBrandActionsRouteImport.update({
+    id: '/actions',
+    path: '/actions',
+    getParentRoute: () => AuthedAppOrgOrgBrandBrandRoute,
+  } as any)
 const AuthedAppOrgOrgBrandBrandCitationsRoute =
   AuthedAppOrgOrgBrandBrandCitationsRouteImport.update({
     id: '/citations',
@@ -725,6 +732,7 @@ export interface FileRoutesByFullPath {
   '/api/v1/brands/$brandId/tags/': typeof ApiV1BrandsBrandIdTagsIndexRoute
   '/api/v1/prompts/$promptId/runs/': typeof ApiV1PromptsPromptIdRunsIndexRoute
   '/app/org/$org/brand/$brand/$': typeof AuthedAppOrgOrgBrandBrandSplatRoute
+  '/app/org/$org/brand/$brand/actions': typeof AuthedAppOrgOrgBrandBrandActionsRoute
   '/app/org/$org/brand/$brand/citations': typeof AuthedAppOrgOrgBrandBrandCitationsRoute
   '/app/org/$org/brand/$brand/fact-accuracy': typeof AuthedAppOrgOrgBrandBrandFactAccuracyRoute
   '/app/org/$org/brand/$brand/local-visibility': typeof AuthedAppOrgOrgBrandBrandLocalVisibilityRoute
@@ -818,6 +826,7 @@ export interface FileRoutesByTo {
   '/api/v1/brands/$brandId/tags': typeof ApiV1BrandsBrandIdTagsIndexRoute
   '/api/v1/prompts/$promptId/runs': typeof ApiV1PromptsPromptIdRunsIndexRoute
   '/app/org/$org/brand/$brand/$': typeof AuthedAppOrgOrgBrandBrandSplatRoute
+  '/app/org/$org/brand/$brand/actions': typeof AuthedAppOrgOrgBrandBrandActionsRoute
   '/app/org/$org/brand/$brand/citations': typeof AuthedAppOrgOrgBrandBrandCitationsRoute
   '/app/org/$org/brand/$brand/fact-accuracy': typeof AuthedAppOrgOrgBrandBrandFactAccuracyRoute
   '/app/org/$org/brand/$brand/local-visibility': typeof AuthedAppOrgOrgBrandBrandLocalVisibilityRoute
@@ -919,6 +928,7 @@ export interface FileRoutesById {
   '/api/v1/brands/$brandId/tags/': typeof ApiV1BrandsBrandIdTagsIndexRoute
   '/api/v1/prompts/$promptId/runs/': typeof ApiV1PromptsPromptIdRunsIndexRoute
   '/_authed/app/org/$org/brand/$brand/$': typeof AuthedAppOrgOrgBrandBrandSplatRoute
+  '/_authed/app/org/$org/brand/$brand/actions': typeof AuthedAppOrgOrgBrandBrandActionsRoute
   '/_authed/app/org/$org/brand/$brand/citations': typeof AuthedAppOrgOrgBrandBrandCitationsRoute
   '/_authed/app/org/$org/brand/$brand/fact-accuracy': typeof AuthedAppOrgOrgBrandBrandFactAccuracyRoute
   '/_authed/app/org/$org/brand/$brand/local-visibility': typeof AuthedAppOrgOrgBrandBrandLocalVisibilityRoute
@@ -1020,6 +1030,7 @@ export interface FileRouteTypes {
     | '/api/v1/brands/$brandId/tags/'
     | '/api/v1/prompts/$promptId/runs/'
     | '/app/org/$org/brand/$brand/$'
+    | '/app/org/$org/brand/$brand/actions'
     | '/app/org/$org/brand/$brand/citations'
     | '/app/org/$org/brand/$brand/fact-accuracy'
     | '/app/org/$org/brand/$brand/local-visibility'
@@ -1113,6 +1124,7 @@ export interface FileRouteTypes {
     | '/api/v1/brands/$brandId/tags'
     | '/api/v1/prompts/$promptId/runs'
     | '/app/org/$org/brand/$brand/$'
+    | '/app/org/$org/brand/$brand/actions'
     | '/app/org/$org/brand/$brand/citations'
     | '/app/org/$org/brand/$brand/fact-accuracy'
     | '/app/org/$org/brand/$brand/local-visibility'
@@ -1213,6 +1225,7 @@ export interface FileRouteTypes {
     | '/api/v1/brands/$brandId/tags/'
     | '/api/v1/prompts/$promptId/runs/'
     | '/_authed/app/org/$org/brand/$brand/$'
+    | '/_authed/app/org/$org/brand/$brand/actions'
     | '/_authed/app/org/$org/brand/$brand/citations'
     | '/_authed/app/org/$org/brand/$brand/fact-accuracy'
     | '/_authed/app/org/$org/brand/$brand/local-visibility'
@@ -1806,6 +1819,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthedAppOrgOrgBrandBrandSplatRouteImport
       parentRoute: typeof AuthedAppOrgOrgBrandBrandRoute
     }
+    '/_authed/app/org/$org/brand/$brand/actions': {
+      id: '/_authed/app/org/$org/brand/$brand/actions'
+      path: '/actions'
+      fullPath: '/app/org/$org/brand/$brand/actions'
+      preLoaderRoute: typeof AuthedAppOrgOrgBrandBrandActionsRouteImport
+      parentRoute: typeof AuthedAppOrgOrgBrandBrandRoute
+    }
     '/_authed/app/org/$org/brand/$brand/citations': {
       id: '/_authed/app/org/$org/brand/$brand/citations'
       path: '/citations'
@@ -2016,6 +2036,7 @@ const AuthedAppOrgOrgSettingsRouteWithChildren =
 
 interface AuthedAppOrgOrgBrandBrandRouteChildren {
   AuthedAppOrgOrgBrandBrandSplatRoute: typeof AuthedAppOrgOrgBrandBrandSplatRoute
+  AuthedAppOrgOrgBrandBrandActionsRoute: typeof AuthedAppOrgOrgBrandBrandActionsRoute
   AuthedAppOrgOrgBrandBrandCitationsRoute: typeof AuthedAppOrgOrgBrandBrandCitationsRoute
   AuthedAppOrgOrgBrandBrandFactAccuracyRoute: typeof AuthedAppOrgOrgBrandBrandFactAccuracyRoute
   AuthedAppOrgOrgBrandBrandLocalVisibilityRoute: typeof AuthedAppOrgOrgBrandBrandLocalVisibilityRoute
@@ -2045,6 +2066,8 @@ interface AuthedAppOrgOrgBrandBrandRouteChildren {
 const AuthedAppOrgOrgBrandBrandRouteChildren: AuthedAppOrgOrgBrandBrandRouteChildren =
   {
     AuthedAppOrgOrgBrandBrandSplatRoute: AuthedAppOrgOrgBrandBrandSplatRoute,
+    AuthedAppOrgOrgBrandBrandActionsRoute:
+      AuthedAppOrgOrgBrandBrandActionsRoute,
     AuthedAppOrgOrgBrandBrandCitationsRoute:
       AuthedAppOrgOrgBrandBrandCitationsRoute,
     AuthedAppOrgOrgBrandBrandFactAccuracyRoute:

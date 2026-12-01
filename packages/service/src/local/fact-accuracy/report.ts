@@ -14,8 +14,10 @@ import { type LoadApiFacts, loadBusinessFacts } from "./record";
 const CITED_PER_ANSWER = 3;
 
 export interface FactAccuracyScope {
-	since: Date;
-	until: Date;
+	since?: Date;
+	until?: Date;
+	/** Only these runs; every run when left out. */
+	runIds?: readonly string[];
 	model?: string;
 	/** Only answers to these prompts; every prompt when left out. */
 	promptIds?: readonly string[];
@@ -23,6 +25,7 @@ export interface FactAccuracyScope {
 
 export interface CheckedClaim {
 	runId: string;
+	promptId: string;
 	model: string;
 	tier: FidelityTier;
 	askedAt: string;
@@ -108,7 +111,10 @@ export async function factAccuracy(
 	scope: FactAccuracyScope,
 	loadApiFacts?: LoadApiFacts,
 ): Promise<FactAccuracyReport> {
-	const inScope: SQL[] = [gte(promptRuns.createdAt, scope.since), lt(promptRuns.createdAt, scope.until)];
+	const inScope: SQL[] = [];
+	if (scope.since) inScope.push(gte(promptRuns.createdAt, scope.since));
+	if (scope.until) inScope.push(lt(promptRuns.createdAt, scope.until));
+	if (scope.runIds) inScope.push(scope.runIds.length > 0 ? inArray(promptRuns.id, [...scope.runIds]) : sql`false`);
 	if (scope.model) inScope.push(eq(promptRuns.model, scope.model));
 	if (scope.promptIds)
 		inScope.push(scope.promptIds.length > 0 ? inArray(promptRuns.promptId, [...scope.promptIds]) : sql`false`);
@@ -130,6 +136,7 @@ export async function factAccuracy(
 		db
 			.select({
 				runId: answerFactClaims.runId,
+				promptId: promptRuns.promptId,
 				kind: answerFactClaims.kind,
 				passage: answerFactClaims.passage,
 				sourceUrl: answerFactClaims.sourceUrl,
@@ -176,6 +183,7 @@ export async function factAccuracy(
 			: answerSources.slice(0, CITED_PER_ANSWER).map(({ url, title }) => ({ url, title, inPassage: false }));
 		return {
 			runId: row.runId,
+			promptId: row.promptId,
 			model: row.model,
 			tier: row.tier,
 			askedAt: row.askedAt.toISOString(),

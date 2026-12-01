@@ -1,7 +1,7 @@
 import { db } from "@workspace/lib/db/db";
 import { brands, prompts } from "@workspace/lib/db/schema";
 import type { ModelConfig } from "@workspace/lib/providers";
-import { and, eq, gt, inArray, lt, sql } from "drizzle-orm";
+import { and, eq, gt, inArray, isNull, lt, sql } from "drizzle-orm";
 import type { LocationRequest } from "../locations";
 import { toRunLocation } from "../locations/run-location";
 import { getRunSchedule, MAX_INTERVAL_DAYS, previewRunPlan } from "../run-planner";
@@ -35,7 +35,8 @@ async function lastScanStarts(subjectId: string, now: Date): Promise<Map<string,
 			lastStartedAt: sql<Date>`MAX(${gridScans.createdAt})`.mapWith((value) => new Date(value)),
 		})
 		.from(gridScans)
-		.where(and(eq(gridScans.subjectId, subjectId), gt(gridScans.createdAt, since)))
+		// A re-check doesn't move its series' schedule.
+		.where(and(eq(gridScans.subjectId, subjectId), gt(gridScans.createdAt, since), isNull(gridScans.actionId)))
 		.groupBy(gridScans.areaId, gridScans.promptId, gridScans.model, gridScans.provider, gridScans.pointKind);
 	return new Map(rows.map((row) => [scanKey(row), row.lastStartedAt]));
 }

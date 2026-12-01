@@ -9,6 +9,7 @@ import { Separator } from "@workspace/ui/components/separator";
 import { Skeleton } from "@workspace/ui/components/skeleton";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@workspace/ui/components/tooltip";
 import { useState } from "react";
+import { MarkDone } from "@/components/action-log/mark-done";
 import { formatUrlForDisplay, getCategoryColorClass, getCategoryLabel } from "@/components/citations/shared";
 import { ListPagination, usePagedList } from "@/components/list-pagination";
 import { SiteIcon } from "@/components/site-icon";
@@ -41,7 +42,13 @@ function Engines({ engines }: { engines: string[] }) {
 	);
 }
 
-function GapRow({ gap }: { gap: Gap }) {
+interface GapScope {
+	brandId: string;
+	areaId: string;
+	areaName: string;
+}
+
+function GapRow({ gap, scope }: { gap: Gap; scope: GapScope }) {
 	return (
 		<div className="flex items-start gap-2.5 py-2.5">
 			<SiteIcon domain={gap.domain} size="sm" className="mt-0.5 shrink-0" />
@@ -85,17 +92,23 @@ function GapRow({ gap }: { gap: Gap }) {
 					))}
 				</ul>
 			</div>
+			<MarkDone
+				brandId={scope.brandId}
+				item={{ kind: "citation_gap", areaId: scope.areaId, domain: gap.domain }}
+				promptIds={gap.promptIds}
+				label={`Getting cited on ${gap.domain} in ${scope.areaName}`}
+			/>
 		</div>
 	);
 }
 
-function GapList({ gaps }: { gaps: Gap[] }) {
+function GapList({ gaps, scope }: { gaps: Gap[]; scope: GapScope }) {
 	const { page, setPage, pageItems, totalItems } = usePagedList(gaps, PAGE_SIZE);
 	return (
 		<>
 			<div className="divide-y divide-border/50">
 				{pageItems.map((gap) => (
-					<GapRow key={gap.domain} gap={gap} />
+					<GapRow key={gap.domain} gap={gap} scope={scope} />
 				))}
 			</div>
 			<ListPagination page={page} pageSize={PAGE_SIZE} totalItems={totalItems} onPageChange={setPage} />
@@ -103,10 +116,10 @@ function GapList({ gaps }: { gaps: Gap[] }) {
 	);
 }
 
-function GapsBody({ data }: { data: Gaps }) {
+function GapsBody({ data, brandId }: { data: Gaps; brandId: string }) {
 	const brandParams = useBrandParams();
 	const result = data.result;
-	if (!result) return null;
+	if (!result || !data.areaId) return null;
 	if (result.trackedCompetitors === 0)
 		return (
 			<p className="text-sm text-muted-foreground">
@@ -125,7 +138,8 @@ function GapsBody({ data }: { data: Gaps }) {
 					: "Every source cited for your competitors here is cited for you too."}
 			</p>
 		);
-	return <GapList gaps={result.gaps} />;
+	const areaName = data.areas.find((area) => area.id === data.areaId)?.name ?? "this area";
+	return <GapList gaps={result.gaps} scope={{ brandId, areaId: data.areaId, areaName }} />;
 }
 
 /** Sources an area's answers cite for its tracked competitors but never for the subject. Hidden for a subject with no service area. */
@@ -194,7 +208,7 @@ export function LocalCitationGapsCard({
 			</CardHeader>
 			<Separator />
 			<CardContent>
-				<GapsBody data={data} />
+				<GapsBody data={data} brandId={brandId} />
 			</CardContent>
 		</Card>
 	);
