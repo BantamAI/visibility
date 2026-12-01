@@ -22,6 +22,9 @@ import {
 	uuid,
 } from "drizzle-orm/pg-core";
 
+import type { FactClaim } from "./fact-accuracy/extract";
+import type { PriceRange, WeeklyHours } from "./fact-accuracy/facts";
+
 export type Position = [lng: number, lat: number];
 export type AreaPolygon =
 	| { type: "Polygon"; coordinates: Position[][] }
@@ -177,6 +180,8 @@ export const runLocations = pgTable(
 		localMentionsStamp: text("local_mentions_stamp"),
 		/** The extraction version its `answer_named_businesses` were listed with; null until they are. */
 		namedBusinessesVersion: smallint("named_businesses_version"),
+		/** The extraction version its `answer_fact_claims` were listed with; null until they are. */
+		factClaimsVersion: smallint("fact_claims_version"),
 		createdAt: timestamp("created_at", { withTimezone: true }).defaultNow().notNull(),
 	},
 	(table) => [
@@ -772,3 +777,75 @@ export const localNewsSources = pgTable(
 ).enableRLS();
 
 export type LocalNewsSource = typeof localNewsSources.$inferSelect;
+
+export const operatingStatus = pgEnum("operating_status", ["operating", "temporarily_closed", "permanently_closed"]);
+
+/**
+ * The subject's facts as staff entered them, beyond its contact (`business_contacts`), service areas
+ * and services, which have their own tables. A linked client's facts API record takes precedence.
+ * Null is a fact nobody has given.
+ */
+export const subjectFacts = pgTable("subject_facts", {
+	subjectId: text("subject_id")
+		.primaryKey()
+		.references(() => brands.id, { onDelete: "cascade" }),
+	hours: jsonb("hours").$type<WeeklyHours>(),
+	emergency24h: boolean("emergency_24h"),
+	/** E.164, beside the contact's phone: tracking and other lines the business publishes. */
+	otherPhones: text("other_phones").array().notNull().default([]),
+	licensed: boolean("licensed"),
+	licenseNumbers: text("license_numbers").array().notNull().default([]),
+	insured: boolean("insured"),
+	status: operatingStatus("status"),
+	/** Beside the subject's services and their jobs. */
+	otherServices: text("other_services").array().notNull().default([]),
+	servicesNotOffered: text("services_not_offered").array().notNull().default([]),
+	prices: jsonb("prices").$type<PriceRange[]>().notNull().default([]),
+	updatedBy: text("updated_by").notNull(),
+	updatedAt: timestamp("updated_at", { withTimezone: true })
+		.defaultNow()
+		.$onUpdate(() => new Date())
+		.notNull(),
+}).enableRLS();
+
+export type SubjectFactsRecord = typeof subjectFacts.$inferSelect;
+
+export const factClaimKind = pgEnum("fact_claim_kind", [
+	"hours",
+	"phone",
+	"service_area",
+	"service",
+	"licensed",
+	"insured",
+	"status",
+	"price",
+]);
+
+/**
+ * The claims a located run's branded answer makes about the subject, as an LLM lists them, checked
+ * against the subject's facts when they're read, so a fact entered later applies to past answers.
+ * Derived from the run's text, so a new extraction version lists them again. The trigger sets
+ * `subject_id`.
+ */
+export const answerFactClaims = pgTable(
+	"answer_fact_claims",
+	{
+		runId: uuid("run_id")
+			.references(() => promptRuns.id, { onDelete: "cascade" })
+			.notNull(),
+		subjectId: text("subject_id").notNull(),
+		position: smallint("position").notNull(),
+		kind: factClaimKind("kind").notNull(),
+		passage: text("passage").notNull(),
+		sourceUrl: text("source_url"),
+		claim: jsonb("claim").$type<FactClaim>().notNull(),
+	},
+	(table) => [
+		primaryKey({ name: "answer_fact_claims_pk", columns: [table.runId, table.position] }),
+		index("answer_fact_claims_subject_id_idx").on(table.subjectId),
+		check("answer_fact_claims_position_check", sql`${table.position} >= 1`),
+		check("answer_fact_claims_kind_check", sql`${table.claim}->>'kind' = ${table.kind}::text`),
+	],
+).enableRLS();
+
+export type AnswerFactClaim = typeof answerFactClaims.$inferSelect;

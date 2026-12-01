@@ -19,6 +19,7 @@
 		"./local/citation-gaps": "./src/local/citation-gaps/index.ts",
 		"./local/competitor-discovery": "./src/local/competitor-discovery/index.ts",
 		"./local/delete-brand": "./src/local/delete-brand.ts",
+		"./local/fact-accuracy": "./src/local/fact-accuracy/index.ts",
 		"./local/grid-scans": "./src/local/grid-scans/index.ts",
 		"./local/local-mentions": "./src/local/local-mentions/index.ts",
 		"./local/local-metrics": "./src/local/local-metrics/index.ts",

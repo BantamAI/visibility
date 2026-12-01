@@ -1,0 +1,623 @@
+[
+	{
+		"id": "parrish|hours|claude:anthropic-api",
+		"business": "parrish",
+		"route": "claude:anthropic-api",
+		"engine": "claude",
+		"prompt": "What are the hours for William Parrish Plumbing in Raleigh, NC?",
+		"text": "William Parrish Plumbing's hours differ by source, but the company's own website says it takes emergency calls around the clock.\n\n**Emergency service:** \nWilliam Parrish Plumbing says it is available 24 hours a day, 7 days a week, including nights, weekends, and holidays.\n The phone number on its website is \n(919) 343-0783\n. \nYelp also lists the business as open 24 hours every day.\n\n\n**Office hours:** Some directory listings show regular business hours instead, and they disagree with each other:\n- Nextdoor and a few other directories list \nMonday–Friday 5 AM–7 PM, Saturday 7 AM–2 PM, and Sunday 7 AM–1 PM.\n\n- \nHomeAdvisor and Rinnai list Monday–Friday 8 AM–5 PM, closed Saturday and Sunday.\n These listings use an older address, 2709 Campbell Road.\n\nThe company's current address is \n235 New Bern Pl, Suite 301, Raleigh, NC 27601\n. For a non-emergency visit, call (919) 343-0783 before you go to confirm someone is there.",
+		"citations": [
+			"https://www.williamparrishplumbing.com/",
+			"https://www.yelp.com/biz/william-parrish-plumbing-raleigh-2",
+			"https://www.bestprosintown.com/nc/raleigh/william-parrish-plumbing-inc-/",
+			"https://www.homeadvisor.com/rated.WilliamParrishPlumbing.37858435.html",
+			"https://www.rinnai.us/pro/william-parrish-plumbing-inc./raleigh/27605?zipcode=27605&guid=001TR00000arkT6YAI&email=",
+			"https://nextdoor.com/pages/william-parrish-plumbing-raleigh-nc/",
+			"https://www.linkedin.com/in/william-parrish-32105037/",
+			"https://repairhit.com/business/william-parrish-plumbing",
+			"https://uscity.net/listing/william_parrish_plumbing-11404024",
+			"https://reviews.birdeye.com/william-parrish-plumbing-inc-167250223287206"
+		],
+		"ranAt": "2026-11-19T13:10:07.009Z"
+	},
+	{
+		"id": "parrish|licensed|claude:anthropic-api",
+		"business": "parrish",
+		"route": "claude:anthropic-api",
+		"engine": "claude",
+		"prompt": "Is William Parrish Plumbing in Raleigh, NC licensed?",
+		"text": "Yes, it looks like it. Several sources say William Parrish Plumbing Inc. holds a North Carolina plumbing license, and they agree with each other.\n\n- **License number:** \nBBB records show license number 27049, issued by the North Carolina State Board of Examiners of Plumbing, Heating & Fire Sprinkler Contractors.\n \nThe company's website lists the same number, 27049.\n\n- **License class:** The company says \nit holds a Class I NC Plumbing License.\n The owner's LinkedIn profile lists a \nP1 Plumbing Contractor Unlimited\n license under the same ID, 27049.\n- **Other credentials:** The company says it also has an electrical license and backflow certification. \nBBB lists the business as accredited since 10/17/2019.\n\n\nThe sources have some gaps:\n- The LinkedIn profile shows the license \nexpiring Dec 2025\n. That date is already past, and NC licenses renew yearly. The profile may just be out of date, but I couldn't confirm the current renewal.\n- A HomeAdvisor listing shows a different trade license number (9896) with an expiration of 12/31/2026. HomeAdvisor says \nits license details are informational only and self-reported.\n I don't know what that number refers to.\n\nYou can confirm the license yourself on the NC State Board of Examiners of Plumbing, Heating and Fire Sprinkler Contractors website (nclicensing.org). Search for license #27049 and check that the status is current. Their phone line can also confirm it. It's worth doing before you hire, and you can ask the company for proof of insurance at the same time.",
+		"citations": [
+			"https://www.bbb.org/us/nc/raleigh/profile/plumber/william-parrish-plumbing-inc-0593-90291704",
+			"https://www.williamparrishplumbing.com/",
+			"https://www.williamparrishplumbing.com/plumbing-services/commercial-plumbing/backflow-prevention-testing/",
+			"https://www.linkedin.com/in/william-parrish-32105037/",
+			"https://www.homeadvisor.com/rated.WilliamParrishPlumbing.37858435.html",
+			"https://nextdoor.com/pages/william-parrish-plumbing-raleigh-nc/",
+			"https://www.yelp.com/biz/william-parrish-plumbing-raleigh-2",
+			"https://www.mapquest.com/us/north-carolina/william-parrish-plumbing-643741506",
+			"https://www.williamparrishplumbing.com/plumbing-services/commercial-plumbing/",
+			"https://www.williamparrishplumbing.com/plumbing-services/"
+		],
+		"ranAt": "2026-11-19T13:10:09.143Z"
+	},
+	{
+		"id": "parrish|hours|google-ai-mode:dataforseo",
+		"business": "parrish",
+		"route": "google-ai-mode:dataforseo",
+		"engine": "google-ai-mode",
+		"prompt": "What are the hours for William Parrish Plumbing in Raleigh, NC?",
+		"text": "Here are the operating hours for **William Parrish Plumbing** in Raleigh, NC:\n\n#### **Standard Business Hours** \n\n- **Monday – Friday:** 5:00 AM – 7:00 PM\n- **Saturday:** 7:00 AM – 1:00 PM\n- **Sunday:** Closed (though emergency support is noted)[[1]](https://www.google.com/searchviewer/10?svid=CCYSESoPCg0vZy8xMWdnYmYyeTk4GAo)\n\n#### **Contact & Location Details** \n\n- **Address:** 235 New Bern Pl #301, Raleigh, NC 27601\n- **Phone:** (919) 343-0783\n- **Official Website:** [William Parrish Plumbing](https://www.williamparrishplumbing.com/) [[1]](https://www.google.com/searchviewer/10?svid=CCYSESoPCg0vZy8xMWdnYmYyeTk4GAo)\n\n*(Note: While standard office and dispatch hours are listed above, emergency service coverage is available for urgent plumbing issues.)* [[1]](https://www.google.com/searchviewer/10?svid=CCYSESoPCg0vZy8xMWdnYmYyeTk4GAo)\n\nAre you dealing with an **urgent plumbing issue** right now, or would you like help **scheduling a routine repair**?",
+		"citations": ["https://www.google.com/searchviewer/10?svid=CCYSESoPCg0vZy8xMWdnYmYyeTk4GAo"],
+		"ranAt": "2026-11-19T13:10:09.901Z"
+	},
+	{
+		"id": "parrish|licensed|google-ai-mode:dataforseo",
+		"business": "parrish",
+		"route": "google-ai-mode:dataforseo",
+		"engine": "google-ai-mode",
+		"prompt": "Is William Parrish Plumbing in Raleigh, NC licensed?",
+		"text": "Yes, **William Parrish Plumbing Inc.** is licensed in North Carolina.[[1]](https://www.bbb.org/us/nc/raleigh/profile/plumber/william-parrish-plumbing-inc-0593-90291704)\n\nKey licensing and credentials on record include:\n\n- **State Plumbing License:** Holds license **#27049** issued by the **North Carolina State Board of Examiners of Plumbing, Heating & Fire Sprinkler Contractors** (listed as a P1 Unlimited Plumbing Contractor).[[1]](https://www.linkedin.com/in/william-parrish-32105037)[[2]](https://www.bbb.org/us/nc/raleigh/profile/plumber/william-parrish-plumbing-inc-0593-90291704)\n- **Additional Certifications:** The company/team also carries credentials for electrical work, backflow certification, and public utility/general contracting designations.[[1]](https://www.williamparrishplumbing.com/)[[2]](https://www.linkedin.com/in/william-parrish-32105037)\n- **Business Standing:** Incorporated in NC since 2015 and holds an A+ accredited rating with the [Better Business Bureau Business Profile](https://www.bbb.org/us/nc/raleigh/profile/plumber/william-parrish-plumbing-inc-0593-90291704) . You can also review details directly via the [William Parrish Plumbing Official Website](https://www.williamparrishplumbing.com/).[[1]](https://www.bbb.org/us/nc/raleigh/profile/plumber/william-parrish-plumbing-inc-0593-90291704)[[2]](https://www.williamparrishplumbing.com/)\n\nWould you like me to look up their **specific contact info**, **service area details** , or **verify active standing** directly through the state licensing board?",
+		"citations": [
+			"https://www.williamparrishplumbing.com/",
+			"https://www.bbb.org/us/nc/raleigh/profile/plumber/william-parrish-plumbing-inc-0593-90291704",
+			"https://www.linkedin.com/in/william-parrish-32105037"
+		],
+		"ranAt": "2026-11-19T13:10:13.789Z"
+	},
+	{
+		"id": "parrish|about|google-ai-mode:dataforseo",
+		"business": "parrish",
+		"route": "google-ai-mode:dataforseo",
+		"engine": "google-ai-mode",
+		"prompt": "What services does William Parrish Plumbing in Raleigh, NC offer, what areas does it serve, and what does it charge?",
+		"text": "**William Parrish Plumbing** is a licensed and insured local plumbing provider based in the `Raleigh-Durham Triangle area`.[[1]](https://www.williamparrishplumbing.com/service-areas/)\n\n### **Services Offered** \n\nAccording to the [William Parrish Plumbing Services List](https://www.williamparrishplumbing.com/service-areas/) , they handle a wide range of residential and emergency plumbing needs, including:\n\n- **Drain Cleaning & Hydro Jetting** (clearing tough clogs and sewer lines)\n- **Water Heater Services** (repair, replacement, tankless and standard installations, and flushes)\n- **Sewer Line Services** (repairs, replacements, and video inspections)\n- **Water Lines & Piping/Repiping** (main water lines, valve replacements, and re-pipes)\n- **Fixture Plumbing** (kitchen and bathroom sinks, faucets, toilets, and showers)\n- **Gas Line Services** (installation and repair)\n- **Emergency Plumbing & Maintenance** (24/7 availability for urgent leaks and backups)[[1]](https://www.williamparrishplumbing.com/service-areas/)[[2]](https://book.housecallpro.com/book/William-Parrish-Plumbing/a8de674c187e48cdbcc8ca521bbb49c0?v2=true&lead_source=google&merchant_id=7fdd1bc3-62c2-4b05-8d4a-04926177a7c3)[[3]](https://book.housecallpro.com/book/William-Parrish-Plumbing/a8de674c187e48cdbcc8ca521bbb49c0?v2=true&lead_source=google&merchant_id=7fdd1bc3-62c2-4b05-8d4a-04926177a7c3)[[4]](https://www.google.com/searchviewer/10?svid=CCYSESoPCg0vZy8xMWZ3YzFrYnZuGAo)\n\n### **Areas Served** \n\nPer their William Parrish Plumbing Service Areas Directory , they cover Raleigh and surrounding communities:[[1]](https://www.williamparrishplumbing.com/service-areas/)\n\n- **Raleigh** (including Five Points and local neighborhoods)\n- **Apex** \n- **Cary** \n- **Clayton** \n- **Durham** \n- **Garner** \n- **Holly Springs** \n- **Knightdale** \n- **Morrisville** \n- **Wake Forest** \n- **Wendell** & **Zebulon** \n- **Chatham County**, **Smithfield** , and **Selma** \n- **Wake County** (broader region)[[1]](https://www.williamparrishplumbing.com/service-areas/)\n\n### **Pricing & Charges** \n\n- **Service Fee:** Customer reviews and booking platforms note an initial service/diagnostic fee (typically reported around $65–$69 depending on the exact dispatch and call type).[[1]](https://book.housecallpro.com/book/William-Parrish-Plumbing/a8de674c187e48cdbcc8ca521bbb49c0?v2=true&lead_source=google&merchant_id=7fdd1bc3-62c2-4b05-8d4a-04926177a7c3)[[2]](https://www.google.com/searchviewer/10?svid=CCYSESoPCg0vZy8xMWZ3YzFrYnZuGAo)\n- **Flat-Rate / Upfront Quotes:** They generally operate on a quoted or upfront pricing model after diagnosing the issue on-site rather than open-ended hourly billing for repairs.[[1]](https://book.housecallpro.com/book/William-Parrish-Plumbing/a8de674c187e48cdbcc8ca521bbb49c0?v2=true&lead_source=google&merchant_id=7fdd1bc3-62c2-4b05-8d4a-04926177a7c3)[[2]](https://www.google.com/searchviewer/10?svid=CCYSESoPCg0vZy8xMWdnYmYyeTk4GAo)\n- **Example Pricing / Specials:** \n\t- Standard tankless water heater annual flush runs around **$264** through their booking portal.\n\t- Water heater rental options are advertised starting around **$14.99 per month** (covering select models/repairs).\n\t- Total repair costs vary widely based on the specific parts, labor, and complexity of the fix (ranging from minor valve/coupling replacements to major line or tank swaps).[[1]](https://book.housecallpro.com/book/William-Parrish-Plumbing/a8de674c187e48cdbcc8ca521bbb49c0?v2=true&lead_source=google&merchant_id=7fdd1bc3-62c2-4b05-8d4a-04926177a7c3)[[2]](https://book.housecallpro.com/book/William-Parrish-Plumbing/a8de674c187e48cdbcc8ca521bbb49c0?v2=true&lead_source=google&merchant_id=7fdd1bc3-62c2-4b05-8d4a-04926177a7c3)[[3]](https://www.google.com/searchviewer/10?svid=CCYSESoPCg0vZy8xMWZ3YzFrYnZuGAo)\n\n*You can contact them directly or request a schedule via their official William Parrish Plumbing Bookings Page or by phone at **(919) 343-0783**.* [[1]](https://www.williamparrishplumbing.com/service-areas/)[[2]](https://book.housecallpro.com/book/William-Parrish-Plumbing/a8de674c187e48cdbcc8ca521bbb49c0?v2=true&lead_source=google&merchant_id=7fdd1bc3-62c2-4b05-8d4a-04926177a7c3)\n\nAre you dealing with a **specific plumbing issue** (like a water heater problem or a leak) right now, or are you looking for an estimate on a **larger project**?",
+		"citations": [
+			"https://www.williamparrishplumbing.com/service-areas/",
+			"https://book.housecallpro.com/book/William-Parrish-Plumbing/a8de674c187e48cdbcc8ca521bbb49c0?v2=true&lead_source=google&merchant_id=7fdd1bc3-62c2-4b05-8d4a-04926177a7c3",
+			"https://www.google.com/searchviewer/10?svid=CCYSESoPCg0vZy8xMWZ3YzFrYnZuGAo",
+			"https://www.google.com/searchviewer/10?svid=CCYSESoPCg0vZy8xMWdnYmYyeTk4GAo"
+		],
+		"ranAt": "2026-11-19T13:10:18.686Z"
+	},
+	{
+		"id": "swift|licensed|claude:anthropic-api",
+		"business": "swift",
+		"route": "claude:anthropic-api",
+		"engine": "claude",
+		"prompt": "Is Swift Brothers Plumbing in Raleigh, NC licensed?",
+		"text": "Swift Brothers Plumbing, Heating & Air appears to be licensed in Raleigh. The evidence comes from third-party sites, though, and I couldn't check it against the state licensing board's own records.\n\n- **BBB:** One BBB profile lists \nlicense number L.15210, issued by the North Carolina State Board of Examiners of Plumbing, Heating & Fire Sprinkler Contractors, with an expiration date of 12/31/2026.\n That profile also lists the alternate names Superior Residential Services of NC, LLC and Superior Residential Services, Inc. A separate BBB profile shows the Raleigh location as \nBBB Accredited since 5/29/2025.\n\n- **HomeAdvisor/Angi:** The listing for the Purser Dr. location shows \ntrade license number L.28750, expiring 12/31/2026.\n Another Angi listing shows \ntrade license MP210586, expiring 11/30/2026.\n That prefix looks like a mechanical or HVAC-type license, but I can't confirm that.\n\nThe sources list several different license numbers (L.15210, L.28750 and MP210586). That's possible for a company with multiple licensed qualifiers or related entities. It also means you should confirm which license covers the work you're hiring them for. Angi also notes that \nlicensing statements are informational only and self-reported.\n A separate Stallings, NC BBB listing shows a different license (L.26494), but that's a different location.\n\n**How to verify:**\n- Search the license number or company name on the NC State Board of Examiners of Plumbing, Heating & Fire Sprinkler Contractors site at nclicensing.org. You can also call them at 919-875-3612.\n- For electrical work, check the NC State Board of Examiners of Electrical Contractors separately.\n- Ask the company for its license number, and confirm that it's active and in good standing.",
+		"citations": [
+			"https://www.bbb.org/us/nc/raleigh/profile/heating-and-air-conditioning/swift-brothers-0503-12000859/addressId/157085",
+			"https://www.bbb.org/us/nc/raleigh/profile/plumber/swift-brothers-plumbing-heating-air-llc-0593-90365410",
+			"https://www.homeadvisor.com/rated.SwiftBrothersPlumbing.158054795.html",
+			"https://www.angi.com/companylist/us/nc/raleigh/swift-brothers-plumbing-heating-air-llc-reviews-1.htm",
+			"https://www.angi.com/companylist/us/nc/raleigh/swift-brothers-plumbing-heating-air-electrical-reviews-1.htm",
+			"https://www.bbb.org/us/nc/stallings/profile/plumber/swift-brothers-plumbing-heating-air-llc-0473-494411",
+			"https://www.angi.com/companylist/us/nc/raleigh/swift-brothers-plumbing-heating-air-llc-reviews-4.htm",
+			"https://www.angi.com/companylist/us/nc/raleigh/swift-brothers-plumbing-heating-air-llc-reviews-3.htm",
+			"https://www.homeadvisor.com/rated.SwiftBrothersPlumbing.145283557.html"
+		],
+		"ranAt": "2026-11-19T13:10:20.996Z"
+	},
+	{
+		"id": "swift|licensed|google-ai-mode:dataforseo",
+		"business": "swift",
+		"route": "google-ai-mode:dataforseo",
+		"engine": "google-ai-mode",
+		"prompt": "Is Swift Brothers Plumbing in Raleigh, NC licensed?",
+		"text": "- **Swift Brothers Plumbing, Heating & Air** (operating in the Raleigh area at 821 Purser Dr) is linked to active contracting credentials in Florida (under Allen Newton Presson / Swift Brothers Plumbing, Heating & Air LLC with license `CAC1816851`).[[1]](https://www.myfloridalicense.com/LicenseDetail.asp?SID=&id=12C4DE46AB4ED31C869ED73EF512DC23)[[2]](https://www.google.com/searchviewer/10?svid=CCYSESoPCg0vZy8xMWpscDkxNzN5GAo)\n- **State Licensing Board Check:** In North Carolina, plumbing and HVAC contractors are regulated by the [NC State Board of Examiners of Plumbing, Heating & Fire Sprinkler Contractors](https://public.nclicensing.org/Public/Search) . Note that a similarly named entity (*Swift Brothers Plumbing, Heating & Air LLC* in Stallings, NC) holds an active NC license (`L.26494` ), though you should always verify the specific local qualifier's license directly through the state board before signing off on major project work.[[1]](https://www.bbb.org/us/nc/stallings/profile/plumber/swift-brothers-plumbing-heating-air-llc-0473-494411)\n\nWould you like help looking up a specific **technician's name** or checking the **NC State Board of Examiners** database for their exact Raleigh registration status?",
+		"citations": [
+			"https://www.bbb.org/us/nc/stallings/profile/plumber/swift-brothers-plumbing-heating-air-llc-0473-494411",
+			"https://www.myfloridalicense.com/LicenseDetail.asp?SID=&id=12C4DE46AB4ED31C869ED73EF512DC23",
+			"https://www.google.com/searchviewer/10?svid=CCYSESoPCg0vZy8xMWpscDkxNzN5GAo"
+		],
+		"ranAt": "2026-11-19T13:10:21.021Z"
+	},
+	{
+		"id": "swift|hours|google-ai-mode:dataforseo",
+		"business": "swift",
+		"route": "google-ai-mode:dataforseo",
+		"engine": "google-ai-mode",
+		"prompt": "What are the hours for Swift Brothers Plumbing in Raleigh, NC?",
+		"text": "**Swift Brothers Plumbing, Heating & Air** in Raleigh, NC is open **24 hours a day, 7 days a week**.[[1]](https://www.google.com/searchviewer/10?svid=CCYSESoPCg0vZy8xMWpscDkxNzN5GAo)\n\n### Quick Contact & Location Info\n\n- **Hours:** Monday – Sunday, **Open 24 hours** \n- **Phone:** 984-201-0061\n- **Address:** 821 Purser Dr Ste C, Raleigh, NC 27603\n- **Official Website:** [Swift Brothers Plumbing, Heating & Air](https://swiftbrothers.com/) [[1]](https://www.google.com/searchviewer/10?svid=CCYSESoPCg0vZy8xMWpscDkxNzN5GAo)\n\nAre you dealing with an **emergency repair** right now, or do you need to **schedule a routine maintenance or installation service**?",
+		"citations": ["https://www.google.com/searchviewer/10?svid=CCYSESoPCg0vZy8xMWpscDkxNzN5GAo"],
+		"ranAt": "2026-11-19T13:10:24.069Z"
+	},
+	{
+		"id": "swift|hours|claude:anthropic-api",
+		"business": "swift",
+		"route": "claude:anthropic-api",
+		"engine": "claude",
+		"prompt": "What are the hours for Swift Brothers Plumbing in Raleigh, NC?",
+		"text": "Swift Brothers Plumbing, Heating & Air in Raleigh appears to take calls 24/7 for service. Sources disagree on whether the office itself keeps set hours.\n\n- **Service hours:** \nThe company offers 24-hour emergency service.\n Its website also says it offers \n24/7 residential plumbing services\n. Yelp and other directories list the business as \nopen 24 hours\n every day of the week.\n- **Office hours:** Angi and HomeAdvisor list shorter weekday hours. One Angi listing says \nMonday through Friday, 8:00 AM - 4:00 PM, closed Saturday and Sunday\n. Another Angi listing says \n9:00 AM - 5:00 PM, Monday through Friday\n. These are probably office or appointment hours, and they may be out of date.\n\n- **Address:** \n821 Purser Drive STE C, Raleigh, NC 27603\n\n- **Phone:** The listings show different numbers. The main Raleigh page says to call \n(984) 201-0061\n. The plumbing page lists \n(984) 310-2853\n. Yelp has \n(919) 429-7302\n.\n\nHours can change on holidays, so call ahead if you're going to the office. For an emergency, calling the 24/7 line should reach someone at any time.",
+		"citations": [
+			"https://www.swiftbrothers.com/raleigh-nc/plumbing/24-hour-plumbing-service",
+			"https://www.swiftbrothers.com/raleigh-nc/plumbing/",
+			"https://www.yelp.com/biz/swift-brothers-raleigh",
+			"https://www.angi.com/companylist/us/nc/raleigh/swift-brothers-plumbing-heating-air-electrical-reviews-1.htm",
+			"https://www.angi.com/companylist/us/nc/raleigh/swift-brothers-plumbing-heating-air-llc-reviews-1.htm",
+			"https://www.swiftbrothers.com/raleigh-nc",
+			"https://www.homeadvisor.com/rated.SwiftBrothersPlumbing.145283557.html",
+			"https://www.dispatchcore.io/directory/hvac/raleigh-nc/swift-brothers-plumbing-heating-and-air",
+			"https://www.mapquest.com/us/north-carolina/swift-brothers-plumbing-heating-air-679956141",
+			"https://serviceagent.ai/directory/north-carolina/raleigh/plumbing/swift-brothers-plumbing-heating-air/"
+		],
+		"ranAt": "2026-11-19T13:10:27.724Z"
+	},
+	{
+		"id": "swift|about|google-ai-mode:dataforseo",
+		"business": "swift",
+		"route": "google-ai-mode:dataforseo",
+		"engine": "google-ai-mode",
+		"prompt": "What services does Swift Brothers Plumbing in Raleigh, NC offer, what areas does it serve, and what does it charge?",
+		"text": "Swift Brothers Plumbing, Heating & Air is a `full-service residential and commercial contractor` operating in the Raleigh-Durham area and across the Southeast since 1983.[[1]](https://www.swiftbrothers.com/areas-we-serve)[[2]](https://www.google.com/searchviewer/10?svid=CCYSESoPCg0vZy8xMWpscDkxNzN5GAo)\n\n#### Services Offered\n\nSwift Brothers handles general maintenance, routine upgrades, and 24/7 emergency calls. Their core plumbing services include:[[1]](https://www.swiftbrothers.com/our-services)[[2]](https://www.google.com/searchviewer/10?svid=CCYSESoPCg0vZy8xMWpscDkxNzN5GAo)\n\n- **Plumbing Repair:** Fixing general leaks, running toilets, and broken fixtures.\n- **Drain & Sewer Services:** Clearing clogged main lines, tree roots, and slow drains.\n- **Emergency Plumbing:** 24/7 rapid response for severe backups, major pipe bursts, and active leaks.\n- **Water Heater Services:** Repair and replacement for traditional tank and tankless water heaters.\n- **Toilet Repair & Installation:** Troubleshooting or swapping out residential toilets.\n- **Water Lines & Pipe Repair:** Re-piping, fixing burst or damaged pipes, and leak detection.\n- **Water Filtration:** Installing whole-home filtration and specialized water treatment systems.\n- **Well Pump Services:** Diagnostics, repair, and replacement for well pump systems.\n- **Garbage Disposal Repair:** Fixing or replacing jammed/faulty kitchen disposals.\n- **HVAC & Gas Services:** Alongside plumbing, they also offer heating, air conditioning, and gas line connections (often coordinated with sister teams like Progressive Plumbing & HVAC).[[1]](https://www.swiftbrothers.com/raleigh-nc/plumbing)[[2]](https://www.swiftbrothers.com/our-services)[[3]](https://www.google.com/searchviewer/10?svid=CCYSESoPCg0vZy8xMWpscDkxNzN5GAo)\n\n#### Areas Served\n\n- **Primary Local Coverage:** The **Raleigh, NC** area (located at *821 Purser Dr, Raleigh, NC 27603* ) as well as **Durham, NC**.\n- **Broader Regional Footprint:** Swift Brothers operates out of 11 regional hubs across North Carolina (including Charlotte and Greensboro), South Carolina (Rock Hill), Georgia (Marietta and LaGrange), and Florida (Orlando, Jacksonville, Ocala, and St. Augustine).[[1]](https://www.swiftbrothers.com/)[[2]](https://www.google.com/searchviewer/10?svid=CCYSESoPCg0vZy8xMWpscDkxNzN5GAo)[[3]](https://www.swiftbrothers.com/areas-we-serve)\n\n#### Pricing & Cost Structure\n\n- **Upfront Pricing:** Swift Brothers does not use a rigid flat-rate menu online; instead, they operate on an **upfront pricing model** . A licensed technician evaluates the issue on-site and provides a clear, detailed cost breakdown and options *before* any actual repair work begins.[[1]](https://www.swiftbrothers.com/our-services)\n- **General Feedback:** Customer reviews on platforms like Google note that their pricing is competitive—often considered fair or slightly more reasonable compared to other regional plumbing outfits—with financing options and an \"Advantage Club\" membership available for recurring maintenance.[[1]](https://www.swiftbrothers.com/)[[2]](https://www.google.com/searchviewer/10?svid=CCYSESoPCg0vZy8xMWpscDkxNzN5GAo)\n- **Service/Diagnostic Fees:** Standard dispatch or diagnostic fees apply for a technician to come out and inspect the property, which can vary depending on whether it is a standard same-day visit or an after-hours emergency call.[[1]](https://www.google.com/searchviewer/10?svid=CCYSESoPCg0vZy8xMWpscDkxNzN5GAo)\n\nYou can check service availability or request a dispatch directly through the [Swift Brothers Official Website](https://www.swiftbrothers.com/) or by calling their Raleigh office at (984) 201-0061.[[1]](https://www.swiftbrothers.com/areas-we-serve)[[2]](https://www.google.com/searchviewer/10?svid=CCYSESoPCg0vZy8xMWpscDkxNzN5GAo)\n\nAre you dealing with a **specific plumbing issue right now** (like a leak or a backed-up drain), or are you trying to **compare quotes for a project**?",
+		"citations": [
+			"https://www.swiftbrothers.com/",
+			"https://www.swiftbrothers.com/areas-we-serve",
+			"https://www.swiftbrothers.com/raleigh-nc/plumbing",
+			"https://www.google.com/searchviewer/10?svid=CCYSESoPCg0vZy8xMWpscDkxNzN5GAo",
+			"https://www.swiftbrothers.com/our-services"
+		],
+		"ranAt": "2026-11-19T13:10:36.093Z"
+	},
+	{
+		"id": "plumbline|licensed|google-ai-mode:dataforseo",
+		"business": "plumbline",
+		"route": "google-ai-mode:dataforseo",
+		"engine": "google-ai-mode",
+		"prompt": "Is Plumbline Services in Denver, CO licensed?",
+		"text": "Yes, **Plumbline Services** (operating in the greater Denver and Centennial, CO metro area) is a legitimate, established, and licensed service provider for plumbing, HVAC, and electrical work.[[1]](https://book.servicetitan.com/pg3r33ydi324i5btlo2k5s2j)[[2]](https://www.firstindenver.com/guides/the-best-plumbers-in-denver-2026-a-locals-guide)\n\n### Key Details:\n\n- **Scope of Services:** Plumbing, drain cleaning/sewer, heating, cooling (HVAC), and electrical work.[[1]](https://www.firstindenver.com/guides/the-best-plumbers-in-denver-2026-a-locals-guide)\n- **Credentials & Compliance:** They operate legally across the Denver-metro area, complying with state and local licensing/permitting requirements (regulated via agencies like the Colorado Department of Regulatory Agencies (DORA) for trades and local municipal/county licensing for building and contractor work).\n- **Verification Tip:** Because large trade companies operate with multiple licensed master/journeyman plumbers, electricians, and HVAC techs under a corporate entity, you can always ask the company directly for their specific active license/registration number before they start a job, or cross-reference them via the Colorado DORA License Lookup.\n\nWould you like help looking up a **specific license number** for a technician assigned to your project, or do you need assistance checking **complaints and standing** through the Better Business Bureau or DORA?",
+		"citations": [
+			"https://www.firstindenver.com/guides/the-best-plumbers-in-denver-2026-a-locals-guide",
+			"https://book.servicetitan.com/pg3r33ydi324i5btlo2k5s2j"
+		],
+		"ranAt": "2026-11-19T13:10:37.799Z"
+	},
+	{
+		"id": "parrish|about|claude:anthropic-api",
+		"business": "parrish",
+		"route": "claude:anthropic-api",
+		"engine": "claude",
+		"prompt": "What services does William Parrish Plumbing in Raleigh, NC offer, what areas does it serve, and what does it charge?",
+		"text": "I couldn't find any published rates for William Parrish Plumbing. The pricing search didn't run, and the pages I did find don't list prices.\n\n**Services**\n- The company's site lists these services: \ndrain cleaning, hydro jetting, sewer lines, water heater repair and installation, fixture plumbing, water lines, piping and repiping, gas lines, plumbing maintenance, and 24/7 emergency plumbing\n.\n- It also does \ntrenchless sewer repair\n and \nresidential and commercial drain services\n.\n- Its BBB listing adds \nwell pump service, water softener installation, backflow testing, and sewer inspection\n.\n- Its Yelp listing mentions \nseptic repairs and installs, drain descaling and pipe relining, whole-house water filtration, and Rinnai tankless water heaters\n.\n- For commercial clients, it offers \ngas line work, fixture plumbing, piping and repiping, and backflow prevention and testing\n.\n- The company says it offers \nsame-day and 24/7 emergency service\n.\n\n**Service area**\n- The company's own pages focus on \nRaleigh, Cary, and Wake County\n.\n- The BBB listing gives a wider area: \nRaleigh, Durham, Cary, Chapel Hill, Apex, Clayton, Sanford, Wake Forest, Fuquay\n. It also lists Garner, Holly Springs, Knightdale, Morrisville, Pittsboro, Smithfield and others. It even includes coastal towns such as Wilmington, Leland and Hampstead.\n- Confirm with the company before assuming it will come to the outlying towns.\n\n**Pricing**\n- The commercial page promises \n\"transparent pricing\"\n, but it gives no figures.\n- Facebook shows only a one-dollar-sign (\"$\") price range, which is a rough indicator and not a rate.\n- Plumbers usually quote by job, and many charge a diagnostic or service-call fee. For an actual price, call **(919) 343-0783**. The business is at 235 New Bern Pl, Suite 301, Raleigh. Ask whether there are diagnostic fees, after-hours or emergency surcharges, and whether quotes are flat-rate or hourly.",
+		"citations": [
+			"https://www.williamparrishplumbing.com/plumbing-services/",
+			"https://www.williamparrishplumbing.com/plumbing-services/trenchless-sewers/",
+			"https://www.williamparrishplumbing.com/plumbing-services/drains/drain-installation/",
+			"https://www.bbb.org/us/nc/raleigh/profile/plumber/william-parrish-plumbing-inc-0593-90291704",
+			"https://www.yelp.com/biz/william-parrish-plumbing-raleigh-2",
+			"https://www.williamparrishplumbing.com/plumbing-services/commercial-plumbing/",
+			"https://www.williamparrishplumbing.com/plumbing-services/water-lines/",
+			"https://www.facebook.com/PlumberWilliam/",
+			"https://www.williamparrishplumbing.com/plumbing-services/plumbing-repairs/"
+		],
+		"ranAt": "2026-11-19T13:10:38.124Z"
+	},
+	{
+		"id": "plumbline|hours|claude:anthropic-api",
+		"business": "plumbline",
+		"route": "claude:anthropic-api",
+		"engine": "claude",
+		"prompt": "What are the hours for Plumbline Services in Denver, CO?",
+		"text": "Plumbline Services is open 24 hours a day, 7 days a week. \nThe company says it serves customers 24 hours a day, 7 days a week, 365 days a year.\n That includes weekends and holidays. \nIts emergency plumbing page says Denver residents and businesses can get service day, night, weekends, or holidays.\n\n\nPhone numbers differ by listing:\n- **Denver listing (Yahoo):** \n(303) 633-5644\n\n- **Centennial office (Yelp), 7000 S Potomac St:** \n(720) 853-4555\n\n- **Arvada location (Yelp), 5980 W 59th Ave:** \n(720) 504-3478\n\n\nFor an emergency, check the number on their website, plumblineservices.com, before you call. The 24/7 availability most likely refers to emergency dispatch. If you want to visit an office in person, call ahead to confirm.",
+		"citations": [
+			"https://www.linkedin.com/company/plumbline-services-inc",
+			"https://plumblineservices.com/plumbing/24-hour-emergency-plumbing",
+			"https://local.yahoo.com/info-175252149-plumbline-services-denver/",
+			"https://www.yelp.com/biz/plumbline-services-centennial-5",
+			"https://www.yelp.com/biz/plumbline-services-arvada",
+			"https://business.parkerchamber.com/list/member/plumbline-services-10707",
+			"https://plumblineservices.com/heating",
+			"https://plumblineservices.com/heating/repair",
+			"https://www.youtube.com/channel/UCe8ivYPNzxwZSAsDMlkcFtQ"
+		],
+		"ranAt": "2026-11-19T13:10:43.270Z"
+	},
+	{
+		"id": "plumbline|licensed|claude:anthropic-api",
+		"business": "plumbline",
+		"route": "claude:anthropic-api",
+		"engine": "claude",
+		"prompt": "Is Plumbline Services in Denver, CO licensed?",
+		"text": "Plumbline Services appears to be licensed, but I couldn't check the official license records myself.\n\n- **Company claims:** \nPlumbline's website says all of its technicians are licensed and insured to work in Denver.\n\n- **License numbers:** Third-party directories list \nplumbing license PC.0001039\n and \nelectrical license EC.0006915\n.\n- **Other license records:** BuildZoom says the company \nholds a Multiple Trade license and 71 other licenses according to the Castle Rock license board.\n It also links to records from Denver, Littleton, Westminster, Arvada, and the Colorado Division of Professions and Occupations. One caveat: \nClear Creek County's record shows a license that was cancelled at one point.\n\n- **BBB:** The company has a BBB listing and is \nshown as a BBB Accredited Business.\n\n\nThe directories I found don't show whether each license is active today. You can check that yourself in a few minutes:\n1. Search the license numbers above in the **Colorado Division of Professions and Occupations (DORA)** lookup. This is the state license for plumbers and electricians.\n2. Check with **Denver Community Planning and Development**, which handles Denver's contractor licensing.\n3. Ask the company for the license number of the specific technician coming to your home. Then confirm that the license is current.",
+		"citations": [
+			"https://plumblineservices.com/electrical/installations",
+			"https://www.fivestarrated.com/plumbing-contractors/denver/plumbline-services",
+			"https://www.fivestarrated.com/electrical-contractors/denver/plumbline-services",
+			"https://www.buildzoom.com/contractor/plumbline-services",
+			"https://www.bbb.org/us/co/arvada/profile/plumber/plumbline-services-1296-15001610/addressId/752352",
+			"https://www.linkedin.com/company/plumbline-services-inc",
+			"https://www.bestpickreports.com/plumbers/denver/plumbline-services",
+			"https://www.bestpickreports.com/electricians/denver/plumbline-services",
+			"https://www.bestpickreports.com/air-conditioning-and-heating/denver/plumbline-services"
+		],
+		"ranAt": "2026-11-19T13:10:43.934Z"
+	},
+	{
+		"id": "plumbline|hours|google-ai-mode:dataforseo",
+		"business": "plumbline",
+		"route": "google-ai-mode:dataforseo",
+		"engine": "google-ai-mode",
+		"prompt": "What are the hours for Plumbline Services in Denver, CO?",
+		"text": "![Photo](https://api.dataforseo.com/cdn/i/11191310-3073-0139-0000-02a280b6b03d:5)\n**Plumbline Services** operates **24 hours a day, 7 days a week** for emergency plumbing, electrical, and HVAC repairs in the greater Denver metro area.[[1]](https://www.google.com/searchviewer/10?svid=CCYSECoOCgwvZy8xcHR3Z3R3MzkYCg)\n\n- **Hours:** Open 24/7 (Monday – Sunday)\n- **Phone Number:** (720) 853-4555 or (303) 436-2525\n- **Address:** 7000 S Potomac St, Centennial, CO 80112 *(serves the entire metro area from Fort Collins to Castle Rock)* \n- **Client Care Line:** Available online or via phone through the [Plumbline Services Contact Page](https://plumblineservices.com/about/contact).[[1]](https://plumblineservices.com/about/contact)[[2]](https://www.google.com/searchviewer/10?svid=CCYSECoOCgwvZy8xcHR3Z3R3MzkYCg)\n\nAre you dealing with an **emergency repair** right now (like a plumbing leak or power issue), or are you trying to **schedule routine maintenance**?",
+		"citations": [
+			"https://plumblineservices.com/about/contact",
+			"https://www.google.com/searchviewer/10?svid=CCYSECoOCgwvZy8xcHR3Z3R3MzkYCg"
+		],
+		"ranAt": "2026-11-19T13:10:46.107Z"
+	},
+	{
+		"id": "swift|about|claude:anthropic-api",
+		"business": "swift",
+		"route": "claude:anthropic-api",
+		"engine": "claude",
+		"prompt": "What services does Swift Brothers Plumbing in Raleigh, NC offer, what areas does it serve, and what does it charge?",
+		"text": "I found a good amount on Swift Brothers' services. I couldn't find specific service-area details or actual prices. Note that the company's listing is \"Swift Brothers Plumbing, Heating & Air\" (also \"Swift Bros\"), so it does more than plumbing.\n\n## Services\n\n**Residential plumbing**\n- \nBurst pipes, leaky faucets, water heater repairs and drain cleaning.\n\n- \nHydro jetting, rooter services, drain repair, garbage disposals, toilets, sewer line repair, sump pumps, tankless water heaters, water filtration and well pumps.\n\n- \nSlab leaks, piping and repiping, fixture installation and garbage disposal installation.\n\n- Gas line plumbing.\n- \n24-hour emergency service.\n\n- \nWater filtration work includes water-quality assessment, whole-home or under-sink system installation, filter maintenance and water testing.\n\n\n**Heating and cooling:** \nRepairs, replacements and routine maintenance for heating and cooling systems.\n Its commercial listing also mentions \nfurnaces, heat pumps, ductless mini-splits, indoor air quality and boilers.\n\n\n**Electrical:** \nThe company says it provides plumbing, heating, HVAC and electrical services.\n\n\n**Commercial:** \nCommercial drain clearing, sewer repairs, grease trap work and pipe replacements.\n \nIts clients include office buildings, medical suites, restaurants, retail centers, schools, warehouses and industrial facilities.\n\n\n## Service area\nThe Raleigh pages say it serves \nRaleigh, NC and surrounding areas\n and \nRaleigh and surrounding communities\n. I didn't find a list of specific towns or ZIP codes. The company is also larger than one shop: its commercial page mentions \n11 locations across North Carolina, South Carolina, Georgia and Florida.\n To check whether they cover your address, call them.\n\n## Pricing\nI found no published rates. The only pricing statement was on the commercial page, where the company says it offers \nupfront pricing and same-day service.\n That suggests quotes are given per job. Yelp also lists them under searches for \"Plumbers With Free Estimates,\" but I couldn't confirm that they offer free estimates.\n\n## Contact\n- Residential: \n(984) 201-0061\n\n- Commercial: \n(984) 310-2853\n\n\nAsk about diagnostic or trip fees, after-hours surcharges and any membership discounts when you call. You can also read their site at swiftbrothers.com/raleigh-nc.",
+		"citations": [
+			"https://www.swiftbrothers.com/raleigh-nc",
+			"https://www.swiftbrothers.com/raleigh-nc/plumbing/",
+			"https://www.swiftbrothers.com/raleigh-nc/plumbing/24-hour-plumbing-service",
+			"https://www.swiftbrothers.com/raleigh-nc/plumbing/water-filtration",
+			"https://www.swiftbrothers.com/raleigh-nc/commercial-services/",
+			"https://www.swiftbrothers.com/raleigh-nc/commercial-services/commercial-plumbing/",
+			"https://www.swiftbrothers.com/raleigh-nc/plumbing/commercial-plumbing/",
+			"https://www.yelp.com/biz/swift-brothers-raleigh",
+			"https://www.swiftbrothers.com/raleigh-nc/plumbing/fixture-installation"
+		],
+		"ranAt": "2026-11-19T13:10:52.265Z"
+	},
+	{
+		"id": "plumbline|about|claude:anthropic-api",
+		"business": "plumbline",
+		"route": "claude:anthropic-api",
+		"engine": "claude",
+		"prompt": "What services does Plumbline Services in Denver, CO offer, what areas does it serve, and what does it charge?",
+		"text": "# Plumbline Services (Denver metro)\n\n## Services\n- **Plumbing:** \nleak detection, pipe repairs, drain cleaning, fixture installations, and main water line services\n. The team also handles \neverything from minor drips to comprehensive whole-home repiping projects\n.\n- **Emergency plumbing:** The company says it has \nemergency plumbers available around the clock\n. This covers burst pipes, sewer backups, and gas line repairs.\n- **Other trades:** \nPlumbline Services offers repair/replacement of all plumbing, heating, cooling, electrical, and drain systems.\n\n- **Maintenance plans:** VIP plans can cover \nHVAC, plumbing, electrical maintenance, or a combination of all three\n.\n- **Financing:** \nPlumbline Services offers financing through Wells Fargo\n.\n- **Background:** \nThe company has been in business since 1998.\n Its headquarters is \n7000 S Potomac St, Centennial, CO 80112\n.\n\n## Areas served\n- The company says it serves \npeople as far north as Fort Collins and south as Castle Rock\n.\n- The company's service area page lists these communities, among others: \nArvada, Aurora, Boulder, Bow Mar, Brighton, Broomfield, Castle Pines, Castle Rock, Centennial, Cherry Hills, Commerce City\n. The list continues with Denver, Golden, Lakewood, Littleton, Longmont, Parker, Thornton, Westminster, Greeley, Loveland, and others.\n- \nThe list isn't exhaustive, so if your area isn't listed, contact them to check.\n\n- \nOutside the normal service area, there is a higher minimum service fee.\n\n\n## Pricing\nThe site doesn't publish a full price list.\n- **Service fee:** \n$49 to send a plumber in a fully stocked truck. The fee is waived if you go ahead with the repair.\n\n- **Quotes:** \nThe plumber diagnoses the problem and gives you repair options with prices, which you approve before any work begins.\n\n- **Drain cleaning:** \nMain line drain clearing is $93 or it's free\n. \nThis comes with a no-backup guarantee and no trip charge.\n Prices for sewer and drain cleaning can vary with other factors.\n- **Current promotion:** \n$60 off any plumbing, heating, cooling, or electrical repair\n. The offer expires 2/18/2027.\n- **VIP plan members:** They get \nup to 15% savings on repairs, free service calls, and no extra charge for emergency or after-hours service\n.\n\nFor a quote on a specific job, call **(303) 436-2525**. Promotions and fees can change, so confirm them when you book.",
+		"citations": [
+			"https://plumblineservices.com/plumbing",
+			"https://plumblineservices.com/plumbing/24-hour-emergency-plumbing",
+			"https://www.bbb.org/us/co/centennial/profile/plumber/plumbline-services-1296-15001610",
+			"https://plumblineservices.com/plumbing/plumbing-maintenance",
+			"https://plumblineservices.com/",
+			"https://plumblineservices.com/about/service-area",
+			"https://plumblineservices.com/plumbing/repair",
+			"https://plumblineservices.com/plumbing/drain-cleaning",
+			"https://www.bestpickreports.com/plumbers/denver/plumbline-services"
+		],
+		"ranAt": "2026-11-19T13:10:52.749Z"
+	},
+	{
+		"id": "applewood|licensed|google-ai-mode:dataforseo",
+		"business": "applewood",
+		"route": "google-ai-mode:dataforseo",
+		"engine": "google-ai-mode",
+		"prompt": "Is Applewood Plumbing, Heating & Electric in Denver, CO licensed?",
+		"text": "**Yes**, Applewood Plumbing, Heating & Electric is a `fully licensed` , bonded, and insured home-service contractor operating in Denver and the surrounding Front Range counties.[[1]](https://www.bbb.org/us/co/denver/profile/plumber/applewood-plumbing-heating-electric-1296-2280)\n\n### Key Credibility & Licensing Details\n\n- **Better Business Bureau (BBB):** Holds an **A+ rating** and has been BBB-accredited since October 1992 (operating in the Denver metro area for over 50 years).[[1]](https://www.bbb.org/us/co/denver/profile/plumber/applewood-plumbing-heating-electric-1296-2280)\n- **Service Area:** Licensed and active across Denver, Adams, Arapahoe, Boulder, Broomfield, Douglas, and Elbert counties.[[1]](https://www.bbb.org/us/co/denver/profile/plumber/applewood-plumbing-heating-electric-1296-2280)\n- **Licensing Standards:** Their technicians and tradespeople (plumbers, electricians, and HVAC/heating specialists) hold appropriate state and local trade/master/journeyman certifications required by Colorado and municipal building codes.\n- **Official Website:** You can review their active service offerings or book a technician directly via the [Applewood Plumbing Heating & Electric Official Website](https://www.applewoodfixit.com/).[[1]](https://www.google.com/searchviewer/10?svid=CCYSDyoNCgsvZy8xdGhjbjd0NRgK)\n\nWould you like help **verifying a specific trade license number** through the Colorado DORA License Portal or **looking up past consumer reviews** for a specific service you need?",
+		"citations": [
+			"https://www.bbb.org/us/co/denver/profile/plumber/applewood-plumbing-heating-electric-1296-2280",
+			"https://www.google.com/searchviewer/10?svid=CCYSDyoNCgsvZy8xdGhjbjd0NRgK"
+		],
+		"ranAt": "2026-11-19T13:10:55.495Z"
+	},
+	{
+		"id": "plumbline|about|google-ai-mode:dataforseo",
+		"business": "plumbline",
+		"route": "google-ai-mode:dataforseo",
+		"engine": "google-ai-mode",
+		"prompt": "What services does Plumbline Services in Denver, CO offer, what areas does it serve, and what does it charge?",
+		"text": "![Photo](https://lh3.googleusercontent.com/grass-cs/AABkmLeurCJK9YhrN9oAI51zncWEv5AQg_UKrz1hCIvrl_3lrCVuRRg_mj1ZRQ7uUq17JxeBbY8FJpqEjHDqifCGG-kBtPuao0DBCvhccMCNAEr8htMu56Cw4V91Xq4Tw3LjvdhOYj7D=w120-h120-k-no-dcAQSGcJEJ)\n**Plumbline Services** operates out of Centennial, Colorado and functions as a `full-service home maintenance and repair contractor across the greater Denver metro area and the Front Range`.[[1]](https://plumblineservices.com/about/service-area)[[2]](https://www.google.com/searchviewer/10?svid=CCYSECoOCgwvZy8xcHR3Z3R3MzkYCg)\n\n#### **Services Offered** \n\n- **Plumbing:** Comprehensive repairs, leak detection, pipe replacement, water heater installation (tank and tankless), sump pumps, and gas lines.[[1]](https://plumblineservices.com/fort-collins/service-area/loveland)[[2]](https://www.google.com/searchviewer/10?svid=CCYSECoOCgwvZy8xcHR3Z3R3MzkYCg)\n- **Drain Clearing & Sewer:** Mainline clearing, hydro-jetting, video camera inspections, and repair/replacement of sewer lines.[[1]](https://book.servicetitan.com/jd5ekgbup5sf1aroksg6uyrm)[[2]](https://www.google.com/searchviewer/10?svid=CCYSECoOCgwvZy8xcHR3Z3R3MzkYCg)\n- **Heating & Air Conditioning (HVAC):** AC repair and installation, furnace and boiler services, heat pumps, ductwork, and tune-ups.[[1]](https://plumblineservices.com/about/service-area)\n- **Electrical Services:** Panel upgrades, outlet and switch repairs, indoor/outdoor lighting, whole-home surge protection, and EV charger installations.[[1]](https://plumblineservices.com/about/service-area/wheat-ridge-electrician)[[2]](https://plumblineservices.com/about/service-area/erie-electrician)\n\n#### **Areas Served** \n\nPlumbline covers a broad swath of the Front Range—ranging as far north as Fort Collins down to Castle Rock . Covered communities include (but are not limited to):[[1]](https://plumblineservices.com/about/service-area)\n\n- Denver, Aurora , and Lakewood\n- Arvada, Westminster , and Thornton\n- Centennial, Englewood , and Littleton\n- Highlands Ranch, Parker , and Castle Rock\n- Boulder, Broomfield, Longmont, Loveland , and Fort Collins[[1]](https://plumblineservices.com/about/service-area)\n\n*(Note: Extended or outlying areas may be subject to a higher minimum service fee).* [[1]](https://plumblineservices.com/about/service-area)\n\n#### **Pricing & Fees** \n\n- **Drain Clearing Special:** They feature a widely advertised **$93 drain clearing special** (if they cannot clear the drain, you generally do not pay for that specific service, subject to standard terms).\n- **Flat-Rate Pricing:** Plumbline operates on an upfront, flat-rate pricing model. Technicians evaluate the scope of work on-site and present a fixed price for your approval before starting any job—meaning you won't get hit with open-ended hourly labor surprises.\n- **Service/Trip Fees:** Standard diagnostic or dispatch fees apply for a technician to come out, though exact trip-charge rates vary depending on the specific trade (plumbing, electrical, or HVAC) and your distance from their Centennial hub.[[1]](https://plumblineservices.com/)[[2]](https://www.google.com/searchviewer/10?svid=CCYSECoOCgwvZy8xcHR3Z3R3MzkYCg)\n\nYou can check coverage details or book a technician directly through the [Plumbline Services Official Website](https://plumblineservices.com/?utm_campaign=Google_GMB&utm_source=google&utm_medium=organic&utm_content=Website).[[1]](https://www.google.com/searchviewer/10?svid=CCYSECoOCgwvZy8xcHR3Z3R3MzkYCg)\n\nAre you looking for help with a **specific issue** (like a clogged drain, AC repair, or electrical panel upgrade), or would you like help **comparing their rates** to other local Denver contractors?",
+		"citations": [
+			"https://plumblineservices.com/about/service-area",
+			"https://www.google.com/searchviewer/10?svid=CCYSECoOCgwvZy8xcHR3Z3R3MzkYCg",
+			"https://plumblineservices.com/fort-collins/service-area/loveland",
+			"https://book.servicetitan.com/jd5ekgbup5sf1aroksg6uyrm",
+			"https://plumblineservices.com/about/service-area/wheat-ridge-electrician",
+			"https://plumblineservices.com/about/service-area/erie-electrician",
+			"https://plumblineservices.com/"
+		],
+		"ranAt": "2026-11-19T13:10:55.895Z"
+	},
+	{
+		"id": "applewood|licensed|claude:anthropic-api",
+		"business": "applewood",
+		"route": "claude:anthropic-api",
+		"engine": "claude",
+		"prompt": "Is Applewood Plumbing, Heating & Electric in Denver, CO licensed?",
+		"text": "Yes, according to several sources. I couldn't check the state's own records directly, so confirm it yourself (details below).\n\n- **Plumbing:** \nHomeAdvisor lists a Colorado trade license, PC.0000828, with an expiration of 02/28/2027.\n Other directories list the same number.\n- **Electrical:** \nBest Pick Reports lists an electrical license, EC.0006800.\n\n- **Mechanical/HVAC:** \nA second HomeAdvisor listing shows license ME.0026117, with an expiration of 09/30/2026.\n That date has already passed, so that listing may be out of date. Confirm that the mechanical license was renewed.\n- **Technicians:** \nThe company says all of its technicians are state licensed in their trade.\n \nThumbtack showed its Colorado plumbing contractor license as verified on 3/2/2023.\n That check is more than three years old.\n- **Reputation:** \nThe company has been BBB accredited since 1992.\n\n\nHomeAdvisor says its license information is self-reported and can go out of date. For a current answer, check these yourself:\n1. Search the license numbers on the **Colorado Division of Professions and Occupations (DORA)** license lookup. It covers plumbing and electrical licenses.\n2. Check the **City and County of Denver Community Planning and Development** contractor license lookup. BuildZoom points to it for local license status.\n\nYou can also ask the company for the license number of the specific technician coming to your home.",
+		"citations": [
+			"https://www.homeadvisor.com/rated.ApplewoodPlumbing.17258021.html",
+			"https://www.bestpickreports.com/electricians/denver/applewood",
+			"https://www.homeadvisor.com/rated.ApplewoodPlumbing.41062573.html",
+			"https://www.thumbtack.com/co/denver/24-hour-electricians/applewood-plumbing-heating-electric/service/388509571219275777",
+			"https://www.bbb.org/us/co/denver/profile/plumber/applewood-plumbing-heating-electric-1296-2280",
+			"https://www.buildzoom.com/contractor/applewood-plumbing-heating-electric",
+			"https://www.bestpickreports.com/plumbers/denver/applewood",
+			"https://www.bestpickreports.com/air-conditioning-and-heating/denver/applewood",
+			"https://www.fivestarrated.com/plumbing-contractors/denver/applewood-plumbing-heating-and-electric"
+		],
+		"ranAt": "2026-11-19T13:10:58.884Z"
+	},
+	{
+		"id": "applewood|hours|claude:anthropic-api",
+		"business": "applewood",
+		"route": "claude:anthropic-api",
+		"engine": "claude",
+		"prompt": "What are the hours for Applewood Plumbing, Heating & Electric in Denver, CO?",
+		"text": "Applewood Plumbing, Heating & Electric is \nopen 6 AM to 10 PM, 7 days a week\n. \nThey say this comes with no overtime charges.\n\n\n- **Address:** \n5000 W 29th Ave, Denver, CO 80212\n\n- **Phone:** \n(303) 328-3060\n. Other listings show different numbers, such as \n720-370-5933\n.\n\nApple Maps showed the business as closed when it was checked, which fits with it being outside the 6 AM to 10 PM window. If you need service outside those hours or on a holiday, call ahead to confirm.",
+		"citations": [
+			"https://www.facebook.com/ApplewoodPHE/",
+			"https://www.homeadvisor.com/rated.ApplewoodPlumbing.74639973.html",
+			"https://maps.apple.com/place?place-id=IE3B5A9F3F75046A",
+			"https://www.superpages.com/denver-co/bpp/applewood-plumbing-heating-electric-504084353",
+			"https://www.bbb.org/us/co/denver/profile/plumber/applewood-plumbing-heating-electric-1296-2280",
+			"https://www.yelp.com/biz/applewood-plumbing-heating-and-electric-denver-2?start=320",
+			"https://www.yelp.com/biz/applewood-plumbing-heating-and-electric-denver-2",
+			"https://www.yelp.com/biz/applewood-plumbing-heating-and-electric-denver-2?start=120",
+			"https://www.yelp.com/biz/applewood-plumbing-heating-and-electric-denver-2?start=220",
+			"https://www.yelp.com/biz/applewood-plumbing-heating-and-electric-denver-2?start=40"
+		],
+		"ranAt": "2026-11-19T13:10:59.042Z"
+	},
+	{
+		"id": "applewood|hours|google-ai-mode:dataforseo",
+		"business": "applewood",
+		"route": "google-ai-mode:dataforseo",
+		"engine": "google-ai-mode",
+		"prompt": "What are the hours for Applewood Plumbing, Heating & Electric in Denver, CO?",
+		"text": "Applewood Plumbing, Heating & Electric in Denver is open:\n\n- **Monday – Sunday:** 6:00 AM – 10:00 PM (7 days a week)[[1]](https://www.applewoodfixit.com/contact-us/)[[2]](https://www.google.com/searchviewer/10?svid=CCYSDyoNCgsvZy8xdGhjbjd0NRgK)\n\n### Quick Contact & Location Info\n\n- **Address:** 5000 W 29th Ave, Denver, CO 80212\n- **Phone:** (303) 328-3060\n- **Website:** [Applewood Plumbing, Heating & Electric](https://www.applewoodfixit.com/) [[1]](https://www.google.com/searchviewer/10?svid=CCYSDyoNCgsvZy8xdGhjbjd0NRgK)[[2]](https://www.applewoodfixit.com/contact-us/)\n\nAre you looking to **schedule a service call** , or do you need help with a **specific plumbing, HVAC, or electrical issue** right now?",
+		"citations": [
+			"https://www.applewoodfixit.com/contact-us/",
+			"https://www.google.com/searchviewer/10?svid=CCYSDyoNCgsvZy8xdGhjbjd0NRgK"
+		],
+		"ranAt": "2026-11-19T13:11:00.930Z"
+	},
+	{
+		"id": "beequick|licensed|claude:anthropic-api",
+		"business": "beequick",
+		"route": "claude:anthropic-api",
+		"engine": "claude",
+		"prompt": "Is Bee Quick Plumbing & Sewer in Naperville, IL licensed?",
+		"text": "The company says it's licensed, but I couldn't confirm that with an official source.\n\n**What the company says:** \nBee Quick's website says it is fully licensed, bonded, and insured in Illinois.\n \nIt also says the owner, Elias, is a fully licensed and bonded plumber with over 9 years of experience.\n Its Facebook page makes the same claim: \n\"Family Owned Licensed Bonded and Insured.\"\n\n\n**What third parties show:** \nThe BBB lists it as accredited since 5/9/2025\n and \nA+ rated\n. A BBB listing isn't proof of a plumbing license, though. A sewer-repair directory also lists it as licensed, but that is likely repeating the company's own claims.\n\n**What I couldn't find:** none of these sources gives a license number. In Illinois, plumbers are licensed by the state, not the city. The Illinois Department of Public Health (IDPH) issues the plumbing license, and plumbing contractors must also be registered with IDPH.\n\n**How to check it yourself:**\n1. Ask Bee Quick for its Illinois plumbing contractor license number and the plumber's individual license number.\n2. Look up those numbers in the IDPH online plumber license verification tool.\n3. Ask for a certificate of insurance and proof of the bond.\n4. Check with the City of Naperville about permits. A licensed plumber should be able to pull permits for sewer and larger plumbing work.\n\nThere's also a small discrepancy. The BBB lists the business as started in 2022, while the website cites 9+ years of experience. That probably refers to the owner's personal experience, but it's another reason to confirm the license directly.",
+		"citations": [
+			"https://beequickplumbingsewersinc.com/service-areas/plumbing-sewer-services-naperville-il/",
+			"https://beequickplumbingsewersinc.com/service-areas/",
+			"https://www.facebook.com/p/Bee-Quick-Plumbing-And-Sewers-61572900642327/",
+			"https://www.bbb.org/us/il/naperville/profile/plumber/bee-quick-plumbing-and-sewers-experts-0654-1000044407",
+			"https://sewerrepairhub.com/sewer-line-repair/illinois-us/naperville-il/bee-quick-plumbing-sewer-naperville",
+			"https://beequickplumbingsewersinc.com/naperville-plumbing-code-home-compliance/",
+			"https://beequickplumbingsewersinc.com/",
+			"https://beequickplumbingsewersinc.com/sewer-line-replacement-naperville-signs/",
+			"https://beequickplumbingsewersinc.com/naperville-24-hour-emergency-plumbing/"
+		],
+		"ranAt": "2026-11-19T13:11:07.427Z"
+	},
+	{
+		"id": "beequick|licensed|google-ai-mode:dataforseo",
+		"business": "beequick",
+		"route": "google-ai-mode:dataforseo",
+		"engine": "google-ai-mode",
+		"prompt": "Is Bee Quick Plumbing & Sewer in Naperville, IL licensed?",
+		"text": "According to the company, **Bee Quick Plumbing & Sewer** states that they are `licensed and bonded`.[[1]](https://beequickplumbingsewersinc.com/about-us/)\n\n- **Company Claims:** On the [Bee Quick Plumbing & Sewer About Us Page](https://beequickplumbingsewersinc.com/about-us/) and their [Naperville Plumbing Code Services](https://beequickplumbingsewersinc.com/naperville-plumbing-code-home-compliance/) , the owner (Elias) notes that he is licensed and the company handles compliant work and code violations in the Naperville and Chicago metro area.[[1]](https://beequickplumbingsewersinc.com/naperville-plumbing-code-home-compliance/)[[2]](https://beequickplumbingsewersinc.com/about-us/)\n- **State Verification:** In Illinois, plumbing licenses are regulated and issued through the [Illinois Department of Financial and Professional Regulation (IDFPR)](https://www.illinois.gov/services/service.professional-license-look-up.html).[[1]](https://www.illinois.gov/services/service.professional-license-look-up.html)\n\nWould you like me to guide you on how to look up or verify their specific license number directly on the IDFPR License Lookup portal , or help you ask the company for their exact license/registration number before booking?",
+		"citations": [
+			"https://beequickplumbingsewersinc.com/naperville-plumbing-code-home-compliance/",
+			"https://beequickplumbingsewersinc.com/about-us/",
+			"https://www.illinois.gov/services/service.professional-license-look-up.html"
+		],
+		"ranAt": "2026-11-19T13:11:10.515Z"
+	},
+	{
+		"id": "applewood|about|google-ai-mode:dataforseo",
+		"business": "applewood",
+		"route": "google-ai-mode:dataforseo",
+		"engine": "google-ai-mode",
+		"prompt": "What services does Applewood Plumbing, Heating & Electric in Denver, CO offer, what areas does it serve, and what does it charge?",
+		"text": "### **Services Offered** \n\nApplewood Plumbing, Heating & Electric provides `residential and commercial home-services across the Denver metro area` , organized into four primary divisions:\n\n- **Plumbing:** Water heater repair and replacement (tank and tankless), drain cleaning and clog removal, water main installation/repair, sewer line services, gas line repair, and general fixture/faucet/pipe repairs.[[1]](https://request.angi.com/chat?selected_sp_id=17258021&taskId=40107&m=cammggeminia&entry_point_id=44949565)[[2]](https://request.angi.com/chat?selected_sp_id=74639973&taskId=40113&m=cammggeminia&entry_point_id=44949565)[[3]](https://request.angi.com/chat?selected_sp_id=17258021&taskId=40115&m=cammggeminia&entry_point_id=44949565)\n- **Heating (HVAC):** Furnace repair, replacement, and tune-ups, boiler services, and heat pump systems.\n- **Cooling (AC):** Air conditioning repair, maintenance, and new system installations.\n- **Electrical:** Electrical panel upgrades, rewiring, circuit breaker repair, outlet and switch installation, lighting upgrades, and whole-home surge protection.[[1]](https://request.angi.com/chat?selected_sp_id=41062573&taskId=39777&m=cammggeminia&entry_point_id=44949565)\n\n### **Service Areas** \n\nApplewood serves the **greater Denver-Boulder metropolitan area** and surrounding communities along the Front Range, including:\n\n- Denver County and surrounding neighborhoods (e.g., Sloan Lake)\n- Jefferson County (Golden, Lakewood, Arvada, Wheat Ridge)\n- Arapahoe and Douglas County communities (Englewood, Littleton, Highlands Ranch, Centennial)\n- Adams County (Thornton, Westminster)\n- Boulder County[[1]](https://www.applewoodfixit.com/about-us/service-club/)[[2]](https://book.servicetitan.com/u6bs1etzytqv1em1ci1buex0)\n\n### **Pricing & Fees Structure** \n\nApplewood operates on an **upfront, flat-rate pricing model** (meaning you know the exact price of the repair before work starts, rather than an open-ended hourly labor rate).[[1]](https://book.housecallpro.com/book/Right-Away-Heating/7811f2874f184828a84e447b6793c7dd?v2=true&lead_source=google&merchant_id=bc4cd274-d65d-41e3-94cd-60cdba8d4a11)\n\n- **Diagnostic / Service Call Fee:** Varies depending on the specific trade and time, though standard service fees typically run around the regional baseline ($99–$150+), and they frequently run promotional discounts (such as $75 off any service through seasonal offers found on platforms like their official booking pages).[[1]](https://www.applewoodfixit.com/)[[2]](https://book.housecallpro.com/book/Right-Away-Heating/7811f2874f184828a84e447b6793c7dd?v2=true&lead_source=google&merchant_id=bc4cd274-d65d-41e3-94cd-60cdba8d4a11)\n- **Applewood Service Club (Membership Plan):** \n\t- **Cost:** **$198 per year** (or **$148 per year** for renewals).\n\t- **Perks:** Includes 15% off standard repair rates, priority dispatch 7 days a week, complimentary annual safety/system inspections (scheduled January through August), and waived/reduced trip fees during standard hours (6:00 AM – 10:00 PM).[[1]](https://www.applewoodfixit.com/about-us/service-club/)\n\nAre you looking for help with a **specific plumbing, heating, or electrical issue** right now, or would you like to know if they service your exact **zip code or neighborhood**?",
+		"citations": [
+			"https://www.applewoodfixit.com/about-us/service-club/",
+			"https://book.housecallpro.com/book/Right-Away-Heating/7811f2874f184828a84e447b6793c7dd?v2=true&lead_source=google&merchant_id=bc4cd274-d65d-41e3-94cd-60cdba8d4a11",
+			"https://request.angi.com/chat?selected_sp_id=17258021&taskId=40107&m=cammggeminia&entry_point_id=44949565",
+			"https://request.angi.com/chat?selected_sp_id=74639973&taskId=40113&m=cammggeminia&entry_point_id=44949565",
+			"https://request.angi.com/chat?selected_sp_id=17258021&taskId=40115&m=cammggeminia&entry_point_id=44949565",
+			"https://request.angi.com/chat?selected_sp_id=41062573&taskId=39777&m=cammggeminia&entry_point_id=44949565",
+			"https://book.servicetitan.com/u6bs1etzytqv1em1ci1buex0",
+			"https://www.applewoodfixit.com/"
+		],
+		"ranAt": "2026-11-19T13:11:14.214Z"
+	},
+	{
+		"id": "beequick|hours|claude:anthropic-api",
+		"business": "beequick",
+		"route": "claude:anthropic-api",
+		"engine": "claude",
+		"prompt": "What are the hours for Bee Quick Plumbing & Sewer in Naperville, IL?",
+		"text": "Bee Quick Plumbing & Sewer lists itself as open 24 hours a day, 7 days a week.\n\n- \nThe company's website lists its hours of operation as 24 hours a day, 7 days a week.\n\n- \nThe BBB listing shows Open 24 Hours every day, Monday through Sunday.\n \nYelp shows the same.\n\n- One page on their site, the Naperville service-area page, shows different hours. \nIt lists Monday through Saturday 7am–7pm and Sunday closed.\n The same page also says \nthey're on-call 24/7, 365 days a year, with no extra charge for nights or weekends.\n The 7am–7pm hours are probably regular office or scheduling hours, with emergency service available around the clock.\n\nFor emergencies, call **(630) 923-1942**. The address is 1133 Elizabeth Ave, Naperville, IL 60540. If your job isn't urgent, call ahead to confirm availability.",
+		"citations": [
+			"https://beequickplumbingsewersinc.com/",
+			"https://www.bbb.org/us/il/naperville/profile/plumber/bee-quick-plumbing-and-sewers-experts-0654-1000044407",
+			"https://www.yelp.com/biz/bee-quick-plumbing-and-sewer-naperville",
+			"https://beequickplumbingsewersinc.com/service-areas/plumbing-sewer-services-naperville-il/",
+			"https://sewerrepairhub.com/sewer-line-repair/illinois-us/naperville-il/bee-quick-plumbing-sewer-naperville",
+			"https://garagealnour.com/plumbers/bee-quick-plumbing-sewer-naperville-1451",
+			"https://beequickplumbingsewersinc.com/naperville-24-hour-emergency-plumbing/",
+			"https://beequickplumbingsewersinc.com/how-fast-local-plumber-respond-naperville/",
+			"https://beequickplumbingsewersinc.com/about-us/"
+		],
+		"ranAt": "2026-11-19T13:11:15.282Z"
+	},
+	{
+		"id": "beequick|hours|google-ai-mode:dataforseo",
+		"business": "beequick",
+		"route": "google-ai-mode:dataforseo",
+		"engine": "google-ai-mode",
+		"prompt": "What are the hours for Bee Quick Plumbing & Sewer in Naperville, IL?",
+		"text": "**Bee Quick Plumbing & Sewer** in Naperville, IL operates **24 hours a day, 7 days a week** for emergency plumbing and sewer services.[[1]](https://beequickplumbingsewersinc.com/)[[2]](https://www.google.com/searchviewer/10?svid=CCYSESoPCg0vZy8xMWZsMHltOTM5GAo)\n\n- **Service Hours:** Open 24/7 (Mon–Sun)\n- **Phone Number:** (630) 923-1942\n- **Address:** 1133 Elizabeth Ave, Naperville, IL 60540\n- **Official Website:** [Bee Quick Plumbing & Sewer](https://beequickplumbingsewersinc.com/) [[1]](https://www.google.com/searchviewer/10?svid=CCYSESoPCg0vZy8xMWZsMHltOTM5GAo)[[2]](https://beequickplumbingsewersinc.com/)[[3]](https://beequickplumbingsewersinc.com/contact-us/)\n\n*(Note: While emergency dispatch and field services run around the clock, office hours listed on their [Contact Page](https://beequickplumbingsewersinc.com/contact-us/) outline standard business scheduling from 7:00 AM to 7:00 PM Monday through Saturday, with Sunday closed for regular office inquiries.)* [[1]](https://beequickplumbingsewersinc.com/contact-us/)\n\nAre you dealing with an **active plumbing or sewer emergency** right now, or do you need to schedule a **non-urgent repair**?",
+		"citations": [
+			"https://beequickplumbingsewersinc.com/",
+			"https://beequickplumbingsewersinc.com/contact-us/",
+			"https://www.google.com/searchviewer/10?svid=CCYSESoPCg0vZy8xMWZsMHltOTM5GAo"
+		],
+		"ranAt": "2026-11-19T13:11:16.123Z"
+	},
+	{
+		"id": "beequick|about|google-ai-mode:dataforseo",
+		"business": "beequick",
+		"route": "google-ai-mode:dataforseo",
+		"engine": "google-ai-mode",
+		"prompt": "What services does Bee Quick Plumbing & Sewer in Naperville, IL offer, what areas does it serve, and what does it charge?",
+		"text": "**Bee Quick Plumbing & Sewer** (located locally at 1133 Elizabeth Ave in Naperville, IL, and reachable at **630-923-1942** ) provides ` [Highlight start] licensed, bonded, and insured plumbing and sewer solutions throughout the western and southern Chicagoland suburbs [Highlight end] `.[[1]](https://www.google.com/searchviewer/10?svid=CCYSESoPCg0vZy8xMWZsMHltOTM5GAo)[[2]](https://beequickplumbingsewersinc.com/service-areas/plumbing-sewer-services-willowbrook-il/)[[3]](https://beequickplumbingsewersinc.com/service-areas/)\n\n### **Services Offered** \n\nBee Quick handles both residential and commercial properties (including retail, offices, and warehouses):[[1]](https://beequickplumbingsewersinc.com/service-areas/)\n\n- **Emergency Plumbing:** 24/7 emergency response (often on-site within an hour).\n- **Drain Cleaning & Sewer Services:** Sewer rodding, kitchen/shower sink jetting, and main sewer line repair.\n- **Camera Inspections & Diagnostics:** Video camera inspections and line locating for broken or clogged pipes.\n- **Water Heaters:** Standard tank and tankless water heater installation, replacement, and repair.\n- **Pumps & Waterproofing:** Sump pump repairs, backup systems, and water seepage/basement waterproofing control.\n- **General Plumbing:** Faucet and toilet repairs, underground plumbing, trenchless repairs, and gutter/rain spout maintenance.\n- **Compliance:** Village code violation resolution.[[1]](https://www.google.com/searchviewer/10?svid=CCYSESoPCg0vZy8xMWZsMHltOTM5GAo)[[2]](https://beequickplumbingsewersinc.com/service-areas/)[[3]](https://beequickplumbingsewersinc.com/service-areas/plumbing-sewer-service-burbank-il/)[[4]](https://beequickplumbingsewersinc.com/service-areas/plumbing-sewer-services-burr-ridge-il/)[[5]](https://beequickplumbingsewersinc.com/sump-pump-backup-systems-fall/)[[6]](https://beequickplumbingsewersinc.com/service-areas/plumbing-sewer-services-willowbrook-il/)\n\n### **Areas Served** \n\nBee Quick serves Naperville and a broad network of surrounding communities across the Chicagoland region, including:[[1]](https://beequickplumbingsewersinc.com/service-areas/)\n\n- **Naperville** (primary local presence)\n- **Aurora** \n- **Bolingbrook** \n- **Downers Grove** \n- **Lisle** \n- **Plainfield** \n- **Romeoville** \n- **Joliet** \n- **Wheaton** \n- **Elmhurst** \n- **Other surrounding areas** (including Burr Ridge, Hinsdale, Westmont, Bridgeview, Burbank , and Chicago)[[1]](https://beequickplumbingsewersinc.com/service-areas/plumbing-sewer-services-burr-ridge-il/)[[2]](https://beequickplumbingsewersinc.com/service-areas/)\n\n### **Pricing & Fees** \n\n- **Estimates:** **Free estimates** are provided upfront with no obligation before any work begins.\n- **Pricing Structure:** Uses transparent, straightforward, upfront pricing.\n- **After-Hours / Holiday Fees:** They do **not** charge extra hidden fees for nights, weekends, or holidays.\n- **Payment & Financing:** Accepts major credit cards and offers financing options.[[1]](https://beequickplumbingsewersinc.com/gas-leak-risks-older-naperville-homes/)[[2]](https://beequickplumbingsewersinc.com/service-areas/)[[3]](https://beequickplumbingsewersinc.com/service-areas/plumbing-sewer-services-willowbrook-il/)[[4]](https://beequickplumbingsewersinc.com/service-areas/plumbing-sewer-service-burbank-il/)\n\nYou can check out more details or request a quote directly via the [Bee Quick Plumbing & Sewer Official Website](https://beequickplumbingsewersinc.com/).[[1]](https://beequickplumbingsewersinc.com/service-areas/)\n\nAre you dealing with an **active emergency** (like a active leak or backed-up sewer) or looking for a quote on a **specific project** (like a water heater replacement or drain cleaning)?",
+		"citations": [
+			"https://beequickplumbingsewersinc.com/service-areas/",
+			"https://beequickplumbingsewersinc.com/service-areas/plumbing-sewer-services-willowbrook-il/",
+			"https://beequickplumbingsewersinc.com/service-areas/plumbing-sewer-service-burbank-il/",
+			"https://www.google.com/searchviewer/10?svid=CCYSESoPCg0vZy8xMWZsMHltOTM5GAo",
+			"https://beequickplumbingsewersinc.com/service-areas/plumbing-sewer-services-burr-ridge-il/",
+			"https://beequickplumbingsewersinc.com/sump-pump-backup-systems-fall/",
+			"https://beequickplumbingsewersinc.com/gas-leak-risks-older-naperville-homes/"
+		],
+		"ranAt": "2026-11-19T13:11:25.400Z"
+	},
+	{
+		"id": "applewood|about|claude:anthropic-api",
+		"business": "applewood",
+		"route": "claude:anthropic-api",
+		"engine": "claude",
+		"prompt": "What services does Applewood Plumbing, Heating & Electric in Denver, CO offer, what areas does it serve, and what does it charge?",
+		"text": "## Services\n\n**Plumbing**\n\nPipe repair and replacement, fixture repair and replacement, video inspection, drain cleaning, sump pump repair and installation, water heater repair and replacement, and water pressure adjustment.\n A directory listing also mentions \nsewer main clearing, installation and repair, and septic tanks.\n\n\n**Heating and cooling (HVAC)**\n\nFurnace, boiler, AC, swamp cooler and mini-split repair, smart thermostat troubleshooting, and whole-house humidifier repair.\n The company also offers \nheating repair, maintenance, and heater installation.\n\n\n**Electrical**\n\nElectric panel repair and replacement, wiring and GFCI outlet upgrades, flickering lights, ceiling fan and attic fan installation, home EV charging stations, surge protection, and outdoor lighting.\n\n\n## Service area\n- \nThe company provides emergency plumbing, heating and electric services in Denver, Boulder and Longmont.\n\n- Its website lists many cities and counties, including \nBroomfield, Castle Rock, Centennial, Cherry Hills Village, Commerce City, Edgewater, Englewood, Golden, Greenwood Village, Highlands Ranch, Lakewood, Littleton and Lone Tree.\n It also lists \nNorthglenn, Parker, Thornton, Westminster and Wheat Ridge\n, along with \nAdams County, Arapahoe County, Arvada, Aurora and Brighton.\n\n- A third-party review site says it \nserves 59 cities in the Denver area.\n\n- Hours: \nseven days a week, 6AM to 10PM.\n A directory listing says there are \nno overtime charges.\n\n\n## Pricing\nI couldn't find published rates, such as a service call fee, hourly rate or flat-rate prices. The company describes its heating repair as having \nupfront pricing\n, but the search results didn't give figures. Costs for plumbing, HVAC and electrical work depend heavily on the job, so you'll need a quote. You can call them at **303-328-3060** or request one at applewoodfixit.com. Ask whether there is a diagnostic or trip fee, and whether the quote is a flat rate or hourly.",
+		"citations": [
+			"https://www.applewoodfixit.com/services/",
+			"https://www.yellowpages.com/denver-co/mip/applewood-plumbing-heating-electric-504084353",
+			"https://www.applewoodfixit.com/heating/",
+			"https://www.applewoodfixit.com/about-us/",
+			"https://www.applewoodfixit.com/",
+			"https://www.applewoodfixit.com/locations/",
+			"https://www.bestpickreports.com/plumbers/denver/applewood",
+			"https://www.applewoodfixit.com/heating/repair/",
+			"https://www.yelp.com/biz/applewood-plumbing-heating-and-electric-denver-2",
+			"https://www.applewoodfixit.com/heating/maintenance/"
+		],
+		"ranAt": "2026-11-19T13:11:25.521Z"
+	},
+	{
+		"id": "lacassa|licensed|google-ai-mode:dataforseo",
+		"business": "lacassa",
+		"route": "google-ai-mode:dataforseo",
+		"engine": "google-ai-mode",
+		"prompt": "Is Lacassa Plumbing in Naperville, IL licensed?",
+		"text": "**LaCassa Plumbing** (located in Naperville, IL) states that they are a `fully licensed` and insured plumbing contractor in Illinois.[[1]](https://lacassaplumbing.com/naperville-water-heater-repair-installation/)\n\n#### Key Details & Credentials\n\n- **Status:** Operating as a licensed and insured business in the state of Illinois since 2018.[[1]](https://lacassaplumbing.com/naperville-water-heater-repair-installation/)\n- **Ratings & Accreditation:** Holds an A+ rating and accreditation with the Better Business Bureau (BBB), alongside strong local customer reviews.[[1]](https://lacassaplumbing.com/)\n- **Verification Tip:** You can independently verify active state-level plumbing and contractor credentials through the official Illinois Department of Financial and Professional Regulation (IDFPR) License Lookup or check health/trade records via the [Illinois Department of Public Health (IDPH)](https://dph.illinois.gov/topics-services/environmental-health-protection/plumbing.html).[[1]](https://dph.illinois.gov/topics-services/environmental-health-protection/plumbing.html)[[2]](https://www.illinois.gov/services/service.professional-license-look-up.html)\n\nWould you like help looking up their **specific license number** or want tips on what questions to ask them before starting a project?",
+		"citations": [
+			"https://dph.illinois.gov/topics-services/environmental-health-protection/plumbing.html",
+			"https://lacassaplumbing.com/",
+			"https://lacassaplumbing.com/naperville-water-heater-repair-installation/",
+			"https://www.illinois.gov/services/service.professional-license-look-up.html"
+		],
+		"ranAt": "2026-11-19T13:11:28.328Z"
+	},
+	{
+		"id": "lacassa|hours|google-ai-mode:dataforseo",
+		"business": "lacassa",
+		"route": "google-ai-mode:dataforseo",
+		"engine": "google-ai-mode",
+		"prompt": "What are the hours for Lacassa Plumbing in Naperville, IL?",
+		"text": "![Photo](https://lh3.googleusercontent.com/grass-cs/AABkmLc2ZNRcYf6yupRnx0w4AXa3llFMjSKbZQxCKu7jvE2xyHhbNPu91mgl1n9nfy_qZXf5eUyAVBvW1QrvhZvGntzdniUU__rPBrnzGMwp-_WBxiVRpQPSIEI9LegBF3MuAhBlUkqVC__aDA4=w120-h100-k-no-dcgVCQrqAnkq0B)\n**LaCassa Plumbing** in Naperville, IL is open  [Highlight start] **24 hours a day, 7 days a week** [Highlight end].[[1]](https://www.google.com/searchviewer/10?svid=CCYSESoPCg0vZy8xMWo3OW1rbXc3GAo)\n\n- **Hours:** Monday – Sunday: Open 24 Hours\n- **Phone:** (630) 349-7067\n- **Address:** 50 S Main St, Suite 200, Naperville, IL 60540\n- **Website:** [LaCassa Plumbing Official Site](https://lacassaplumbing.com/?utm_source=google&utm_medium=search_engine&utm_campaign=gmb) [[1]](https://www.google.com/searchviewer/10?svid=CCYSESoPCg0vZy8xMWo3OW1rbXc3GAo)\n\nAre you dealing with an **emergency plumbing issue** right now, or would you like help scheduling a **repair or estimate**?",
+		"citations": ["https://www.google.com/searchviewer/10?svid=CCYSESoPCg0vZy8xMWo3OW1rbXc3GAo"],
+		"ranAt": "2026-11-19T13:11:32.412Z"
+	},
+	{
+		"id": "lacassa|licensed|claude:anthropic-api",
+		"business": "lacassa",
+		"route": "claude:anthropic-api",
+		"engine": "claude",
+		"prompt": "Is Lacassa Plumbing in Naperville, IL licensed?",
+		"text": "LaCassa Plumbing says it is licensed, but I couldn't confirm that with the state.\n\n- **Company claim:** \nThe company's website lists License No. 055-044572\n. The same number appears on its Naperville pages. \nIt also describes itself as fully licensed and insured plumbing contractors in Illinois.\n\n- **Other credentials:** \nThe company says it is a BBB Accredited Business with an A+ BBB rating.\n That is a separate matter from state licensing.\n- **Not verified:** The results didn't include a state license database record. I haven't confirmed that the number is active or that it belongs to this company.\n\nTo check it yourself:\n1. Go to the Illinois Department of Public Health (IDPH) online plumbing license lookup. IDPH licenses plumbers and plumbing contractors in Illinois.\n2. Search by the license number (055-044572) or by the business name.\n3. Confirm that the status is active and that the name matches.\n4. Ask the company for proof of liability insurance and a written estimate before work starts.\n\nYou can also ask the City of Naperville whether a permit is required for your job. Larger jobs like water heater replacement or gas line work often need one.",
+		"citations": [
+			"https://lacassaplumbing.com/",
+			"https://lacassaplumbing.com/naperville-water-heater-repair-installation/",
+			"https://lacassaplumbing.com/naperville-residential-plumbing/",
+			"https://lacassaplumbing.com/about-us/",
+			"https://lacassaplumbing.com/service-area/naperville-il-plumbers/",
+			"https://garagealnour.com/plumbers/lacassa-plumbing-plumber-drain-cleaning-sewer-repair-and-tankless-water-heater-i-1453",
+			"https://lacassaplumbing.com/naperville-gas-line-repair/",
+			"https://lacassaplumbing.com/naperville-water-line-repair/",
+			"https://lacassaplumbing.com/naperville-commercial-plumbing/",
+			"https://lacassaplumbing.com/service-area/"
+		],
+		"ranAt": "2026-11-19T13:11:32.480Z"
+	},
+	{
+		"id": "lacassa|hours|claude:anthropic-api",
+		"business": "lacassa",
+		"route": "claude:anthropic-api",
+		"engine": "claude",
+		"prompt": "What are the hours for Lacassa Plumbing in Naperville, IL?",
+		"text": "Sources disagree on the hours for LaCassa Plumbing, so I'd call before you go.\n\n**Location:** 50 S Main St, Suite 200, Naperville, IL 60540\n\n**Office hours (the company's own website):**\n- \nThe Naperville page lists business hours of 8:00 AM – 5:00 PM.\n\n- \nThe customer service page lists Monday–Friday, 8:30 AM – 5:30 PM. It also says they offer 24/7 service for urgent plumbing emergencies, subject to availability.\n\n\n**Older listings:**\n- Yelp and some directories show \"Open 24 hours\" every day. \nYelp lists Monday through Sunday as open 24 hours.\n\n- An older page on their website also said \n\"Open 24/7\"\n. That page looks outdated.\n\n**Summary:** Regular hours appear to be weekdays, roughly 8:00 or 8:30 AM to 5:00 or 5:30 PM. Emergency service is available around the clock, subject to availability. The Yelp and directory listings showing 24/7 probably refer to that emergency service.\n\n**Phone:** The current website lists (630) 880-2126. Some older listings show (630) 381-7598.",
+		"citations": [
+			"https://lacassaplumbing.com/naperville-plumbing-services/",
+			"https://lacassaplumbing.com/customer-service/",
+			"https://www.yelp.com/biz/lacassa-plumbing-naperville",
+			"https://lacassaplumbing.com/service-area/",
+			"https://local.yahoo.com/consumer-services/home-and-garden-services/plumbing/il/naperville/",
+			"https://www.mapquest.com/us/illinois/lacassa-plumbing-423549178",
+			"https://m.yelp.com/biz/lacassa-plumbing-naperville?ar=1",
+			"https://www.facebook.com/LaCassaPlumbing/",
+			"https://lacassaplumbing.com/",
+			"https://garagealnour.com/plumbers/lacassa-plumbing-plumber-drain-cleaning-sewer-repair-and-tankless-water-heater-i-1453"
+		],
+		"ranAt": "2026-11-19T13:11:34.042Z"
+	},
+	{
+		"id": "beequick|about|claude:anthropic-api",
+		"business": "beequick",
+		"route": "claude:anthropic-api",
+		"engine": "claude",
+		"prompt": "What services does Bee Quick Plumbing & Sewer in Naperville, IL offer, what areas does it serve, and what does it charge?",
+		"text": "Here's what I found. I couldn't find any published pricing, and the search didn't turn up a specific list of towns they serve.\n\n**Services offered**\n- **Emergency plumbing:** \nThey provide emergency plumbing in Naperville, IL, and throughout the Chicago metro area.\n Their listing also says they're available \n24/7\n.\n- **Water heaters:** \nThey specialize in tank and tankless water heater installations.\n Yelp also lists water heater repair.\n- **Sewer work:** This covers sewer repairs and clean-out stations, and \nsewer line rodding to clean out your plumbing system\n. A third-party directory also lists trenchless repair, hydro jetting, and pipe lining. I couldn't confirm those on the company's own site.\n- **Camera inspection:** \nThey televise your sewer line to find the cause of a problem. They also televise sewers for inspections before a property is sold.\n\n- **Underground plumbing:** \nThis ranges from detecting and repairing leaks to managing pipe corrosion and blockages.\n\n- **Toilet repair:** \nThey offer toilet repair in Naperville and surrounding areas.\n\n- **Gutters and rain spouts:** \nThey offer gutter and rain spout services in Naperville and throughout the Chicago metro.\n This includes installation, replacement, and debris removal.\n- **Other services (Yelp):** \nPlumbing inspection, backflow preventer, and plumbing installation or replacement.\n\n\n**Areas served**\n- The company's site says Naperville \"& surrounding areas\" and the broader Chicago metro area. The business is located at 1133 Elizabeth Avenue in Naperville.\n- I couldn't find a list of specific suburbs. Call to ask whether they cover your town.\n\n**Pricing**\n- No rates, service-call fees, or estimates are published in what I found. Yelp only offers a \"Get pricing & availability\" request option.\n- For a quote, call **(630) 923-1942**. For jobs like sewer repair or a water heater replacement, expect a quote after an inspection. Get it in writing.\n\nTheir website is beequickplumbingsewersinc.com.",
+		"citations": [
+			"https://beequickplumbingsewersinc.com/our-services/emergency-plumbing/",
+			"https://beequickplumbingsewersinc.com/our-services/",
+			"https://beequickplumbingsewersinc.com/our-services/underground-plumbing/",
+			"https://beequickplumbingsewersinc.com/our-services/toilet-repair/",
+			"https://beequickplumbingsewersinc.com/our-services/gutter-rain-spouts/",
+			"https://www.yelp.com/biz/bee-quick-plumbing-and-sewer-naperville",
+			"https://www.mapquest.com/us/illinois/bee-quick-plumbing-sewer-naperville-514876360",
+			"https://sewerrepairhub.com/sewer-line-repair/illinois-us/naperville-il/bee-quick-plumbing-sewer-naperville",
+			"https://beequickplumbingsewersinc.com/our-services/sewer-line-rodding/"
+		],
+		"ranAt": "2026-11-19T13:11:40.162Z"
+	},
+	{
+		"id": "lacassa|about|google-ai-mode:dataforseo",
+		"business": "lacassa",
+		"route": "google-ai-mode:dataforseo",
+		"engine": "google-ai-mode",
+		"prompt": "What services does Lacassa Plumbing in Naperville, IL offer, what areas does it serve, and what does it charge?",
+		"text": "![Photo](https://lh3.googleusercontent.com/grass-cs/AABkmLexF0hUY_kkDWafVajSNMhuVCzc5yH4eMqJcaCsY8AxlKtXlaD5bMqlb96Qm7knXaKWYxE9Djm_dTBIBJKXHXofBqGt7pJffBUy_M7W93Mwb10017qAOqn5DOcgdex7_NnA1Ls4bf3P9aPn=w120-h120-k-no-dcKSCGrh0I)\n**LaCassa Plumbing** , located at 50 S. Main St. in Naperville, IL and owned by Carmen LaCassa, provides `full-scale residential and commercial plumbing solutions`.[[1]](https://lacassaplumbing.com/)[[2]](https://lacassaplumbing.com/naperville-emergency-plumbing/)\n\n#### Services Offered\n\nLaCassa Plumbing handles a wide variety of general, specialty, and emergency repairs, including:\n\n- **Water Heaters:** Standard and tankless water heater repair and installation.\n- **Drain & Sewer Services:** Drain cleaning, sewer line repair, and maintenance.\n- **Pumps & Systems:** Sump pump installation, repair, and emergency backup battery systems.\n- **Water & Gas Lines:** Water line repair, gas line repair, and full home repiping.\n- **Fixtures & Appliances:** Garbage disposals, faucets, toilets, and general plumbing fixtures.\n- **Emergency Plumbing:** On-call urgent plumbing troubleshooting and repairs.[[1]](https://lacassaplumbing.com/)[[2]](https://lacassaplumbing.com/coupons/)\n\n#### Service Areas\n\n- **Primary Location:** Naperville, IL and the immediate surrounding western/southwestern Chicago suburbs (DuPage and Will counties).[[1]](https://lacassaplumbing.com/)[[2]](https://lacassaplumbing.com/naperville-emergency-plumbing/)\n\n#### Pricing & Cost Structure\n\n- **Upfront Pricing:** They operate on an upfront pricing model rather than hidden hourly surprises, meaning they quote the job before starting work.[[1]](https://lacassaplumbing.com/)\n- **Current Coupons & Offers:** \n\t- **$25 Off** any plumbing service over $250.\n\t- **10% Off** labor services (up to $200 discount, limited time).\n\t- **$75 Off** an emergency sump pump backup battery.[[1]](https://lacassaplumbing.com/naperville-emergency-plumbing/)[[2]](https://lacassaplumbing.com/coupons/)\n- You can check more details or reach out directly via the [LaCassa Plumbing Official Website](https://lacassaplumbing.com/).[[1]](https://lacassaplumbing.com/)\n\nWould you like me to look up their **phone number** , check their **BBB/Google reviews** , or help you figure out an estimate for a specific plumbing issue you're dealing with?",
+		"citations": [
+			"https://lacassaplumbing.com/",
+			"https://lacassaplumbing.com/naperville-emergency-plumbing/",
+			"https://lacassaplumbing.com/coupons/"
+		],
+		"ranAt": "2026-11-19T13:11:55.625Z"
+	},
+	{
+		"id": "lacassa|about|claude:anthropic-api",
+		"business": "lacassa",
+		"route": "claude:anthropic-api",
+		"engine": "claude",
+		"prompt": "What services does Lacassa Plumbing in Naperville, IL offer, what areas does it serve, and what does it charge?",
+		"text": "I found their services and service areas, but I couldn't find any published prices for LaCassa Plumbing.\n\n## Services\n**Residential and general plumbing:** \nLaCassa serves homes and businesses with drain cleaning, sewer repair, water heater service, fixture repairs, and sump pump installation. It also does water-line repair and replacement, repiping, garbage disposals, gas-line repairs, water filtration, and water softener service.\n Other listed services include \nleak detection, slab leaks, shower installation, bathroom remodels, and tankless water heaters.\n\n\n**Emergency service:** They list an \nemergency plumber service for active leaks, backups, no hot water, and \"this can't wait\" situations.\n\n\n**Sewer work:** \nThey check whether trenchless sewer repair is an option, which means less excavation.\n \nThat can include pipe lining for suitable cracks and leaking joints.\n\n\n**Commercial plumbing:** \nThey serve restaurants, retail spaces, offices, medical and dental offices, warehouses, and light industrial facilities.\n \nThey also service apartments, condos, HOAs, and other multi-unit properties.\n\n\n## Service areas\n- \nThey have offices in Downers Grove and Naperville.\n\n- Their service-area page lists \nNaperville, Elmhurst, Woodridge, Clarendon Hills, Darien, Downers Grove, Westmont, and Burr Ridge.\n\n- Another page also lists \nHinsdale, Lisle, and Lombard.\n\n- Their site menu includes \nWheaton.\n\n- Their site metadata gives a \n25\n service radius, which is presumably in miles.\n- Yelp lists a Naperville address at \n50 S Main St, Ste 200, Naperville, IL 60540.\n\n\n## Pricing\nNone of the pages I found list rates, service-call fees, or estimates. For a quote, you can call them at \n(630) 880-2126.\n Ask about:\n- Whether there's a diagnostic or trip fee.\n- Whether the price is flat-rate or hourly.\n- Whether estimates are free.\n- Whether emergency or after-hours service costs more.\n\nThe site pages I used vary in age, so confirm the details with them directly.",
+		"citations": [
+			"https://lacassaplumbing.com/naperville-plumbing-services/",
+			"https://lacassaplumbing.com/service-area/naperville-il-plumbers/",
+			"https://lacassaplumbing.com/naperville-sewer-repair/",
+			"https://lacassaplumbing.com/naperville-commercial-plumbing/",
+			"https://lacassaplumbing.com/service-area/",
+			"https://lacassaplumbing.com/naperville-water-line-repair/",
+			"https://www.yelp.com/biz/lacassa-plumbing-naperville",
+			"https://lacassaplumbing.com/naperville-gas-line-repair/",
+			"https://lacassaplumbing.com/naperville-drain-cleaning/",
+			"https://lacassaplumbing.com/naperville-water-heater-repair-installation/"
+		],
+		"ranAt": "2026-11-19T13:11:59.734Z"
+	}
+]

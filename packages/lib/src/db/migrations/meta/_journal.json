@@ -344,6 +344,13 @@
       "when": 1794317787432,
       "tag": "0048_local_news_sources",
       "breakpoints": true
+    },
+    {
+      "idx": 49,
+      "version": "7",
+      "when": 1795093208911,
+      "tag": "0049_fact_accuracy",
+      "breakpoints": true
     }
   ]
 }

@@ -9,6 +9,7 @@ import { REFRESH_ROLLUPS_QUEUE, ROLLUP_CATCH_UP_QUEUE } from "@workspace/lib/rol
 import { DERIVE_ANSWER_BUSINESSES_QUEUE } from "@workspace/service/local/answer-businesses";
 import { loadLocalNewsDomains } from "@workspace/service/local/citation-categories";
 import { DISCOVER_COMPETITORS_QUEUE } from "@workspace/service/local/competitor-discovery";
+import { EXTRACT_FACT_CLAIMS_QUEUE } from "@workspace/service/local/fact-accuracy";
 import {
 	GRID_SCAN_RUN_QUEUE,
 	type GridScanRunData,
@@ -27,6 +28,7 @@ import { type AnalyzeBrandData, analyzeBrandJob } from "./jobs/analyze-brand";
 import { deriveAnswerBusinessesJob } from "./jobs/answer-businesses";
 import { discoverCompetitorsJob } from "./jobs/competitor-discovery";
 import { DERIVE_RUNS_QUEUE, type DeriveRunsData, deriveRunsJob } from "./jobs/derive-runs";
+import { extractFactClaimsJob } from "./jobs/fact-claims";
 import { type GenerateReportData, generateReportJob } from "./jobs/generate-report";
 import { gridScanRunJob, startGridScansJob } from "./jobs/grid-scans";
 import { deriveLocalMentionsJob } from "./jobs/local-mentions";
@@ -221,6 +223,13 @@ export async function registerHandlers(boss: PgBoss): Promise<void> {
 		withSentry(RESOLVE_NAMED_BUSINESSES_QUEUE, asAgency(RESOLVE_NAMED_BUSINESSES_QUEUE, resolveNamedBusinessesJob)),
 	);
 	console.log(`Registered handler: ${RESOLVE_NAMED_BUSINESSES_QUEUE}`);
+
+	await boss.work(
+		EXTRACT_FACT_CLAIMS_QUEUE,
+		{ localConcurrency: 1 },
+		withSentry(EXTRACT_FACT_CLAIMS_QUEUE, asAgency(EXTRACT_FACT_CLAIMS_QUEUE, extractFactClaimsJob)),
+	);
+	console.log(`Registered handler: ${EXTRACT_FACT_CLAIMS_QUEUE}`);
 
 	await boss.work(
 		DISCOVER_COMPETITORS_QUEUE,

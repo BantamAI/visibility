@@ -11,6 +11,7 @@ import { startCredentialRefresh } from "@workspace/lib/secrets";
 import { DERIVE_ANSWER_BUSINESSES_QUEUE } from "@workspace/service/local/answer-businesses";
 import { installLocalCitationCategories, loadLocalNewsDomains } from "@workspace/service/local/citation-categories";
 import { DISCOVER_COMPETITORS_QUEUE } from "@workspace/service/local/competitor-discovery";
+import { EXTRACT_FACT_CLAIMS_QUEUE } from "@workspace/service/local/fact-accuracy";
 import {
 	GRID_SCAN_RUN_QUEUE,
 	GRID_SCAN_RUN_QUEUE_OPTIONS,
@@ -149,6 +150,7 @@ async function main() {
 	await boss.createQueue(DERIVE_ANSWER_BUSINESSES_QUEUE, { retryLimit: 0, expireInSeconds: 60 * 4 });
 	await boss.createQueue(DERIVE_LOCAL_MENTIONS_QUEUE, { retryLimit: 0, expireInSeconds: 60 * 4 });
 	await boss.createQueue(RESOLVE_NAMED_BUSINESSES_QUEUE, { retryLimit: 0, expireInSeconds: 60 * 15 });
+	await boss.createQueue(EXTRACT_FACT_CLAIMS_QUEUE, { retryLimit: 0, expireInSeconds: 60 * 15 });
 	await boss.createQueue(DISCOVER_COMPETITORS_QUEUE, { retryLimit: 0, expireInSeconds: 60 * 15 });
 	await boss.createQueue(REFRESH_PLACE_IDS_QUEUE, { retryLimit: 0, expireInSeconds: 60 * 30 });
 	console.log("Queues created");
@@ -210,6 +212,14 @@ async function main() {
 		{ tz: "UTC", singletonKey: RESOLVE_NAMED_BUSINESSES_QUEUE },
 	);
 	console.log("Scheduled resolve-named-businesses job (every 5 minutes)");
+
+	await boss.schedule(
+		EXTRACT_FACT_CLAIMS_QUEUE,
+		"*/5 * * * *",
+		{},
+		{ tz: "UTC", singletonKey: EXTRACT_FACT_CLAIMS_QUEUE },
+	);
+	console.log("Scheduled extract-fact-claims job (every 5 minutes)");
 
 	await boss.schedule(
 		DISCOVER_COMPETITORS_QUEUE,
