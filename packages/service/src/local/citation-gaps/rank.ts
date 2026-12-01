@@ -3,6 +3,7 @@ import type { CitationCategory } from "@workspace/lib/citations/domain-categorie
 /** A located run in the area, with the businesses that count as mentioned in it. */
 export interface GapRun {
 	runId: string;
+	promptId: string;
 	model: string;
 	subjectCounted: boolean;
 	/** Tracked competitors that count in the run. */
@@ -29,6 +30,8 @@ export interface CitationGap {
 	/** Answers naming a tracked competitor that cite it. */
 	runs: number;
 	engines: string[];
+	/** The prompts of those answers. */
+	promptIds: string[];
 	/** Each competitor named in answers that cite it, with how many. */
 	competitors: { name: string; runs: number }[];
 	/** Its pages those answers cite, most cited first. */
@@ -43,6 +46,7 @@ interface Tally {
 	subjectCited: boolean;
 	runs: Set<string>;
 	engines: Set<string>;
+	promptIds: Set<string>;
 	competitors: Map<string, Set<string>>;
 	pages: Map<string, { title: string | null; runs: Set<string> }>;
 	categories: Map<CitationCategory, number>;
@@ -55,6 +59,7 @@ const newTally = (): Tally => ({
 	subjectCited: false,
 	runs: new Set(),
 	engines: new Set(),
+	promptIds: new Set(),
 	competitors: new Map(),
 	pages: new Map(),
 	categories: new Map(),
@@ -63,6 +68,7 @@ const newTally = (): Tally => ({
 function addCompetitorCitation(tally: Tally, run: GapRun, citation: GapCitation) {
 	tally.runs.add(run.runId);
 	tally.engines.add(run.model);
+	tally.promptIds.add(run.promptId);
 	for (const name of run.competitors) {
 		const named = tally.competitors.get(name) ?? new Set<string>();
 		named.add(run.runId);
@@ -82,6 +88,7 @@ function toGap(domain: string, tally: Tally): CitationGap {
 		category: byCount(tally.categories)[0][0],
 		runs: tally.runs.size,
 		engines: [...tally.engines].sort(),
+		promptIds: [...tally.promptIds].sort(),
 		competitors: competitors.map(([name, count]) => ({ name, runs: count })),
 		pages: byCount([...tally.pages].map(([url, page]) => [url, page.runs.size] as [string, number]))
 			.slice(0, PAGES_SHOWN)

@@ -2,8 +2,9 @@ import type { CitationCategory } from "@workspace/lib/citations/domain-categorie
 import { describe, expect, it } from "vitest";
 import { type GapCitation, type GapRun, rankCitationGaps } from "./rank";
 
-const run = (runId: string, model: string, competitors: string[], subjectCounted = false): GapRun => ({
+const run = (runId: string, model: string, competitors: string[], subjectCounted = false, promptId = "p1"): GapRun => ({
 	runId,
+	promptId,
 	model,
 	competitors,
 	subjectCounted,
@@ -55,9 +56,12 @@ describe("rankCitationGaps", () => {
 		]);
 	});
 
-	it("shows which engines cited each source and which competitors appear there", () => {
+	it("shows which engines and prompts cited each source and which competitors appear there", () => {
 		const [gap] = rankCitationGaps(
-			[run("r1", "google-ai-mode", ["Triangle Rooter"]), run("r2", "chatgpt", ["Capital Drains", "Triangle Rooter"])],
+			[
+				run("r1", "google-ai-mode", ["Triangle Rooter"]),
+				run("r2", "chatgpt", ["Capital Drains", "Triangle Rooter"], false, "p2"),
+			],
 			[
 				cite("r1", "https://www.wral.com/story/best-plumbers", "local-news", "Best plumbers in the Triangle"),
 				cite("r2", "https://www.wral.com/story/best-plumbers", "local-news"),
@@ -69,6 +73,7 @@ describe("rankCitationGaps", () => {
 			category: "local-news",
 			runs: 2,
 			engines: ["chatgpt", "google-ai-mode"],
+			promptIds: ["p1", "p2"],
 			competitors: [
 				{ name: "Triangle Rooter", runs: 2 },
 				{ name: "Capital Drains", runs: 1 },
