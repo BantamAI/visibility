@@ -3,6 +3,7 @@ import { parseScrapeTargets } from "@workspace/config/scrape-targets";
 import { db } from "@workspace/lib/db/db";
 import { brands } from "@workspace/lib/db/schema";
 import { getProvider } from "@workspace/lib/providers";
+import { startDueRechecks, subjectsWithDueRechecks } from "@workspace/service/local/action-log";
 import {
 	claimScanRun,
 	finishScanIfDone,
@@ -47,8 +48,8 @@ async function queueRuns(boss: PgBoss, subjectId: string, runs: readonly QueuedS
 }
 
 /**
- * Starts the scans every enabled schedule has due, one subject at a time, and settles
- * scans whose runs were lost. Runs with agency access to find the schedules.
+ * Starts the scans every enabled schedule has due and every action's re-check that's due, one
+ * subject at a time, and settles scans whose runs were lost. Runs with agency access to find them.
  */
 export async function startGridScansJob(): Promise<void> {
 	const finished = await finishStaleScans();
@@ -72,6 +73,20 @@ export async function startGridScansJob(): Promise<void> {
 		} catch (error) {
 			// One subject's failure mustn't hold up the others; its scans are due again next tick.
 			console.error(`[grid-scans] Couldn't start scans for ${subjectId}:`, error);
+			Sentry.captureException(error);
+		}
+	}
+
+	for (const subjectId of await subjectsWithDueRechecks()) {
+		try {
+			const started = await withSubject(subjectId, () => startDueRechecks(subjectId));
+			if (started.runs.length > 0) await queueRuns(getBoss(), subjectId, started.runs);
+			if (started.actionIds.length > 0)
+				console.log(
+					`[grid-scans] Started re-checks of ${started.actionIds.length} action(s) with ${started.runs.length} run(s) for ${subjectId}`,
+				);
+		} catch (error) {
+			console.error(`[grid-scans] Couldn't start re-checks for ${subjectId}:`, error);
 			Sentry.captureException(error);
 		}
 	}
