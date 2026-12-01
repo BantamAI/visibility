@@ -5,6 +5,7 @@ import {
 	IconBuildings,
 	IconCalendarDollar,
 	IconChartBar,
+	IconChecklist,
 	IconClipboardCheck,
 	IconCode,
 	IconCpu,
@@ -105,6 +106,7 @@ function brandGroups(organization: OrganizationSummary, brand: BrandWithPrompts)
 			{ title: "Query Fan-Out", link: { to: "/app/org/$org/brand/$brand/query-fan-out", params }, icon: IconSitemap },
 			{ title: "Citations", link: { to: "/app/org/$org/brand/$brand/citations", params }, icon: IconLink },
 			{ title: "Opportunities", link: { to: "/app/org/$org/brand/$brand/opportunities", params }, icon: IconTarget },
+			{ title: "Actions", link: { to: "/app/org/$org/brand/$brand/actions", params }, icon: IconChecklist },
 		);
 	}
 
