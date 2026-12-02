@@ -18,6 +18,11 @@ import {
 	START_GRID_SCANS_QUEUE,
 } from "@workspace/service/local/grid-scans";
 import { DERIVE_LOCAL_MENTIONS_QUEUE } from "@workspace/service/local/local-mentions";
+import {
+	LOCATION_CANARY_QUEUE,
+	LOCATION_CANARY_QUEUE_OPTIONS,
+	START_LOCATION_CANARIES_QUEUE,
+} from "@workspace/service/local/location-canaries";
 import { RESOLVE_NAMED_BUSINESSES_QUEUE } from "@workspace/service/local/named-businesses";
 import { REFRESH_PLACE_IDS_QUEUE } from "@workspace/service/local/places";
 import { assertAppRole, withAgency } from "@workspace/service/local/tenancy";
@@ -147,6 +152,8 @@ async function main() {
 	await createOrUpdateQueue(boss, GRID_SCAN_RUN_QUEUE, GRID_SCAN_RUN_QUEUE_OPTIONS);
 	await boss.createQueue(START_GRID_SCANS_QUEUE, { retryLimit: 0, expireInSeconds: 60 * 10 });
 	await boss.createQueue(CHECK_VENDOR_SPEND_QUEUE, { retryLimit: 0, expireInSeconds: 60 * 4 });
+	await createOrUpdateQueue(boss, LOCATION_CANARY_QUEUE, LOCATION_CANARY_QUEUE_OPTIONS);
+	await boss.createQueue(START_LOCATION_CANARIES_QUEUE, { retryLimit: 0, expireInSeconds: 60 * 10 });
 	await boss.createQueue(DERIVE_ANSWER_BUSINESSES_QUEUE, { retryLimit: 0, expireInSeconds: 60 * 4 });
 	await boss.createQueue(DERIVE_LOCAL_MENTIONS_QUEUE, { retryLimit: 0, expireInSeconds: 60 * 4 });
 	await boss.createQueue(RESOLVE_NAMED_BUSINESSES_QUEUE, { retryLimit: 0, expireInSeconds: 60 * 15 });
@@ -180,6 +187,14 @@ async function main() {
 
 	await boss.schedule(START_GRID_SCANS_QUEUE, "*/15 * * * *", {}, { tz: "UTC", singletonKey: START_GRID_SCANS_QUEUE });
 	console.log("Scheduled start-grid-scans job (every 15 minutes)");
+
+	await boss.schedule(
+		START_LOCATION_CANARIES_QUEUE,
+		"40 * * * *",
+		{},
+		{ tz: "UTC", singletonKey: START_LOCATION_CANARIES_QUEUE },
+	);
+	console.log("Scheduled start-location-canaries job (hourly)");
 
 	await boss.schedule(
 		CHECK_VENDOR_SPEND_QUEUE,

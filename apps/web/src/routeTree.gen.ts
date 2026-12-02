@@ -29,6 +29,7 @@ import { Route as DotwellKnownOauthProtectedResourceSplatRouteImport } from './r
 import { Route as AuthedAcceptInvitationInvitationIdRouteImport } from './routes/_authed/accept-invitation/$invitationId'
 import { Route as AuthedAdminIndexRouteImport } from './routes/_authed/admin/index'
 import { Route as AuthedAdminLocalNewsRouteImport } from './routes/_authed/admin/local-news'
+import { Route as AuthedAdminLocationCanariesRouteImport } from './routes/_authed/admin/location-canaries'
 import { Route as AuthedAdminToolsRouteImport } from './routes/_authed/admin/tools'
 import { Route as AuthedAdminVendorSpendRouteImport } from './routes/_authed/admin/vendor-spend'
 import { Route as AuthedAdminWorkflowsRouteImport } from './routes/_authed/admin/workflows'
@@ -214,6 +215,12 @@ const AuthedAdminLocalNewsRoute = AuthedAdminLocalNewsRouteImport.update({
   path: '/local-news',
   getParentRoute: () => AuthedAdminRoute,
 } as any)
+const AuthedAdminLocationCanariesRoute =
+  AuthedAdminLocationCanariesRouteImport.update({
+    id: '/location-canaries',
+    path: '/location-canaries',
+    getParentRoute: () => AuthedAdminRoute,
+  } as any)
 const AuthedAdminToolsRoute = AuthedAdminToolsRouteImport.update({
   id: '/tools',
   path: '/tools',
@@ -675,6 +682,7 @@ export interface FileRoutesByFullPath {
   '/.well-known/oauth-protected-resource/$': typeof DotwellKnownOauthProtectedResourceSplatRoute
   '/accept-invitation/$invitationId': typeof AuthedAcceptInvitationInvitationIdRoute
   '/admin/local-news': typeof AuthedAdminLocalNewsRoute
+  '/admin/location-canaries': typeof AuthedAdminLocationCanariesRoute
   '/admin/tools': typeof AuthedAdminToolsRoute
   '/admin/vendor-spend': typeof AuthedAdminVendorSpendRoute
   '/admin/workflows': typeof AuthedAdminWorkflowsRoute
@@ -772,6 +780,7 @@ export interface FileRoutesByTo {
   '/.well-known/oauth-protected-resource/$': typeof DotwellKnownOauthProtectedResourceSplatRoute
   '/accept-invitation/$invitationId': typeof AuthedAcceptInvitationInvitationIdRoute
   '/admin/local-news': typeof AuthedAdminLocalNewsRoute
+  '/admin/location-canaries': typeof AuthedAdminLocationCanariesRoute
   '/admin/tools': typeof AuthedAdminToolsRoute
   '/admin/vendor-spend': typeof AuthedAdminVendorSpendRoute
   '/admin/workflows': typeof AuthedAdminWorkflowsRoute
@@ -871,6 +880,7 @@ export interface FileRoutesById {
   '/.well-known/oauth-protected-resource/$': typeof DotwellKnownOauthProtectedResourceSplatRoute
   '/_authed/accept-invitation/$invitationId': typeof AuthedAcceptInvitationInvitationIdRoute
   '/_authed/admin/local-news': typeof AuthedAdminLocalNewsRoute
+  '/_authed/admin/location-canaries': typeof AuthedAdminLocationCanariesRoute
   '/_authed/admin/tools': typeof AuthedAdminToolsRoute
   '/_authed/admin/vendor-spend': typeof AuthedAdminVendorSpendRoute
   '/_authed/admin/workflows': typeof AuthedAdminWorkflowsRoute
@@ -973,6 +983,7 @@ export interface FileRouteTypes {
     | '/.well-known/oauth-protected-resource/$'
     | '/accept-invitation/$invitationId'
     | '/admin/local-news'
+    | '/admin/location-canaries'
     | '/admin/tools'
     | '/admin/vendor-spend'
     | '/admin/workflows'
@@ -1070,6 +1081,7 @@ export interface FileRouteTypes {
     | '/.well-known/oauth-protected-resource/$'
     | '/accept-invitation/$invitationId'
     | '/admin/local-news'
+    | '/admin/location-canaries'
     | '/admin/tools'
     | '/admin/vendor-spend'
     | '/admin/workflows'
@@ -1168,6 +1180,7 @@ export interface FileRouteTypes {
     | '/.well-known/oauth-protected-resource/$'
     | '/_authed/accept-invitation/$invitationId'
     | '/_authed/admin/local-news'
+    | '/_authed/admin/location-canaries'
     | '/_authed/admin/tools'
     | '/_authed/admin/vendor-spend'
     | '/_authed/admin/workflows'
@@ -1432,6 +1445,13 @@ declare module '@tanstack/react-router' {
       path: '/local-news'
       fullPath: '/admin/local-news'
       preLoaderRoute: typeof AuthedAdminLocalNewsRouteImport
+      parentRoute: typeof AuthedAdminRoute
+    }
+    '/_authed/admin/location-canaries': {
+      id: '/_authed/admin/location-canaries'
+      path: '/location-canaries'
+      fullPath: '/admin/location-canaries'
+      preLoaderRoute: typeof AuthedAdminLocationCanariesRouteImport
       parentRoute: typeof AuthedAdminRoute
     }
     '/_authed/admin/tools': {
@@ -1992,6 +2012,7 @@ declare module '@tanstack/react-router' {
 
 interface AuthedAdminRouteChildren {
   AuthedAdminLocalNewsRoute: typeof AuthedAdminLocalNewsRoute
+  AuthedAdminLocationCanariesRoute: typeof AuthedAdminLocationCanariesRoute
   AuthedAdminToolsRoute: typeof AuthedAdminToolsRoute
   AuthedAdminVendorSpendRoute: typeof AuthedAdminVendorSpendRoute
   AuthedAdminWorkflowsRoute: typeof AuthedAdminWorkflowsRoute
@@ -2000,6 +2021,7 @@ interface AuthedAdminRouteChildren {
 
 const AuthedAdminRouteChildren: AuthedAdminRouteChildren = {
   AuthedAdminLocalNewsRoute: AuthedAdminLocalNewsRoute,
+  AuthedAdminLocationCanariesRoute: AuthedAdminLocationCanariesRoute,
   AuthedAdminToolsRoute: AuthedAdminToolsRoute,
   AuthedAdminVendorSpendRoute: AuthedAdminVendorSpendRoute,
   AuthedAdminWorkflowsRoute: AuthedAdminWorkflowsRoute,

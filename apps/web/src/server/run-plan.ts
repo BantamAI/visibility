@@ -43,8 +43,33 @@ function scanCostRanges(plan: RunPlan, points: PlannerPoint[]) {
 	return ranges;
 }
 
+/** One row per route: its canaries in every area, priced together. */
+function describeCanaries(plan: RunPlan) {
+	const byRoute = new Map<string, RunPlan["canaries"]>();
+	for (const canary of plan.canaries) {
+		const key = `${canary.config.model}|${canary.config.provider}`;
+		byRoute.set(key, [...(byRoute.get(key) ?? []), canary]);
+	}
+	return [...byRoute].map(([key, canaries]) => {
+		const [first] = canaries;
+		const priced = canaries.every((canary) => canary.costPerMonthUsd !== null);
+		return {
+			key,
+			engine: getModelMeta(first.engine).label,
+			provider: describeProvider(first.config.provider).name,
+			tier: first.tier,
+			areas: canaries.length,
+			prompts: [first.localPrompt, ...(first.probePrompt ? [first.probePrompt] : [])],
+			costPerCheckUsd: first.costPerCheckUsd,
+			runsPerMonth: canaries.reduce((sum, canary) => sum + canary.runsPerMonth, 0),
+			costPerMonthUsd: priced ? canaries.reduce((sum, canary) => sum + (canary.costPerMonthUsd ?? 0), 0) : null,
+		};
+	});
+}
+
 function describePlan(plan: RunPlan, points: PlannerPoint[]) {
 	const scanCosts = scanCostRanges(plan, points);
+	const located = plan.series.some((s) => s.tier !== "T5") || plan.paused.some((p) => p.tier !== "T5");
 	return {
 		series: plan.series.map((s) => ({
 			key: seriesKey(s),
@@ -72,6 +97,9 @@ function describePlan(plan: RunPlan, points: PlannerPoint[]) {
 			provider: describeProvider(p.config.provider).name,
 			tier: p.tier,
 		})),
+		canaries: describeCanaries(plan),
+		/** Routes below T5 that get no canaries, because the subject has no service to ask about. */
+		canariesNeedService: located && plan.canaries.length === 0,
 		runsPerMonth: plan.runsPerMonth,
 		costPerMonthUsd: plan.costPerMonthUsd,
 	};

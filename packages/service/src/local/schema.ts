@@ -460,6 +460,113 @@ export const vendorSpendStops = pgTable(
 
 export type VendorSpendStop = typeof vendorSpendStops.$inferSelect;
 
+export const canaryStatus = pgEnum("canary_status", ["pending", "complete", "failed"]);
+export const canaryVerdict = pgEnum("canary_verdict", ["pass", "fail", "unjudged"]);
+export type CanaryVerdict = (typeof canaryVerdict.enumValues)[number];
+
+/** A business card the vendor placed on the map itself. */
+export interface CanaryCard {
+	name: string;
+	latitude: number;
+	longitude: number;
+}
+
+/**
+ * One week's location canary for one route in one service area: a local-intent prompt, plus "what
+ * city am I in?" where the surface takes it, asked from the area's central city. `area_id` and
+ * `point_id` have no foreign keys, so a canary outlives its area. Coordinates Google gives for the
+ * businesses an answer names only go into `median_miles`; they're never stored.
+ */
+export const locationCanaries = pgTable(
+	"location_canaries",
+	{
+		id: uuid("id").defaultRandom().primaryKey().notNull(),
+		subjectId: text("subject_id")
+			.references(() => brands.id, { onDelete: "cascade" })
+			.notNull(),
+		areaId: uuid("area_id").notNull(),
+		/** The Monday (UTC) of the week it belongs to. */
+		weekStart: date("week_start", { mode: "string" }).notNull(),
+		model: text("model").notNull(),
+		provider: text("provider").notNull(),
+		webSearchEnabled: boolean("web_search_enabled").notNull(),
+		version: text("version"),
+		fidelityTier: fidelityTier("fidelity_tier").notNull(),
+		pointId: uuid("point_id").notNull(),
+		location: jsonb("location").$type<RunLocation>().notNull(),
+		radiusMeters: integer("radius_meters").notNull(),
+		localPrompt: text("local_prompt").notNull(),
+		probePrompt: text("probe_prompt"),
+		localAskedAt: timestamp("local_asked_at", { withTimezone: true }),
+		localAnswer: text("local_answer"),
+		localCards: jsonb("local_cards").$type<CanaryCard[]>(),
+		probeAskedAt: timestamp("probe_asked_at", { withTimezone: true }),
+		probeAnswer: text("probe_answer"),
+		estimatedCostUsd: numeric("estimated_cost_usd", { precision: 12, scale: 6, mode: "number" }),
+		/** Its runs and Places lookups so far. */
+		costUsd: numeric("cost_usd", { precision: 12, scale: 6, mode: "number" }).default(0).notNull(),
+		status: canaryStatus("status").default("pending").notNull(),
+		attempts: smallint("attempts").default(0).notNull(),
+		lastError: text("last_error"),
+		/** Null when there was no probe, or its answer names no city. */
+		cityMatch: boolean("city_match"),
+		businessesNamed: smallint("businesses_named"),
+		businessesPlaced: smallint("businesses_placed"),
+		medianMiles: doublePrecision("median_miles"),
+		verdict: canaryVerdict("verdict"),
+		createdAt: timestamp("created_at", { withTimezone: true }).defaultNow().notNull(),
+		completedAt: timestamp("completed_at", { withTimezone: true }),
+	},
+	(table) => [
+		index("location_canaries_subject_id_idx").on(table.subjectId),
+		index("location_canaries_route_week_idx").on(table.model, table.provider, table.weekStart),
+		index("location_canaries_created_at_idx").on(table.createdAt),
+		uniqueIndex("location_canaries_week_idx").on(
+			table.subjectId,
+			table.areaId,
+			table.model,
+			table.provider,
+			table.weekStart,
+		),
+		check("location_canaries_week_start_check", sql`extract(isodow FROM ${table.weekStart}) = 1`),
+		check("location_canaries_radius_check", sql`${table.radiusMeters} > 0`),
+		check("location_canaries_settled_check", sql`(${table.status} = 'pending') = (${table.completedAt} IS NULL)`),
+		check("location_canaries_verdict_check", sql`(${table.status} = 'complete') = (${table.verdict} IS NOT NULL)`),
+		check(
+			"location_canaries_probe_check",
+			sql`${table.probePrompt} IS NOT NULL OR (${table.probeAskedAt} IS NULL AND ${table.probeAnswer} IS NULL)`,
+		),
+	],
+).enableRLS();
+
+export type LocationCanary = typeof locationCanaries.$inferSelect;
+
+/**
+ * Each route's canaries for a week across every subject: how many ran, how many could be judged and
+ * how many passed. Agency-wide, so the run planner can read it in any subject's scope.
+ */
+export const canaryRouteWeeks = pgTable(
+	"canary_route_weeks",
+	{
+		model: text("model").notNull(),
+		provider: text("provider").notNull(),
+		weekStart: date("week_start", { mode: "string" }).notNull(),
+		checks: integer("checks").notNull(),
+		judged: integer("judged").notNull(),
+		passed: integer("passed").notNull(),
+		updatedAt: timestamp("updated_at", { withTimezone: true }).defaultNow().notNull(),
+	},
+	(table) => [
+		primaryKey({ name: "canary_route_weeks_pk", columns: [table.model, table.provider, table.weekStart] }),
+		check(
+			"canary_route_weeks_counts_check",
+			sql`0 <= ${table.passed} AND ${table.passed} <= ${table.judged} AND ${table.judged} <= ${table.checks}`,
+		),
+	],
+).enableRLS();
+
+export type CanaryRouteWeek = typeof canaryRouteWeeks.$inferSelect;
+
 /**
  * The Place ID a subject (no `competitor_name`) or one of its tracked competitors is anchored on,
  * as staff confirmed it. Elmo replaces a brand's competitor rows on every save, so competitors are

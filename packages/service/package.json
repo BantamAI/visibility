@@ -25,6 +25,7 @@
 		"./local/grid-scans": "./src/local/grid-scans/index.ts",
 		"./local/local-mentions": "./src/local/local-mentions/index.ts",
 		"./local/local-metrics": "./src/local/local-metrics/index.ts",
+		"./local/location-canaries": "./src/local/location-canaries/index.ts",
 		"./local/locations": "./src/local/locations/index.ts",
 		"./local/named-businesses": "./src/local/named-businesses/index.ts",
 		"./local/opportunities": "./src/local/opportunities/index.ts",

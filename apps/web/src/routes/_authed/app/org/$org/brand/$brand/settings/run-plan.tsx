@@ -249,6 +249,7 @@ function RunPlanSettingsPage() {
 				</Card>
 			)}
 
+			{shown && <CanariesCard plan={shown.plan} />}
 			{shown && <PausedEnginesCard paused={shown.plan.paused} />}
 			{shown && <UncoveredPointsCard uncovered={shown.plan.uncovered} />}
 			<RecentScansCard brandId={brandId} />
@@ -258,6 +259,63 @@ function RunPlanSettingsPage() {
 
 type Plan = Awaited<ReturnType<typeof getRunPlan>>["plan"];
 type Series = Plan["series"][number];
+
+function CanariesCard({ plan }: { plan: Plan }) {
+	if (plan.canaries.length === 0 && !plan.canariesNeedService) return null;
+	return (
+		<Card>
+			<CardHeader>
+				<CardTitle>Location Canaries</CardTitle>
+				<CardDescription>
+					Once a week, each located route answers a local question from the central city of each area, so a vendor that
+					stops honoring the location is caught. A route that fails for two weeks is paused for every subject. Their
+					cost is part of the plan above, including up to five Google lookups a canary to place the businesses an answer
+					names.
+				</CardDescription>
+			</CardHeader>
+			<CardContent>
+				{plan.canaries.length === 0 ? (
+					<p className="text-muted-foreground">
+						Add a service on the Local Competitors page: canaries ask for it "near me".
+					</p>
+				) : (
+					<Table>
+						<TableHeader>
+							<TableRow>
+								<TableHead>Engine</TableHead>
+								<TableHead>Route</TableHead>
+								<TableHead>Fidelity</TableHead>
+								<TableHead>Asks</TableHead>
+								<TableHead className="text-right">Areas</TableHead>
+								<TableHead className="text-right">Cost a Week</TableHead>
+								<TableHead className="text-right">Cost a Month</TableHead>
+							</TableRow>
+						</TableHeader>
+						<TableBody>
+							{plan.canaries.map((canary) => (
+								<TableRow key={canary.key}>
+									<TableCell>{canary.engine}</TableCell>
+									<TableCell>{canary.provider}</TableCell>
+									<TableCell>{TIER_LABELS[canary.tier] ?? canary.tier}</TableCell>
+									<TableCell className="text-muted-foreground">
+										{canary.prompts.map((prompt) => `"${prompt}"`).join(", ")}
+									</TableCell>
+									<TableCell className="text-right">{canary.areas}</TableCell>
+									<TableCell className="text-right">
+										{canary.costPerCheckUsd === null ? "Unknown" : cents(canary.costPerCheckUsd * canary.areas)}
+									</TableCell>
+									<TableCell className="text-right">
+										{canary.costPerMonthUsd === null ? "Unknown" : usd(canary.costPerMonthUsd)}
+									</TableCell>
+								</TableRow>
+							))}
+						</TableBody>
+					</Table>
+				)}
+			</CardContent>
+		</Card>
+	);
+}
 
 function PausedEnginesCard({ paused }: { paused: Plan["paused"] }) {
 	if (paused.length === 0) return null;

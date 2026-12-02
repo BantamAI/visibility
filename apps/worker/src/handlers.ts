@@ -17,6 +17,11 @@ import {
 	VENDOR_CONCURRENCY,
 } from "@workspace/service/local/grid-scans";
 import { DERIVE_LOCAL_MENTIONS_QUEUE } from "@workspace/service/local/local-mentions";
+import {
+	LOCATION_CANARY_QUEUE,
+	type LocationCanaryData,
+	START_LOCATION_CANARIES_QUEUE,
+} from "@workspace/service/local/location-canaries";
 import { RESOLVE_NAMED_BUSINESSES_QUEUE } from "@workspace/service/local/named-businesses";
 import { REFRESH_PLACE_IDS_QUEUE } from "@workspace/service/local/places";
 import { BRAND_MODE_RUNS } from "@workspace/service/local/run-planner/constants";
@@ -32,6 +37,7 @@ import { extractFactClaimsJob } from "./jobs/fact-claims";
 import { type GenerateReportData, generateReportJob } from "./jobs/generate-report";
 import { gridScanRunJob, startGridScansJob } from "./jobs/grid-scans";
 import { deriveLocalMentionsJob } from "./jobs/local-mentions";
+import { locationCanaryJob, startLocationCanariesJob } from "./jobs/location-canaries";
 import { resolveNamedBusinessesJob } from "./jobs/named-businesses";
 import { refreshPlaceIdsJob } from "./jobs/place-ids";
 import { type ProcessPromptData, processPromptJob } from "./jobs/process-prompt";
@@ -195,6 +201,21 @@ export async function registerHandlers(boss: PgBoss): Promise<void> {
 		withSentry(GRID_SCAN_RUN_QUEUE, asSubject(brandOf, gridScanRunJob)),
 	);
 	console.log(`Registered handler: ${GRID_SCAN_RUN_QUEUE}`);
+
+	await boss.work(
+		START_LOCATION_CANARIES_QUEUE,
+		{ localConcurrency: 1 },
+		withSentry(START_LOCATION_CANARIES_QUEUE, asAgency(START_LOCATION_CANARIES_QUEUE, startLocationCanariesJob)),
+	);
+	console.log(`Registered handler: ${START_LOCATION_CANARIES_QUEUE}`);
+
+	// Grouped by vendor like scan runs, so canaries share each vendor's limit with them.
+	await boss.work<LocationCanaryData>(
+		LOCATION_CANARY_QUEUE,
+		{ localConcurrency: 4, groupConcurrency: VENDOR_CONCURRENCY },
+		withSentry(LOCATION_CANARY_QUEUE, asSubject(brandOf, locationCanaryJob)),
+	);
+	console.log(`Registered handler: ${LOCATION_CANARY_QUEUE}`);
 
 	await boss.work(
 		CHECK_VENDOR_SPEND_QUEUE,

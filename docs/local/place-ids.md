@@ -18,7 +18,7 @@ Google's [Places policies](https://developers.google.com/maps/documentation/plac
 
 The CID is read from the place's `googleMapsUri` (`https://maps.google.com/?cid=…&g_mp=…`), since some answer cards link by CID instead of Place ID. Google's policy names only the Place ID as exempt, so the CID is treated as the Place ID's companion: it's replaced whenever the Place ID is.
 
-`geocodeAddress()` returns Google's coordinates for an address (for location canaries, E53-S27). Whoever stores them must drop or refresh them within 30 days.
+`geocodeAddress()` returns Google's coordinates for an address. Whoever stores them must drop or refresh them within 30 days. Location canaries use Text Search's coordinates for the businesses an answer names only to measure a distance, and store none (`docs/local/location-canaries.md`).
 
 ## Refreshing
 
@@ -41,4 +41,4 @@ Every call records a `usage_events` row (`provider` `google-places`, `event_type
 
 Every request names its fields in a field mask, since Google bills a call at the tier of the costliest field asked for. Phone numbers lift Text Search to Enterprise; they're worth it, because a phone is the surest way to tell two same-named businesses apart. Websites are an Enterprise field too, so asking for them costs nothing more.
 
-Places calls are made by staff, by the daily refresh, by the job that looks up the businesses answers name (`docs/local/named-businesses.md`), and by competitor seeding (`docs/local/competitor-discovery.md`). The last two stop for the day once a subject has made 200 calls. None of these are runs, so they're outside the vendor spend stops (`docs/local/vendor-spend.md`). To cap all Places spend, set a per-day request quota on the key in Google Cloud.
+Places calls are made by staff, by the daily refresh, by the job that looks up the businesses answers name (`docs/local/named-businesses.md`), by competitor seeding (`docs/local/competitor-discovery.md`) and by location canaries (`docs/local/location-canaries.md`). The last three stop for the day once a subject has made 200 calls. None of these are runs, so they're outside the vendor spend stops (`docs/local/vendor-spend.md`). To cap all Places spend, set a per-day request quota on the key in Google Cloud.

@@ -23,13 +23,13 @@ const LOOKUPS_PER_TICK = 40;
  * The onboarding LLM. Its stub's canned research isn't a list of businesses, and every answer would
  * be stamped as naming none, so with the stub answers wait for a real one.
  */
-function extractor(): Extract | null {
+export function extractor(): Extract | null {
 	const target = process.env.ONBOARDING_LLM_TARGET?.trim();
 	if (target && parseScrapeTargets(target)[0]?.provider === "stub") return null;
 	return (prompt) => runStructuredCompletionPrompt(prompt, namedBusinessesSchema);
 }
 
-function placesProvider(): PlacesProvider | null {
+export function placesProvider(): PlacesProvider | null {
 	try {
 		return configuredPlacesProvider();
 	} catch (error) {

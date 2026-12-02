@@ -1,5 +1,12 @@
 import type { FidelityTier, ModelConfig, Provider } from "@workspace/lib/providers";
 import { PROJECTION_DAYS_PER_MONTH } from "@workspace/lib/usage";
+import { PLACES_SKU_COST_USD } from "../../providers/places/google";
+import {
+	CANARY_INTERVAL_DAYS,
+	localIntentPrompt,
+	PLACES_LOOKUPS_PER_CANARY,
+	PROBE_PROMPT,
+} from "../location-canaries/constants";
 import { whyNotHonoured } from "../locations/route";
 import { toRunLocation } from "../locations/run-location";
 import type { SamplePoint, SamplePointKind } from "../schema";
@@ -31,6 +38,13 @@ export type PlannerPoint = Pick<
 	| "googleCanonicalName"
 >;
 
+export interface PlanArea {
+	id: string;
+	centerLat: number;
+	centerLng: number;
+	radiusMeters: number;
+}
+
 export interface PlanInput {
 	/** The subject's picked targets. */
 	targets: readonly ModelConfig[];
@@ -41,6 +55,10 @@ export interface PlanInput {
 	getProvider: (id: string) => Provider;
 	/** Routes the canaries have marked degraded. Their engine pauses rather than switching routes. */
 	isDegraded?: (route: PlannerRoute) => boolean;
+	/** The subject's areas, whose central cities the canaries ask from. */
+	areas?: readonly PlanArea[];
+	/** The service the canaries' local-intent prompt asks for. Without one there are no canaries. */
+	canaryService?: string | null;
 }
 
 export interface PlannedSeries {
@@ -80,6 +98,23 @@ export interface UncoveredPoint {
 	standIn: { pointId: string; pointLabel: string } | null;
 }
 
+/** One route's weekly canary in one area, asked from the area's central city. */
+export interface PlannedCanary {
+	engine: string;
+	config: ModelConfig;
+	tier: FidelityTier;
+	areaId: string;
+	pointId: string;
+	radiusMeters: number;
+	localPrompt: string;
+	probePrompt: string | null;
+	runsPerCheck: number;
+	/** Its runs plus the Google lookups that place the businesses its answer names. */
+	costPerCheckUsd: number | null;
+	runsPerMonth: number;
+	costPerMonthUsd: number | null;
+}
+
 export interface PausedEngine {
 	engine: string;
 	config: ModelConfig;
@@ -90,6 +125,8 @@ export interface RunPlan {
 	series: PlannedSeries[];
 	uncovered: UncoveredPoint[];
 	paused: PausedEngine[];
+	canaries: PlannedCanary[];
+	/** Series and canaries. */
 	runsPerMonth: number;
 	/** Of the runs that have a cost estimate. */
 	costPerMonthUsd: number;
@@ -159,17 +196,20 @@ function nearestStandIn(point: PlannerPoint, served: readonly PlannerPoint[]): P
 	return best?.point ?? null;
 }
 
+interface LocatedRoute {
+	engine: string;
+	route: PlannerRoute;
+	centroids: PlannerPoint[];
+}
+
 function assignRoutes(input: PlanInput) {
 	const groups: RouteGroup[] = [];
 	const uncovered: UncoveredPoint[] = [];
 	const paused: PausedEngine[] = [];
+	const located: LocatedRoute[] = [];
 	for (const engine of new Set(input.targets.map((target) => target.model))) {
 		const route = routeFor(engine, input.targets);
 		if (!route) continue;
-		if (input.isDegraded?.(route)) {
-			paused.push({ engine, config: route.config, tier: route.tier });
-			continue;
-		}
 		const provider = input.getProvider(route.config.provider);
 		const served: PlannerPoint[] = [];
 		const refused: { point: PlannerPoint; reason: string }[] = [];
@@ -177,6 +217,14 @@ function assignRoutes(input: PlanInput) {
 			const reason = whyNotHonoured(provider, route.config, { location: toRunLocation(point), tier: route.tier });
 			if (reason) refused.push({ point, reason });
 			else served.push(point);
+		}
+		if (route.tier !== "T5") {
+			located.push({ engine, route, centroids: served.filter((point) => point.kind === "centroid") });
+		}
+		// A paused engine's canaries keep running, so they can see its route recover.
+		if (input.isDegraded?.(route)) {
+			paused.push({ engine, config: route.config, tier: route.tier });
+			continue;
 		}
 		const standIns = refused.map(({ point, reason }) => ({ point, reason, standIn: nearestStandIn(point, served) }));
 		for (const kind of new Set(served.map((point) => point.kind))) {
@@ -198,7 +246,7 @@ function assignRoutes(input: PlanInput) {
 			});
 		}
 	}
-	return { groups, uncovered, paused };
+	return { groups, uncovered, paused, located };
 }
 
 function cheapestT1Engines(groups: readonly RouteGroup[]): Set<string> {
@@ -210,12 +258,62 @@ function cheapestT1Engines(groups: readonly RouteGroup[]): Set<string> {
 	return new Set([...new Set(engines)].slice(0, CHEAP_T1_ROUTES));
 }
 
+const CANARY_PLACES_COST_USD = PLACES_LOOKUPS_PER_CANARY * PLACES_SKU_COST_USD.text_search_enterprise;
+const CANARIES_PER_MONTH = PROJECTION_DAYS_PER_MONTH / CANARY_INTERVAL_DAYS;
+
+/** The city centroid nearest the area's center among those the route can place. */
+function centralCity(area: PlanArea, centroids: readonly PlannerPoint[]): PlannerPoint | undefined {
+	const center = { lat: area.centerLat, lng: area.centerLng };
+	return centroids
+		.filter((point) => point.areaId === area.id)
+		.sort((a, b) => distanceMeters(center, a) - distanceMeters(center, b))[0];
+}
+
+/** A route's canaries, one per area it can place a city in. */
+function routeCanaries({ engine, route, centroids }: LocatedRoute, areas: readonly PlanArea[], service: string) {
+	const runsPerCheck = route.cityProbe ? 2 : 1;
+	const costPerCheckUsd =
+		route.costPerRunUsd === null ? null : route.costPerRunUsd * runsPerCheck + CANARY_PLACES_COST_USD;
+	return areas.flatMap((area): PlannedCanary[] => {
+		const point = centralCity(area, centroids);
+		if (!point) return [];
+		return [
+			{
+				engine,
+				config: route.config,
+				tier: route.tier,
+				areaId: area.id,
+				pointId: point.id,
+				radiusMeters: area.radiusMeters,
+				localPrompt: localIntentPrompt(service),
+				probePrompt: route.cityProbe ? PROBE_PROMPT : null,
+				runsPerCheck,
+				costPerCheckUsd,
+				runsPerMonth: runsPerCheck * CANARIES_PER_MONTH,
+				costPerMonthUsd: costPerCheckUsd === null ? null : costPerCheckUsd * CANARIES_PER_MONTH,
+			},
+		];
+	});
+}
+
+/**
+ * A weekly canary for each route below T5 in each area. Engines that run nothing (no prompts for
+ * them) get none, but a paused engine keeps its canaries.
+ */
+function planCanaries(input: PlanInput, located: readonly LocatedRoute[], running: ReadonlySet<string>) {
+	const service = input.canaryService?.trim();
+	if (!service) return [];
+	return located
+		.filter(({ engine }) => running.has(engine))
+		.flatMap((route) => routeCanaries(route, input.areas ?? [], service));
+}
+
 /**
  * Expands a subject's prompts × engines × points × repeats into the series a schedule
  * runs. Each engine runs on one route, so its results stay comparable over time.
  */
 export function planRuns(input: PlanInput): RunPlan {
-	const { groups, uncovered, paused } = assignRoutes(input);
+	const { groups, uncovered, paused, located } = assignRoutes(input);
 	const cheapT1Engines = cheapestT1Engines(groups);
 	const { cadence } = input;
 
@@ -243,13 +341,17 @@ export function planRuns(input: PlanInput): RunPlan {
 		});
 	}
 
+	const running = new Set([...series.map((s) => s.engine), ...paused.map((p) => p.engine)]);
+	const canaries = planCanaries(input, located, running);
+	const lines = [...series, ...canaries];
 	return {
 		series,
 		uncovered,
 		paused,
-		runsPerMonth: series.reduce((sum, s) => sum + s.runsPerMonth, 0),
-		costPerMonthUsd: series.reduce((sum, s) => sum + (s.costPerMonthUsd ?? 0), 0),
-		unpricedRunsPerMonth: series.reduce((sum, s) => sum + (s.costPerMonthUsd === null ? s.runsPerMonth : 0), 0),
+		canaries,
+		runsPerMonth: lines.reduce((sum, line) => sum + line.runsPerMonth, 0),
+		costPerMonthUsd: lines.reduce((sum, line) => sum + (line.costPerMonthUsd ?? 0), 0),
+		unpricedRunsPerMonth: lines.reduce((sum, line) => sum + (line.costPerMonthUsd === null ? line.runsPerMonth : 0), 0),
 	};
 }
 
@@ -257,7 +359,8 @@ export function planRuns(input: PlanInput): RunPlan {
 export function budgetRefusal(plan: RunPlan, monthlyBudgetUsd: number | null): string | null {
 	if (monthlyBudgetUsd === null) return "Set a monthly budget before enabling the schedule.";
 	if (plan.unpricedRunsPerMonth > 0) {
-		const providers = [...new Set(plan.series.filter((s) => s.costPerRunUsd === null).map((s) => s.config.provider))];
+		const unpriced = [...plan.series, ...plan.canaries].filter((line) => line.costPerMonthUsd === null);
+		const providers = [...new Set(unpriced.map((line) => line.config.provider))];
 		return `There's no cost estimate for ${providers.join(", ")}, so the plan can't be checked against the budget.`;
 	}
 	if (plan.costPerMonthUsd > monthlyBudgetUsd) {
