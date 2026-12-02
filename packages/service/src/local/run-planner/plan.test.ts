@@ -165,6 +165,48 @@ describe("planRuns", () => {
 		expect(result.paused).toEqual([expect.objectContaining({ engine: "google-ai-mode", tier: "T1" })]);
 	});
 
+	describe("canaries", () => {
+		const raleigh = { id: "raleigh", centerLat: 35.78, centerLng: -78.64, radiusMeters: 16_000 };
+		const garner = point("centroid", { city: "Garner", lat: 35.71, lng: -78.61 });
+		const withCanaries = (overrides: Partial<PlanInput>) =>
+			plan({ areas: [raleigh], canaryService: "Plumber", points: [...grid, garner, centroid], ...overrides });
+
+		it("runs one a week per located route and area, from the city nearest the area's center", () => {
+			const result = withCanaries({
+				targets: [target("google-ai-mode:dataforseo"), target("claude:anthropic-api:claude-sonnet-5")],
+			});
+			expect(
+				result.canaries.map((c) => ({ engine: c.engine, point: c.pointId, asks: [c.localPrompt, c.probePrompt] })),
+			).toEqual([
+				{ engine: "google-ai-mode", point: centroid.id, asks: ["plumber near me", "what city am I in right now?"] },
+				{ engine: "claude", point: centroid.id, asks: ["plumber near me", null] },
+			]);
+		});
+
+		it("counts their runs and Google lookups in the plan's cost", () => {
+			const without = plan({ targets: [target("google-ai-mode:dataforseo")], points: [...grid, garner, centroid] });
+			const result = withCanaries({ targets: [target("google-ai-mode:dataforseo")] });
+			const weeksPerMonth = 30 / 7;
+			expect(result.runsPerMonth - without.runsPerMonth).toBeCloseTo(2 * weeksPerMonth);
+			expect(result.costPerMonthUsd - without.costPerMonthUsd).toBeCloseTo((2 * 0.004 + 5 * 0.035) * weeksPerMonth);
+		});
+
+		it("keeps running for an engine paused as degraded, so it can recover", () => {
+			const result = withCanaries({
+				targets: [target("google-ai-mode:dataforseo")],
+				isDegraded: () => true,
+			});
+			expect(result.series).toEqual([]);
+			expect(result.canaries).toEqual([expect.objectContaining({ engine: "google-ai-mode" })]);
+			expect(result.costPerMonthUsd).toBeGreaterThan(0);
+		});
+
+		it("skips routes that send no location, and subjects with no service to ask about", () => {
+			expect(withCanaries({ targets: [target("chatgpt:brightdata")] }).canaries).toEqual([]);
+			expect(withCanaries({ targets: [target("claude:anthropic-api")], canaryService: null }).canaries).toEqual([]);
+		});
+	});
+
 	it("reports grid points the route can't place", () => {
 		const result = plan({ targets: [target("google-ai-overview:searchapi")], points: [grid[0] as PlannerPoint] });
 		expect(result.uncovered).toEqual([
