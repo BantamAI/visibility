@@ -62,6 +62,8 @@ export interface LocalReport {
 	/** Null without a service area, when there's nothing local to report. */
 	metrics: LocalMetrics | null;
 	engines: EngineSummary[];
+	/** Finished weeks behind each engine's canary pass rate. */
+	canaryWeeks: number;
 	heatMaps: { scan: HeatMapScan; points: HeatMapPoint[] }[];
 	competition: AreaCompetition[];
 	sources: TopSource[];
@@ -236,6 +238,7 @@ export async function localReport(subjectId: string, options: ReportOptions): Pr
 		areas,
 		metrics: areas.length === 0 ? null : computeLocalMetrics(runs, window.since, window.until),
 		engines,
+		canaryWeeks: CANARY_REPORT_WEEKS,
 		heatMaps: maps,
 		competition: areaCompetition(areas, runs, tracked),
 		sources: cited,
