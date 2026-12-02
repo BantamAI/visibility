@@ -1,8 +1,10 @@
 import { db } from "@workspace/lib/db/db";
 import { brands, prompts } from "@workspace/lib/db/schema";
 import { getProvider, type ModelConfig, selectTargetsForBrand } from "@workspace/lib/providers";
-import { and, eq } from "drizzle-orm";
-import { type RunSchedule, samplePoints, subjectRunSchedules } from "../schema";
+import { and, asc, eq } from "drizzle-orm";
+import { degradedRoutes } from "../location-canaries/health";
+import { routeKey } from "../location-canaries/weeks";
+import { type RunSchedule, samplePoints, subjectRunSchedules, subjectServiceAreas, subjectServices } from "../schema";
 import { MAX_INTERVAL_DAYS, MAX_REPEATS } from "./constants";
 import { budgetRefusal, type PlannerPoint, planRuns, type RunCadence, type RunPlan } from "./plan";
 
@@ -64,17 +66,19 @@ export async function getRunSchedule(subjectId: string): Promise<RunScheduleSett
 
 /**
  * The plan these settings would run for the subject, with why it can't be enabled, if it
- * can't. `adding` prices prompts before they're saved.
+ * can't. `adding` prices prompts before they're saved. Routes the canaries mark degraded
+ * are paused.
  */
 export async function previewRunPlan(
 	subjectId: string,
 	settings: RunScheduleSettings,
 	scrapeTargets: readonly ModelConfig[],
 	adding: readonly { id: string; tags: readonly string[] }[] = [],
+	now = new Date(),
 ): Promise<{ plan: RunPlan; refusal: string | null; points: PlannerPoint[] }> {
 	const [brand] = await db.select({ enabledModels: brands.enabledModels }).from(brands).where(eq(brands.id, subjectId));
 	if (!brand) throw new RunScheduleError("No such subject");
-	const [subjectPrompts, points] = await Promise.all([
+	const [subjectPrompts, points, areas, [service], degraded] = await Promise.all([
 		db
 			.select({ id: prompts.id, tags: prompts.tags })
 			.from(prompts)
@@ -84,6 +88,23 @@ export async function previewRunPlan(
 			.from(samplePoints)
 			.where(and(eq(samplePoints.subjectId, subjectId), eq(samplePoints.active, true)))
 			.orderBy(samplePoints.areaId, samplePoints.kind, samplePoints.label),
+		db
+			.select({
+				id: subjectServiceAreas.id,
+				centerLat: subjectServiceAreas.centerLat,
+				centerLng: subjectServiceAreas.centerLng,
+				radiusMeters: subjectServiceAreas.radiusMeters,
+			})
+			.from(subjectServiceAreas)
+			.where(eq(subjectServiceAreas.subjectId, subjectId))
+			.orderBy(asc(subjectServiceAreas.createdAt)),
+		db
+			.select({ name: subjectServices.name })
+			.from(subjectServices)
+			.where(eq(subjectServices.subjectId, subjectId))
+			.orderBy(asc(subjectServices.createdAt), asc(subjectServices.name))
+			.limit(1),
+		degradedRoutes(now),
 	]);
 	const plan = planRuns({
 		targets: selectTargetsForBrand([...scrapeTargets], brand.enabledModels),
@@ -91,6 +112,9 @@ export async function previewRunPlan(
 		points,
 		cadence: settings,
 		getProvider,
+		isDegraded: (route) => degraded.has(routeKey(route.config)),
+		areas,
+		canaryService: service?.name ?? null,
 	});
 	return { plan, refusal: budgetRefusal(plan, settings.monthlyBudgetUsd), points };
 }

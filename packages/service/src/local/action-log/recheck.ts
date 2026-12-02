@@ -4,6 +4,8 @@ import { and, asc, desc, eq, gte, inArray, isNull, lt, sql } from "drizzle-orm";
 import type { QueuedScanRun } from "../grid-scans";
 import { MAX_INTERVAL_DAYS } from "../run-planner/constants";
 import { type GridScan, gridScanRuns, gridScans, type SubjectAction, subjectActions } from "../schema";
+import { degradedRoutes } from "../location-canaries/health";
+import { routeKey } from "../location-canaries/weeks";
 import { stoppedVendors } from "../vendor-spend/stops";
 
 const DAY_MS = 24 * 60 * 60 * 1000;
@@ -122,7 +124,8 @@ async function startRecheck(action: SubjectAction, baseline: readonly GridScan[]
 /**
  * Starts the re-check of each of the subject's actions that's due: its baseline scans again, on
  * the same route, points and repeats. An action with no baseline scan is marked started with nothing
- * to run. One waiting on a stopped vendor waits for it to be resumed. The caller queues the runs.
+ * to run. One waiting on a stopped vendor waits for it to be resumed, and one on a route the canaries
+ * have marked degraded waits for the route to recover. The caller queues the runs.
  */
 export async function startDueRechecks(subjectId: string, now = new Date()): Promise<StartedRechecks> {
 	const started: StartedRechecks = { actionIds: [], scanIds: [], runs: [] };
@@ -134,10 +137,10 @@ export async function startDueRechecks(subjectId: string, now = new Date()): Pro
 		.where(and(eq(subjectActions.subjectId, subjectId), dueFilter(now)))
 		.orderBy(asc(subjectActions.createdAt));
 	if (due.length === 0) return started;
-	const stopped = await stoppedVendors();
+	const [stopped, degraded] = await Promise.all([stoppedVendors(), degradedRoutes(now)]);
 	for (const action of due) {
 		const baseline = await baselineScans(action);
-		if (baseline.some((scan) => stopped.has(scan.provider))) continue;
+		if (baseline.some((scan) => stopped.has(scan.provider) || degraded.has(routeKey(scan)))) continue;
 		await startRecheck(action, baseline, now, started);
 	}
 	return started;

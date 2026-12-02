@@ -2,6 +2,8 @@ export { BRAND_MODE_RUNS, CITY_TAG_PREFIX, cityTag, MAX_INTERVAL_DAYS, MAX_REPEA
 export {
 	budgetRefusal,
 	type PausedEngine,
+	type PlanArea,
+	type PlannedCanary,
 	type PlannedSeries,
 	type PlannerPoint,
 	planRuns,

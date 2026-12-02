@@ -1,4 +1,5 @@
 import type { ScanSpec } from "../grid-scans/plan-scans";
+import type { PlannedCanary } from "../run-planner/plan";
 
 /** A vendor whose day's spend runs past this multiple of its plan is stopped. */
 export const OVERSPEND_FACTOR = 2;
@@ -9,18 +10,20 @@ export interface VendorSpend {
 	planUsd: number;
 }
 
+type PlannedCanaryRuns = Pick<PlannedCanary, "config" | "runsPerCheck"> & { costPerRunUsd: number | null };
+
 /**
- * The most each vendor's scans can cost in a day: no interval is shorter than a day, so
- * at worst every scan starts once.
+ * The most each vendor's scans and canaries can cost in a day: no interval is shorter than a
+ * day, so at worst every scan and canary starts once. Only a canary's runs go to its vendor.
  */
 export function dailyPlanByVendor(
 	specs: readonly Pick<ScanSpec, "config" | "estimatedCostUsd">[],
+	canaries: readonly PlannedCanaryRuns[] = [],
 ): Map<string, number> {
 	const plan = new Map<string, number>();
-	for (const spec of specs) {
-		const provider = spec.config.provider;
-		plan.set(provider, (plan.get(provider) ?? 0) + (spec.estimatedCostUsd ?? 0));
-	}
+	const add = (provider: string, usd: number) => plan.set(provider, (plan.get(provider) ?? 0) + usd);
+	for (const spec of specs) add(spec.config.provider, spec.estimatedCostUsd ?? 0);
+	for (const canary of canaries) add(canary.config.provider, (canary.costPerRunUsd ?? 0) * canary.runsPerCheck);
 	return plan;
 }
 

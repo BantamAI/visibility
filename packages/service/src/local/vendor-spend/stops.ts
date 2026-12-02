@@ -3,7 +3,8 @@ import { brands, usageEvents } from "@workspace/lib/db/schema";
 import type { ModelConfig } from "@workspace/lib/providers";
 import { and, eq, gt, gte, inArray, isNotNull, isNull, max, or, sql } from "drizzle-orm";
 import { type ScanSpec, scansFor } from "../grid-scans/plan-scans";
-import { getRunSchedule, previewRunPlan } from "../run-planner";
+import { CANARY_USAGE_EVENTS } from "../location-canaries/usage";
+import { costPerRunUsd, getRunSchedule, previewRunPlan } from "../run-planner";
 import { subjectRunSchedules, vendorSpendStops } from "../schema";
 import { dailyPlanByVendor, OVERSPEND_FACTOR, overspentVendors, type VendorSpend } from "./limits";
 
@@ -37,7 +38,7 @@ export async function assertVendorRunning(provider: string): Promise<void> {
 }
 
 /** Only runs are planned; spend on other calls (Places lookups) is outside these limits. */
-const RUN_EVENTS = ["prompt_run", "prompt_run_failed"];
+const RUN_EVENTS = ["prompt_run", "prompt_run_failed", ...CANARY_USAGE_EVENTS];
 
 /** Each vendor's run spend today, counted from its last resume when that was today. Needs agency access. */
 async function spendToday(now: Date): Promise<Map<string, number>> {
@@ -67,19 +68,22 @@ async function spendToday(now: Date): Promise<Map<string, number>> {
 	return new Map(rows.flatMap((row) => (row.provider ? [[row.provider, row.spendUsd]] : [])));
 }
 
-/** Scans that can start on an enabled schedule within its budget. Needs agency access. */
-async function enabledScans(scrapeTargets: readonly ModelConfig[]): Promise<ScanSpec[]> {
+/** Each vendor's plan for a day: every scan and canary that can start on an enabled schedule within its budget. Needs agency access. */
+async function dailyPlan(scrapeTargets: readonly ModelConfig[]): Promise<Map<string, number>> {
 	const enabled = await db
 		.select({ subjectId: subjectRunSchedules.subjectId })
 		.from(subjectRunSchedules)
 		.innerJoin(brands, eq(brands.id, subjectRunSchedules.subjectId))
 		.where(and(eq(subjectRunSchedules.enabled, true), eq(brands.enabled, true)));
 	const specs: ScanSpec[] = [];
+	const canaries = [];
 	for (const { subjectId } of enabled) {
 		const { plan, refusal, points } = await previewRunPlan(subjectId, await getRunSchedule(subjectId), scrapeTargets);
-		if (!refusal) specs.push(...scansFor(plan, points));
+		if (refusal) continue;
+		specs.push(...scansFor(plan, points));
+		canaries.push(...plan.canaries.map((canary) => ({ ...canary, costPerRunUsd: costPerRunUsd(canary.config) })));
 	}
-	return specs;
+	return dailyPlanByVendor(specs, canaries);
 }
 
 /** Stops each vendor whose spend today ran past twice its plan, returning those newly stopped. Needs agency access. */
@@ -87,8 +91,8 @@ export async function checkVendorSpend(
 	scrapeTargets: readonly ModelConfig[],
 	now = new Date(),
 ): Promise<VendorSpend[]> {
-	const [spend, specs, stopped] = await Promise.all([spendToday(now), enabledScans(scrapeTargets), stoppedVendors()]);
-	const over = overspentVendors(spend, dailyPlanByVendor(specs)).filter((v) => !stopped.has(v.provider));
+	const [spend, plan, stopped] = await Promise.all([spendToday(now), dailyPlan(scrapeTargets), stoppedVendors()]);
+	const over = overspentVendors(spend, plan).filter((v) => !stopped.has(v.provider));
 	if (over.length === 0) return [];
 	const inserted = await db
 		.insert(vendorSpendStops)
@@ -119,12 +123,11 @@ export async function vendorSpendToday(
 	scrapeTargets: readonly ModelConfig[],
 	now = new Date(),
 ): Promise<VendorSpendRow[]> {
-	const [spend, specs, stops] = await Promise.all([
+	const [spend, plan, stops] = await Promise.all([
 		spendToday(now),
-		enabledScans(scrapeTargets),
+		dailyPlan(scrapeTargets),
 		db.select().from(vendorSpendStops).where(isNull(vendorSpendStops.resumedAt)),
 	]);
-	const plan = dailyPlanByVendor(specs);
 	const stopByProvider = new Map(stops.map((stop) => [stop.provider, stop]));
 	const providers = [...new Set([...plan.keys(), ...spend.keys(), ...stopByProvider.keys()])].sort();
 	return providers.map((provider) => {

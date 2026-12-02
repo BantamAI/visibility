@@ -7,6 +7,11 @@ export interface RouteSpec {
 	tier: FidelityTier;
 	/** City-level routes can't place a run at a grid point, so they take centroids only. */
 	pointKinds: readonly SamplePointKind[];
+	/**
+	 * Whether its canary also asks "what city am I in?". Only AI Mode answers it: Google shows no
+	 * overview for it, and Claude would only repeat the city our own system prompt gives it.
+	 */
+	cityProbe?: boolean;
 }
 
 /**
@@ -16,8 +21,8 @@ export interface RouteSpec {
  */
 export const ROUTING_TABLE: Readonly<Record<string, readonly RouteSpec[]>> = {
 	"google-ai-mode": [
-		{ provider: "dataforseo", tier: "T1", pointKinds: ["grid", "centroid"] },
-		{ provider: "cloro", tier: "T1", pointKinds: ["centroid"] },
+		{ provider: "dataforseo", tier: "T1", pointKinds: ["grid", "centroid"], cityProbe: true },
+		{ provider: "cloro", tier: "T1", pointKinds: ["centroid"], cityProbe: true },
 	],
 	"google-ai-overview": [
 		{ provider: "dataforseo", tier: "T1", pointKinds: ["grid", "centroid"] },
@@ -27,7 +32,7 @@ export const ROUTING_TABLE: Readonly<Record<string, readonly RouteSpec[]>> = {
 	claude: [{ provider: "anthropic-api", tier: "T4", pointKinds: ["centroid"] }],
 };
 
-const PROMPT_ONLY: Omit<RouteSpec, "provider"> = { tier: "T5", pointKinds: ["centroid"] };
+const PROMPT_ONLY = { tier: "T5", pointKinds: ["centroid"], cityProbe: false } as const;
 
 /** Measured in SP5-L, where the coarse per-provider estimate is far off. */
 const MEASURED_COST_PER_RUN_USD: Readonly<Record<string, number>> = {
@@ -47,6 +52,7 @@ export interface PlannerRoute {
 	config: ModelConfig;
 	tier: FidelityTier;
 	pointKinds: readonly SamplePointKind[];
+	cityProbe: boolean;
 	costPerRunUsd: number | null;
 }
 
@@ -59,7 +65,7 @@ export function routeFor(engine: string, targets: readonly ModelConfig[]): Plann
 	const located = (ROUTING_TABLE[engine] ?? []).flatMap((spec) =>
 		configured
 			.filter((config) => config.provider === spec.provider)
-			.map((config) => ({ config, tier: spec.tier, pointKinds: spec.pointKinds })),
+			.map((config) => ({ config, tier: spec.tier, pointKinds: spec.pointKinds, cityProbe: spec.cityProbe ?? false })),
 	);
 	const route = located[0] ?? configured.map((config) => ({ config, ...PROMPT_ONLY }))[0];
 	return route ? { ...route, costPerRunUsd: costPerRunUsd(route.config) } : null;
