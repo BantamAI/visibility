@@ -119,6 +119,13 @@ describe("vendor spend stops", () => {
 		expect(dataforseo?.limitUsd).toBeCloseTo((dataforseo?.planUsd ?? 0) * 2);
 		expect(unplanned).toMatchObject({ planUsd: 0, spendUsd: 0.01, stop: { spendUsd: 0.01, planUsd: 0 } });
 	});
+
+	it("counts location canary runs toward a vendor's spend", async () => {
+		await spend("dataforseo", 0.002, at(6), "canary_run");
+		await spend("dataforseo", 0.004, at(6), "canary_run_failed");
+		const row = (await vendorSpendToday(targets, at(6))).find((r) => r.provider === "dataforseo");
+		expect(row?.spendUsd).toBeCloseTo(0.007);
+	});
 });
 
 it("reads stops from subject-scoped work without being able to lift them", async () => {
