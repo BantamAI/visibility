@@ -21,6 +21,7 @@ import {
 	IconMessages,
 	IconMoodSmile,
 	IconPlugConnected,
+	IconShare,
 	IconSitemap,
 	IconSpeakerphone,
 	IconTarget,
@@ -107,6 +108,11 @@ function brandGroups(organization: OrganizationSummary, brand: BrandWithPrompts)
 			{ title: "Citations", link: { to: "/app/org/$org/brand/$brand/citations", params }, icon: IconLink },
 			{ title: "Opportunities", link: { to: "/app/org/$org/brand/$brand/opportunities", params }, icon: IconTarget },
 			{ title: "Actions", link: { to: "/app/org/$org/brand/$brand/actions", params }, icon: IconChecklist },
+			{
+				title: "Shared Reports",
+				link: { to: "/app/org/$org/brand/$brand/shared-reports", params },
+				icon: IconShare,
+			},
 		);
 	}
 
