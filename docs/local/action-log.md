@@ -29,6 +29,7 @@ A re-check scan has the action's id on `grid_scans.action_id`. It doesn't move i
 **When it waits or skips.**
 - A disabled brand's re-checks wait until the brand is enabled again.
 - One whose vendor has been stopped for overspending waits until the vendor is resumed (`docs/local/vendor-spend.md`).
+- One on a route the canaries have marked degraded waits until the route recovers (`docs/local/location-canaries.md`).
 - An action with no baseline scan, because its prompts weren't scanned in the month before, has nothing to re-check. It's marked as such.
 
 **Cost.** A re-check isn't checked against the schedule's budget, because staff asked for it. Its cost is the baseline scans' estimated cost, which the Actions page shows while the action waits. Its runs count toward the vendor's daily spend like any other.
