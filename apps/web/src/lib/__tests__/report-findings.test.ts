@@ -27,7 +27,12 @@ function report(overrides: Partial<LocalReport> = {}): LocalReport {
 		competition: [],
 		sources: [],
 		gaps: [],
-		facts: { source: "entered", answers: 0, total: { claims: 0, match: 0, mismatch: 0, unverified: 0 }, mismatches: [] },
+		facts: {
+			source: "entered",
+			answers: 0,
+			total: { claims: 0, match: 0, mismatch: 0, unverified: 0 },
+			mismatches: [],
+		},
 		actions: null,
 		...overrides,
 	};
@@ -87,7 +92,10 @@ describe("keyFindings", () => {
 		const findings = keyFindings(
 			report({ competition: [area("Raleigh", 2, "Ace Plumbing", 5), area("Durham", 1, "Bolt Drains", 8)] }),
 		);
-		expect(findings).toContainEqual({ tone: "bad", text: "In Durham, Bolt Drains was named in 8 answers; you were named in 1." });
+		expect(findings).toContainEqual({
+			tone: "bad",
+			text: "In Durham, Bolt Drains was named in 8 answers; you were named in 1.",
+		});
 	});
 
 	it("credits an area the business leads when no competitor outnames it anywhere", () => {
@@ -104,7 +112,10 @@ describe("keyFindings", () => {
 				],
 			}),
 		);
-		expect(findings).toContainEqual({ tone: "good", text: "In Raleigh, no tracked competitor was named more often than you." });
+		expect(findings).toContainEqual({
+			tone: "good",
+			text: "In Raleigh, no tracked competitor was named more often than you.",
+		});
 	});
 
 	it("counts wrong facts and names the kinds", () => {

@@ -39,11 +39,15 @@ let promptId: string;
 beforeAll(async () => {
 	await cleanUp();
 	await owner.insert(organization).values({ id: ORG, name: "Report Pages Test", slug: ORG, createdAt: new Date() });
-	await owner
-		.insert(brands)
-		.values(
-			subjects.map((id) => ({ id, name: `${id} name`, website: `https://${id}.example`, organizationId: ORG, enabled: true })),
-		);
+	await owner.insert(brands).values(
+		subjects.map((id) => ({
+			id,
+			name: `${id} name`,
+			website: `https://${id}.example`,
+			organizationId: ORG,
+			enabled: true,
+		})),
+	);
 	[{ id: promptId }] = await owner
 		.insert(prompts)
 		.values({ brandId: A, value: "emergency plumber near me", tags: ["near-me"] })
@@ -143,9 +147,14 @@ async function answer(model: string, tier: "T2" | "T4", counted: (string | null)
 		localMentionsStamp: "test",
 	});
 	for (const name of counted)
-		await owner
-			.insert(localMentions)
-			.values({ runId: run.id, subjectId: A, competitorName: name, counted: true, method: "text+jev", confidence: 0.9 });
+		await owner.insert(localMentions).values({
+			runId: run.id,
+			subjectId: A,
+			competitorName: name,
+			counted: true,
+			method: "text+jev",
+			confidence: 0.9,
+		});
 	if (urls.length > 0)
 		await owner.insert(citations).values(
 			urls.map((url, i) => ({
@@ -253,7 +262,11 @@ describe("local report", () => {
 	it("shows a client what was done, without staff notes, and leaves actions out of a prospect audit", async () => {
 		const client = await report("client");
 		expect(client?.actions).toHaveLength(1);
-		expect(client?.actions?.[0]).toMatchObject({ title: "angi.com", areaName: "Raleigh", prompts: ["emergency plumber near me"] });
+		expect(client?.actions?.[0]).toMatchObject({
+			title: "angi.com",
+			areaName: "Raleigh",
+			prompts: ["emergency plumber near me"],
+		});
 		expect(JSON.stringify(client)).not.toContain("Internal: owner was hard to reach");
 		expect(JSON.stringify(client)).not.toContain("staff@example.com");
 		expect((await report("prospect"))?.actions).toBeNull();

@@ -17,7 +17,15 @@ export const formatUtcDay = (date: Date) =>
 
 const formatIsoDay = (day: string) => formatUtcDay(new Date(`${day}T00:00:00Z`));
 
-export function Section({ title, description, children }: { title: string; description?: ReactNode; children: ReactNode }) {
+export function Section({
+	title,
+	description,
+	children,
+}: {
+	title: string;
+	description?: ReactNode;
+	children: ReactNode;
+}) {
 	return (
 		<section className="space-y-4 break-inside-avoid-page">
 			<div>
@@ -29,7 +37,11 @@ export function Section({ title, description, children }: { title: string; descr
 	);
 }
 
-function RateCell({ rate }: { rate: { successes: number; trials: number; rate: number | null; low: number | null; high: number | null } }) {
+function RateCell({
+	rate,
+}: {
+	rate: { successes: number; trials: number; rate: number | null; low: number | null; high: number | null };
+}) {
 	return (
 		<div className="flex min-w-40 items-center gap-2">
 			<IntervalBar interval={rate} />
@@ -307,7 +319,9 @@ export function SourcesSection({ sources, gaps }: { sources: LocalReport["source
 					</CardHeader>
 					<CardContent>
 						{area.trackedCompetitors === 0 ? (
-							<p className="text-sm text-muted-foreground">No competitors tracked here yet, so there&apos;s nothing to compare.</p>
+							<p className="text-sm text-muted-foreground">
+								No competitors tracked here yet, so there&apos;s nothing to compare.
+							</p>
 						) : area.gaps.length === 0 ? (
 							<p className="text-sm text-muted-foreground">
 								No gaps: every source cited for a competitor here is also cited where you&apos;re named.

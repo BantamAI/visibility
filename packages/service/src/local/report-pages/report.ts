@@ -113,7 +113,12 @@ async function heatMaps(subjectId: string, window: Window) {
 	return maps.filter((map) => map !== null);
 }
 
-async function sources(subjectId: string, window: Window, namingRuns: ReadonlySet<string>, websites: (string | null)[]) {
+async function sources(
+	subjectId: string,
+	window: Window,
+	namingRuns: ReadonlySet<string>,
+	websites: (string | null)[],
+) {
 	const [cited, owned] = await Promise.all([
 		db
 			.select({

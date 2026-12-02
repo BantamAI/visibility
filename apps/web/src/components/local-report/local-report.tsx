@@ -53,20 +53,20 @@ function HowToRead() {
 			<Card>
 				<CardContent className="space-y-2 pt-6 text-sm text-muted-foreground">
 					<p>
-						Each question was put to AI engines from sample points across your service areas, and each answer was checked
-						for your business and your competitors by Place ID, phone, website or name.
+						Each question was put to AI engines from sample points across your service areas, and each answer was
+						checked for your business and your competitors by Place ID, phone, website or name.
 					</p>
 					<p>
-						Every rate comes with a 95% interval: with this many answers, the true rate is likely inside it. Fewer answers
-						mean a wider interval.
+						Every rate comes with a 95% interval: with this many answers, the true rate is likely inside it. Fewer
+						answers mean a wider interval.
 					</p>
 					<p>
-						Mention rate, share of voice, position and sentiment are shown separately rather than blended into one score,
-						so it&apos;s clear which one moved and how sure each figure is.
+						Mention rate, share of voice, position and sentiment are shown separately rather than blended into one
+						score, so it&apos;s clear which one moved and how sure each figure is.
 					</p>
 					<p>
-						Location tiers say how each answer was placed: T1 at the exact point, T2 through an exit in the city, T3 through
-						one in the state.
+						Location tiers say how each answer was placed: T1 at the exact point, T2 through an exit in the city, T3
+						through one in the state.
 					</p>
 					<ApproximationNote />
 				</CardContent>

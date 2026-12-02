@@ -132,7 +132,10 @@ export interface TopSource {
 
 /** The domains the located answers cite most, with how many of those answers name the subject. */
 export function topSources(cited: readonly CitedSource[], namingRuns: ReadonlySet<string>, limit: number): TopSource[] {
-	const tallies = new Map<string, { runs: Set<string>; engines: Set<string>; categories: Map<CitationCategory, number> }>();
+	const tallies = new Map<
+		string,
+		{ runs: Set<string>; engines: Set<string>; categories: Map<CitationCategory, number> }
+	>();
 	for (const citation of cited) {
 		const tally = tallies.get(citation.domain) ?? { runs: new Set(), engines: new Set(), categories: new Map() };
 		tallies.set(citation.domain, tally);

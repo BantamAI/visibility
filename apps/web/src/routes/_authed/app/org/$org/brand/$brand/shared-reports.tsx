@@ -33,7 +33,8 @@ const periodLabel = (days: number) => `Last ${days} Days`;
 
 const linkKeys = (brandId: string) => ["report-links", brandId] as const;
 
-const formatDate = (date: Date) => date.toLocaleDateString(undefined, { month: "short", day: "numeric", year: "numeric" });
+const formatDate = (date: Date) =>
+	date.toLocaleDateString(undefined, { month: "short", day: "numeric", year: "numeric" });
 
 function KindSelect({ id, value, onChange }: { id: string; value: Kind; onChange: (kind: Kind) => void }) {
 	return (
