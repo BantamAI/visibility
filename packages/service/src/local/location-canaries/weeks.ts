@@ -40,6 +40,18 @@ export interface RouteHealth extends RouteIdentity {
 export const passRate = (week: Pick<RouteWeek, "judged" | "passed">) =>
 	week.judged === 0 ? null : week.passed / week.judged;
 
+/** When the current run of low weeks degraded the route, or null while it's healthy. */
+function degradedSince(routeWeeks: readonly RouteWeek[]): string | null {
+	const judged = routeWeeks
+		.filter((week) => passRate(week) !== null)
+		.sort((a, b) => a.weekStart.localeCompare(b.weekStart));
+	let lowRun: string[] = [];
+	for (const week of judged) {
+		lowRun = (passRate(week) ?? 0) < DEGRADED_BELOW ? [...lowRun, week.weekStart] : [];
+	}
+	return lowRun.length >= DEGRADED_AFTER_WEEKS ? (lowRun[0] ?? null) : null;
+}
+
 /**
  * Each route's health from its finished weeks, oldest first: `DEGRADED_AFTER_WEEKS` low weeks in a
  * row degrade it, and a week at or above `DEGRADED_BELOW` restores it. A week with nothing judged
@@ -48,28 +60,14 @@ export const passRate = (week: Pick<RouteWeek, "judged" | "passed">) =>
 export function routeHealth(weeks: readonly RouteWeek[], now: Date): Map<string, RouteHealth> {
 	const current = weekStartOf(now);
 	const byRoute = new Map<string, RouteWeek[]>();
-	for (const week of weeks) {
-		if (week.weekStart >= current) continue;
-		const key = routeKey(week);
-		byRoute.set(key, [...(byRoute.get(key) ?? []), week]);
+	for (const week of weeks.filter((w) => w.weekStart < current)) {
+		byRoute.set(routeKey(week), [...(byRoute.get(routeKey(week)) ?? []), week]);
 	}
 	const health = new Map<string, RouteHealth>();
 	for (const [key, routeWeeks] of byRoute) {
-		const { model, provider } = routeWeeks[0];
-		let lowRun: string[] = [];
-		let degradedSince: string | null = null;
-		for (const week of [...routeWeeks].sort((a, b) => a.weekStart.localeCompare(b.weekStart))) {
-			const rate = passRate(week);
-			if (rate === null) continue;
-			if (rate >= DEGRADED_BELOW) {
-				lowRun = [];
-				degradedSince = null;
-				continue;
-			}
-			lowRun.push(week.weekStart);
-			if (lowRun.length >= DEGRADED_AFTER_WEEKS && degradedSince === null) degradedSince = lowRun[0];
-		}
-		health.set(key, { model, provider, degraded: degradedSince !== null, degradedSince });
+		const since = degradedSince(routeWeeks);
+		const { model, provider } = routeWeeks[0] as RouteWeek;
+		health.set(key, { model, provider, degraded: since !== null, degradedSince: since });
 	}
 	return health;
 }

@@ -259,28 +259,26 @@ function cheapestT1Engines(groups: readonly RouteGroup[]): Set<string> {
 }
 
 const CANARY_PLACES_COST_USD = PLACES_LOOKUPS_PER_CANARY * PLACES_SKU_COST_USD.text_search_enterprise;
+const CANARIES_PER_MONTH = PROJECTION_DAYS_PER_MONTH / CANARY_INTERVAL_DAYS;
 
-/**
- * A weekly canary for each route below T5 in each area, from the city centroid nearest the area's
- * center that the route can place. Engines that run nothing (no prompts for them) get none, but a
- * paused engine keeps its canaries.
- */
-function planCanaries(input: PlanInput, located: readonly LocatedRoute[], running: ReadonlySet<string>) {
-	const service = input.canaryService?.trim();
-	if (!service) return [];
-	const canaries: PlannedCanary[] = [];
-	for (const { engine, route, centroids } of located) {
-		if (!running.has(engine)) continue;
-		const runsPerCheck = route.cityProbe ? 2 : 1;
-		const costPerCheckUsd =
-			route.costPerRunUsd === null ? null : route.costPerRunUsd * runsPerCheck + CANARY_PLACES_COST_USD;
-		const runsPerMonth = runsPerCheck * (PROJECTION_DAYS_PER_MONTH / CANARY_INTERVAL_DAYS);
-		for (const area of input.areas ?? []) {
-			const center = { lat: area.centerLat, lng: area.centerLng };
-			const inArea = centroids.filter((point) => point.areaId === area.id);
-			const point = inArea.sort((a, b) => distanceMeters(center, a) - distanceMeters(center, b))[0];
-			if (!point) continue;
-			canaries.push({
+/** The city centroid nearest the area's center among those the route can place. */
+function centralCity(area: PlanArea, centroids: readonly PlannerPoint[]): PlannerPoint | undefined {
+	const center = { lat: area.centerLat, lng: area.centerLng };
+	return centroids
+		.filter((point) => point.areaId === area.id)
+		.sort((a, b) => distanceMeters(center, a) - distanceMeters(center, b))[0];
+}
+
+/** A route's canaries, one per area it can place a city in. */
+function routeCanaries({ engine, route, centroids }: LocatedRoute, areas: readonly PlanArea[], service: string) {
+	const runsPerCheck = route.cityProbe ? 2 : 1;
+	const costPerCheckUsd =
+		route.costPerRunUsd === null ? null : route.costPerRunUsd * runsPerCheck + CANARY_PLACES_COST_USD;
+	return areas.flatMap((area): PlannedCanary[] => {
+		const point = centralCity(area, centroids);
+		if (!point) return [];
+		return [
+			{
 				engine,
 				config: route.config,
 				tier: route.tier,
@@ -291,12 +289,23 @@ function planCanaries(input: PlanInput, located: readonly LocatedRoute[], runnin
 				probePrompt: route.cityProbe ? PROBE_PROMPT : null,
 				runsPerCheck,
 				costPerCheckUsd,
-				runsPerMonth,
-				costPerMonthUsd: costPerCheckUsd === null ? null : costPerCheckUsd * (PROJECTION_DAYS_PER_MONTH / CANARY_INTERVAL_DAYS),
-			});
-		}
-	}
-	return canaries;
+				runsPerMonth: runsPerCheck * CANARIES_PER_MONTH,
+				costPerMonthUsd: costPerCheckUsd === null ? null : costPerCheckUsd * CANARIES_PER_MONTH,
+			},
+		];
+	});
+}
+
+/**
+ * A weekly canary for each route below T5 in each area. Engines that run nothing (no prompts for
+ * them) get none, but a paused engine keeps its canaries.
+ */
+function planCanaries(input: PlanInput, located: readonly LocatedRoute[], running: ReadonlySet<string>) {
+	const service = input.canaryService?.trim();
+	if (!service) return [];
+	return located
+		.filter(({ engine }) => running.has(engine))
+		.flatMap((route) => routeCanaries(route, input.areas ?? [], service));
 }
 
 /**

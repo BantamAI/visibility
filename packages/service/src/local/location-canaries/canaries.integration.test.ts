@@ -100,7 +100,9 @@ const deps = (provider: Provider, places: PlacesProvider): CanaryDeps => ({
 beforeAll(async () => {
 	await cleanUp();
 	await owner.insert(organization).values({ id: ORG, name: "Canary Test", slug: ORG, createdAt: new Date() });
-	await owner.insert(brands).values({ id: A, name: A, website: "https://a.example", organizationId: ORG, enabled: true });
+	await owner
+		.insert(brands)
+		.values({ id: A, name: A, website: "https://a.example", organizationId: ORG, enabled: true });
 	await owner.insert(prompts).values({ brandId: A, value: "plumber near me", tags: [NEAR_ME_TAG] });
 	await owner.insert(subjectServices).values({ subjectId: A, name: "Plumber" });
 	await owner.insert(refUsPlaces).values({
@@ -141,8 +143,7 @@ async function cleanUp() {
 
 const start = (at: Date, allowanceUsd = 10) => withSubject(A, () => startDueCanaries(A, targets, allowanceUsd, at));
 const run = (id: string, d: CanaryDeps, at: Date) => withSubject(A, () => runCanary(id, d, at));
-const canary = async (id: string) =>
-	(await db.select().from(locationCanaries).where(eq(locationCanaries.id, id)))[0];
+const canary = async (id: string) => (await db.select().from(locationCanaries).where(eq(locationCanaries.id, id)))[0];
 
 describe("location canaries", () => {
 	let first: string;
@@ -181,7 +182,11 @@ describe("location canaries", () => {
 		const [id] = (await start(week(2))).canaries.map((c) => c.id) as [string];
 		const failing = fakeRoute({ probe: "You're in Ashburn, Virginia.", local: AI_MODE_ANSWER, failLocal: true });
 		await expect(run(id, deps(failing.provider, placesAt(ashburnAt)), week(2))).rejects.toThrow(/40101/);
-		expect(await canary(id)).toMatchObject({ status: "pending", attempts: 1, lastError: expect.stringMatching(/40101/) });
+		expect(await canary(id)).toMatchObject({
+			status: "pending",
+			attempts: 1,
+			lastError: expect.stringMatching(/40101/),
+		});
 
 		const retry = fakeRoute({ probe: "unused", local: AI_MODE_ANSWER });
 		expect(await run(id, deps(retry.provider, placesAt(ashburnAt)), week(2))).toBe("complete");

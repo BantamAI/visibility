@@ -46,7 +46,10 @@ describe("routeHealth", () => {
 
 	it("judges each route on its own weeks", () => {
 		const other = { ...week("2026-11-23", 0), provider: "cloro" };
-		const result = routeHealth([week("2026-11-16", 1), week("2026-11-23", 9), { ...other, weekStart: "2026-11-16" }, other], now);
+		const result = routeHealth(
+			[week("2026-11-16", 1), week("2026-11-23", 9), { ...other, weekStart: "2026-11-16" }, other],
+			now,
+		);
 		expect(result.get("google-ai-mode|dataforseo")?.degraded).toBe(false);
 		expect(result.get("google-ai-mode|cloro")?.degraded).toBe(true);
 	});

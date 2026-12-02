@@ -267,10 +267,10 @@ function CanariesCard({ plan }: { plan: Plan }) {
 			<CardHeader>
 				<CardTitle>Location Canaries</CardTitle>
 				<CardDescription>
-					Once a week, each located route answers a local question from the central city of each area, so a vendor
-					that stops honoring the location is caught. A route that fails for two weeks is paused for every subject.
-					Their cost is part of the plan above, including up to five Google lookups a canary to place the businesses
-					an answer names.
+					Once a week, each located route answers a local question from the central city of each area, so a vendor that
+					stops honoring the location is caught. A route that fails for two weeks is paused for every subject. Their
+					cost is part of the plan above, including up to five Google lookups a canary to place the businesses an answer
+					names.
 				</CardDescription>
 			</CardHeader>
 			<CardContent>

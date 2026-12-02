@@ -5,7 +5,7 @@ import { estimateRunCostUsd } from "@workspace/lib/usage";
 import { and, eq, sql } from "drizzle-orm";
 import { PLACES_SKU_COST_USD, type PlacesProvider } from "../../providers/places";
 import { parseAnswerBusinesses } from "../answer-businesses/parse";
-import { type LocationRequest, LocationNotHonouredError, providerOptionsFor, runCost } from "../locations/route";
+import { LocationNotHonouredError, type LocationRequest, providerOptionsFor, runCost } from "../locations/route";
 import type { Extract } from "../named-businesses/derive";
 import { extractionPrompt, type NamedBusiness, namedBusinessesFrom } from "../named-businesses/extract";
 import { sameBusinessName } from "../named-businesses/names";
@@ -133,7 +133,8 @@ async function placeNamed(
 async function score(canary: LocationCanary, deps: CanaryDeps, now: Date): Promise<void> {
 	const cards = canary.localCards ?? [];
 	const answer = canary.localAnswer?.trim() ? canary.localAnswer : null;
-	const listed = deps.extract && answer ? namedBusinessesFrom((await deps.extract(extractionPrompt(answer))).object) : [];
+	const listed =
+		deps.extract && answer ? namedBusinessesFrom((await deps.extract(extractionPrompt(answer))).object) : [];
 	const unplaced = listed.filter((business) => !cards.some((card) => sameBusinessName(card.name, business.name)));
 	const looked = deps.places && unplaced.length > 0 ? await placeNamed(canary, deps.places, unplaced, now) : null;
 	const placed = [...cards.map((card) => ({ lat: card.latitude, lng: card.longitude })), ...(looked?.placed ?? [])];

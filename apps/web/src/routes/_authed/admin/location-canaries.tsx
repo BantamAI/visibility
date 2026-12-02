@@ -39,9 +39,9 @@ function LocationCanariesPage() {
 			<div>
 				<h1 className="font-semibold text-2xl">Location Canaries</h1>
 				<p className="text-muted-foreground">
-					Every week, each located route a subject runs asks a "near me" question, and on Google AI Mode "what city am
-					I in?", from the central city of each of the subject's areas. A canary passes when the answer puts the user
-					in that city, or when the businesses it names lie, at the median, within the area's radius.
+					Every week, each located route a subject runs asks a "near me" question, and on Google AI Mode "what city am I
+					in?", from the central city of each of the subject's areas. A canary passes when the answer puts the user in
+					that city, or when the businesses it names lie, at the median, within the area's radius.
 				</p>
 			</div>
 			{isLoading || !data ? (

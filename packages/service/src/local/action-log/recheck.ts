@@ -2,10 +2,10 @@ import { db } from "@workspace/lib/db/db";
 import { brands } from "@workspace/lib/db/schema";
 import { and, asc, desc, eq, gte, inArray, isNull, lt, sql } from "drizzle-orm";
 import type { QueuedScanRun } from "../grid-scans";
-import { MAX_INTERVAL_DAYS } from "../run-planner/constants";
-import { type GridScan, gridScanRuns, gridScans, type SubjectAction, subjectActions } from "../schema";
 import { degradedRoutes } from "../location-canaries/health";
 import { routeKey } from "../location-canaries/weeks";
+import { MAX_INTERVAL_DAYS } from "../run-planner/constants";
+import { type GridScan, gridScanRuns, gridScans, type SubjectAction, subjectActions } from "../schema";
 import { stoppedVendors } from "../vendor-spend/stops";
 
 const DAY_MS = 24 * 60 * 60 * 1000;
