@@ -1,4 +1,6 @@
 import { IconInfoCircle } from "@tabler/icons-react";
+import { getModelMeta } from "@workspace/config/models";
+import { ModelIcon } from "@workspace/ui/brand/model-icon";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@workspace/ui/components/tooltip";
 import type { ReactNode } from "react";
 
@@ -56,3 +58,13 @@ export const PHRASING_LABELS: Record<string, string> = {
 	"city-named": "City-Named",
 	other: "Other",
 };
+
+export function EngineLabel({ model }: { model: string }) {
+	const { label, iconId } = getModelMeta(model);
+	return (
+		<span className="flex items-center gap-1.5">
+			<ModelIcon iconId={iconId} className="size-3.5" />
+			{label}
+		</span>
+	);
+}

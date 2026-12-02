@@ -1,5 +1,6 @@
 import { useQuery } from "@tanstack/react-query";
 import { getModelMeta } from "@workspace/config/models";
+import type { HeatMapPoint } from "@workspace/service/local/local-metrics";
 import { Card, CardAction, CardContent, CardDescription, CardHeader, CardTitle } from "@workspace/ui/components/card";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@workspace/ui/components/select";
 import { Skeleton } from "@workspace/ui/components/skeleton";
@@ -10,8 +11,7 @@ import { getLocalHeatMapFn, getLocalHeatMapScansFn } from "@/server/local-metric
 import { InfoTip, intervalText, pct, plural } from "./shared";
 
 type Scans = Awaited<ReturnType<typeof getLocalHeatMapScansFn>>;
-type HeatMap = NonNullable<Awaited<ReturnType<typeof getLocalHeatMapFn>>>;
-type Point = HeatMap["points"][number];
+type Point = HeatMapPoint;
 
 export interface HeatMapFilters {
 	areaId?: string;
@@ -101,7 +101,7 @@ function PointMark({ point, x, y }: { point: Point; x: number; y: number }) {
 	);
 }
 
-function HeatMapSvg({ points }: { points: Point[] }) {
+export function HeatMapSvg({ points }: { points: Point[] }) {
 	const at = project(points);
 	return (
 		<svg viewBox={`0 0 ${SIZE} ${SIZE}`} className="mx-auto w-full max-w-sm" role="img" aria-label="Grid heat map">
@@ -113,7 +113,7 @@ function HeatMapSvg({ points }: { points: Point[] }) {
 	);
 }
 
-function Legend() {
+export function HeatMapLegend() {
 	return (
 		<div className="flex flex-wrap items-center justify-center gap-x-4 gap-y-1 text-xs text-muted-foreground">
 			<span className="flex items-center gap-1.5">
@@ -198,7 +198,7 @@ export function GridHeatMapCard({ brandId, filters }: { brandId: string; filters
 				) : heatMap.data ? (
 					<>
 						<HeatMapSvg points={heatMap.data.points} />
-						<Legend />
+						<HeatMapLegend />
 					</>
 				) : (
 					<p className="text-sm text-muted-foreground">Couldn't load this scan.</p>

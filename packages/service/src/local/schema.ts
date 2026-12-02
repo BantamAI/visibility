@@ -1018,3 +1018,42 @@ export const answerFactClaims = pgTable(
 ).enableRLS();
 
 export type AnswerFactClaim = typeof answerFactClaims.$inferSelect;
+
+export const reportLinkKind = pgEnum("report_link_kind", ["client", "prospect"]);
+export type ReportLinkKind = (typeof reportLinkKind.enumValues)[number];
+
+/**
+ * A public link to a subject's local report. Only the token's SHA-256 is kept, so a link can be
+ * copied once, when it's made. Revoking it stops it working; the row stays as the record of who
+ * was sent what.
+ */
+export const reportLinks = pgTable(
+	"report_links",
+	{
+		id: uuid("id").defaultRandom().primaryKey().notNull(),
+		subjectId: text("subject_id")
+			.references(() => brands.id, { onDelete: "cascade" })
+			.notNull(),
+		kind: reportLinkKind("kind").notNull(),
+		tokenHash: text("token_hash").notNull(),
+		label: text("label").notNull(),
+		/** The report covers this many days up to the day it's opened. */
+		lookbackDays: smallint("lookback_days").default(30).notNull(),
+		createdBy: text("created_by").notNull(),
+		createdAt: timestamp("created_at", { withTimezone: true }).defaultNow().notNull(),
+		revokedAt: timestamp("revoked_at", { withTimezone: true }),
+		revokedBy: text("revoked_by"),
+		views: integer("views").default(0).notNull(),
+		lastViewedAt: timestamp("last_viewed_at", { withTimezone: true }),
+	},
+	(table) => [
+		index("report_links_subject_id_idx").on(table.subjectId),
+		uniqueIndex("report_links_token_hash_idx").on(table.tokenHash),
+		check("report_links_token_hash_check", sql`${table.tokenHash} ~ '^[0-9a-f]{64}$'`),
+		check("report_links_label_check", sql`btrim(${table.label}) <> ''`),
+		check("report_links_lookback_days_check", sql`${table.lookbackDays} BETWEEN 7 AND 365`),
+		check("report_links_revoked_check", sql`(${table.revokedAt} IS NULL) = (${table.revokedBy} IS NULL)`),
+	],
+).enableRLS();
+
+export type ReportLink = typeof reportLinks.$inferSelect;
