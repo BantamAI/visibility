@@ -1,0 +1,261 @@
+import http from "node:http";
+import type { AddressInfo } from "node:net";
+import { db } from "@workspace/lib/db/db";
+import { brands, organization, usageEvents } from "@workspace/lib/db/schema";
+import { createOwnerDb } from "@workspace/lib/test/integration/owner-db";
+import { eq, inArray } from "drizzle-orm";
+import { afterAll, afterEach, beforeAll, describe, expect, it } from "vitest";
+import { siteAuditPages, siteAuditResults, siteAudits } from "../schema";
+import { withSubject } from "../tenancy";
+import {
+	AuditInProgressError,
+	cancelSiteAudit,
+	failStaleAudits,
+	recordAuditSpend,
+	requestQuickAudit,
+	rescoreSiteAudits,
+} from "./audits";
+import { CATALOG_VERSION, CHECK_CATALOG } from "./catalog";
+import { SITE_AUDIT_LLM_EVENT, STALE_AUDIT_MINUTES } from "./constants";
+import { runSiteAudit } from "./run";
+import { CURRENT_SCORECARD, scoreAudit } from "./score";
+
+const ORG = "site-audit-test-org";
+const A = "site-audit-test-a";
+const B = "site-audit-test-b";
+const owner = createOwnerDb();
+
+interface Site {
+	origin: string;
+	requests: string[];
+	close: () => Promise<void>;
+}
+
+const sites: Site[] = [];
+
+const page = (title: string, body: string, head = "") =>
+	`<!doctype html><html lang="en"><head><title>${title}</title><meta name="description" content="${title}.">${head}</head><body><main><h1>${title}</h1>${body}</main></body></html>`;
+
+/** A plumber's site with a sitemap of three pages, one of them marked noindex. */
+async function serveSite(delayMs = 0): Promise<Site> {
+	const requests: string[] = [];
+	let origin = "";
+	const server = http.createServer((req, res) => {
+		const path = (req.url ?? "/").split("?")[0] as string;
+		requests.push(path);
+		const routes: Record<string, { type?: string; body: string }> = {
+			"/robots.txt": { type: "text/plain", body: `User-agent: *\nAllow: /\nSitemap: ${origin}/sitemap.xml\n` },
+			"/sitemap.xml": {
+				type: "application/xml",
+				body: `<urlset>${["/", "/drain-cleaning", "/water-heaters"].map((loc) => `<url><loc>${origin}${loc}</loc></url>`).join("")}</urlset>`,
+			},
+			"/": { body: page("Raleigh Plumbing", `<p>${"Licensed plumbers serving Raleigh. ".repeat(30)}</p>`) },
+			"/drain-cleaning": { body: page("Drain Cleaning", `<p>${"Same-day drain cleaning. ".repeat(30)}</p>`) },
+			"/water-heaters": {
+				body: page("Water Heaters", "<p>Old page.</p>", '<meta name="robots" content="noindex">'),
+			},
+		};
+		const route = routes[path];
+		setTimeout(() => {
+			if (!route) {
+				res.writeHead(404, { "content-type": "text/html" }).end("<html><body>Not found</body></html>");
+				return;
+			}
+			res.writeHead(200, { "content-type": route.type ?? "text/html; charset=utf-8" }).end(route.body);
+		}, delayMs);
+	});
+	await new Promise<void>((resolve) => server.listen(0, "127.0.0.1", resolve));
+	origin = `http://localhost:${(server.address() as AddressInfo).port}`;
+	const site = {
+		origin,
+		requests,
+		close: () =>
+			new Promise<void>((resolve) => {
+				server.closeAllConnections();
+				server.close(() => resolve());
+			}),
+	};
+	sites.push(site);
+	return site;
+}
+
+const local = { allowPrivateNetwork: true, delayMs: 0, cancelPollMs: 20 };
+
+async function setWebsite(subjectId: string, website: string) {
+	await owner.update(brands).set({ website }).where(eq(brands.id, subjectId));
+}
+
+const request = (subjectId: string) =>
+	withSubject(subjectId, () => requestQuickAudit(subjectId, { trigger: "manual" }));
+const run = (subjectId: string, auditId: string) => withSubject(subjectId, () => runSiteAudit(auditId, local));
+const audit = async (id: string) => (await owner.select().from(siteAudits).where(eq(siteAudits.id, id)))[0];
+
+beforeAll(async () => {
+	await cleanUp();
+	await owner.insert(organization).values({ id: ORG, name: "Site Audit Test", slug: ORG, createdAt: new Date() });
+	await owner.insert(brands).values([
+		{ id: A, name: A, website: "https://a.example", organizationId: ORG, enabled: true },
+		{ id: B, name: B, website: "https://b.example", organizationId: ORG, enabled: true },
+	]);
+});
+
+afterEach(async () => {
+	await Promise.all(sites.splice(0).map((site) => site.close()));
+	await owner.delete(siteAudits).where(inArray(siteAudits.subjectId, [A, B]));
+});
+
+afterAll(async () => {
+	await cleanUp();
+	await owner.$client.end();
+});
+
+async function cleanUp() {
+	await owner.delete(usageEvents).where(eq(usageEvents.organizationId, ORG));
+	await owner.delete(brands).where(inArray(brands.id, [A, B]));
+	await owner.delete(organization).where(eq(organization.id, ORG));
+}
+
+describe("site audits", () => {
+	it("audits the subject's site and stores its pages, results and score", async () => {
+		const site = await serveSite();
+		await setWebsite(A, site.origin);
+		const queued = await request(A);
+		expect(queued).toMatchObject({ status: "queued", flow: "quick", catalogVersion: CATALOG_VERSION });
+
+		expect(await run(A, queued.id)).toBe("complete");
+
+		const done = await audit(queued.id);
+		expect(done).toMatchObject({ status: "complete", blocked: false, pagesAudited: 3, scoredVersion: CATALOG_VERSION });
+		expect(done?.requestsUsed).toBeGreaterThan(0);
+		expect(done?.requestsUsed).toBeLessThanOrEqual(done?.requestsLimit ?? 0);
+
+		const pages = await owner.select().from(siteAuditPages).where(eq(siteAuditPages.auditId, queued.id));
+		expect(pages.map((p) => [new URL(p.url).pathname, p.httpStatus, p.priority]).sort()).toEqual([
+			["/", 200, ["homepage"]],
+			["/drain-cleaning", 200, []],
+			["/water-heaters", 200, []],
+		]);
+		expect(pages.every((p) => /^[0-9a-f]{64}$/.test(p.contentHash ?? "") && p.fetchedAt !== null)).toBe(true);
+
+		const results = await owner.select().from(siteAuditResults).where(eq(siteAuditResults.auditId, queued.id));
+		const byCheck = new Map(results.map((r) => [r.checkId, r]));
+		expect(byCheck.get("noindex")).toMatchObject({
+			status: "warn",
+			evidence: { pages: [`${site.origin}/water-heaters`] },
+			fix: CHECK_CATALOG.find((c) => c.id === "noindex")?.fix,
+		});
+		expect(byCheck.get("metadata-social")?.status).toBeDefined();
+		expect(results.filter((r) => r.checkId === "metadata")).toHaveLength(1);
+
+		const rescored = scoreAudit({
+			flow: "quick",
+			blocked: false,
+			pages: pages.map((p) => ({ id: p.id, priority: p.priority })),
+			results,
+		});
+		expect(done?.score).toBe(rescored.score);
+		expect(done?.checkedShare).toBeCloseTo(rescored.checkedShare);
+	});
+
+	it("runs one audit per subject at a time, and another subject's audit doesn't count", async () => {
+		const first = await request(A);
+		await expect(request(A)).rejects.toBeInstanceOf(AuditInProgressError);
+		await expect(request(B)).resolves.toMatchObject({ subjectId: B });
+
+		expect(await withSubject(A, () => cancelSiteAudit(first.id))).toBe(true);
+		await expect(request(A)).resolves.toMatchObject({ status: "queued" });
+	});
+
+	it("never starts a cancelled audit", async () => {
+		const queued = await request(A);
+		await withSubject(A, () => cancelSiteAudit(queued.id));
+		expect(await run(A, queued.id)).toBeNull();
+		expect(await audit(queued.id)).toMatchObject({ status: "cancelled", startedAt: null });
+	});
+
+	it("stops a running audit when it's cancelled, storing nothing", async () => {
+		const site = await serveSite(100);
+		await setWebsite(A, site.origin);
+		const queued = await request(A);
+		const running = run(A, queued.id);
+		while (site.requests.length < 2) await new Promise((resolve) => setTimeout(resolve, 10));
+		await withSubject(A, () => cancelSiteAudit(queued.id));
+
+		expect(await running).toBe("cancelled");
+		expect(await audit(queued.id)).toMatchObject({ status: "cancelled", score: null });
+		expect(await owner.select().from(siteAuditResults).where(eq(siteAuditResults.auditId, queued.id))).toEqual([]);
+		const requestsAtCancel = site.requests.length;
+		await new Promise((resolve) => setTimeout(resolve, 300));
+		expect(site.requests.length).toBe(requestsAtCancel);
+	});
+
+	it("fails an audit of a site that can't be reached", async () => {
+		const site = await serveSite();
+		await site.close();
+		await setWebsite(A, site.origin);
+		const queued = await request(A);
+		expect(await run(A, queued.id)).toBe("failed");
+		expect(await audit(queued.id)).toMatchObject({ status: "failed", error: expect.stringMatching(/Couldn't reach/) });
+	});
+
+	it("frees the subject's slot when an audit's job is lost", async () => {
+		const lost = await request(A);
+		const longAgo = new Date(Date.now() - (STALE_AUDIT_MINUTES + 1) * 60 * 1000);
+		await owner.update(siteAudits).set({ createdAt: longAgo }).where(eq(siteAudits.id, lost.id));
+
+		await expect(request(A)).resolves.toMatchObject({ status: "queued" });
+		expect(await audit(lost.id)).toMatchObject({ status: "failed", error: expect.stringMatching(/lost/) });
+		expect(await withSubject(A, () => failStaleAudits())).toBe(0);
+	});
+
+	it("re-scores old audits under a newer catalog without changing their results", async () => {
+		const site = await serveSite();
+		await setWebsite(A, site.origin);
+		const queued = await request(A);
+		await run(A, queued.id);
+		const scored = await audit(queued.id);
+		const before = await owner.select().from(siteAuditResults).where(eq(siteAuditResults.auditId, queued.id));
+
+		// The next catalog makes noindex optional, so its warning stops costing points.
+		const next = {
+			version: CURRENT_SCORECARD.version + 1,
+			checks: CURRENT_SCORECARD.checks.map((c) => (c.id === "noindex" ? { ...c, tier: "O" as const, weight: 0 } : c)),
+		};
+		expect(await withSubject(A, () => rescoreSiteAudits(next))).toBe(1);
+		expect(await withSubject(A, () => rescoreSiteAudits(next))).toBe(0);
+		expect(await withSubject(A, () => rescoreSiteAudits())).toBe(0);
+
+		const after = await audit(queued.id);
+		expect(after).toMatchObject({ scoredVersion: next.version, catalogVersion: CATALOG_VERSION });
+		expect(after?.tierSubtotals?.G1.total).toBe((scored?.tierSubtotals?.G1.total ?? 0) - 3);
+		expect(after?.score).toBeGreaterThan(scored?.score ?? 100);
+		expect(await owner.select().from(siteAuditResults).where(eq(siteAuditResults.auditId, queued.id))).toEqual(before);
+	});
+
+	it("records what an audit spends on its own cost and in the subject's usage", async () => {
+		const queued = await request(A);
+		await withSubject(A, async () => {
+			await recordAuditSpend(queued.id, { kind: "llm", provider: "openai", model: "judge", costUsd: 0.012 });
+			await recordAuditSpend(queued.id, { kind: "llm", provider: "openai", model: "judge", costUsd: 0.008 });
+		});
+		expect((await audit(queued.id))?.costUsd).toBeCloseTo(0.02);
+		const events = await db
+			.select({ type: usageEvents.eventType, cost: usageEvents.estimatedCostUsd })
+			.from(usageEvents)
+			.where(eq(usageEvents.brandId, A));
+		expect(events).toEqual([
+			{ type: SITE_AUDIT_LLM_EVENT, cost: "0.012000" },
+			{ type: SITE_AUDIT_LLM_EVENT, cost: "0.008000" },
+		]);
+	});
+
+	it("keeps a subject's audits out of another subject's reach", async () => {
+		const queued = await request(A);
+		expect(await withSubject(B, () => cancelSiteAudit(queued.id))).toBe(false);
+		await expect(
+			withSubject(B, () => recordAuditSpend(queued.id, { kind: "vendor", provider: "crux", costUsd: 1 })),
+		).rejects.toThrow(/No site audit/);
+		expect(await withSubject(B, () => runSiteAudit(queued.id, local))).toBeNull();
+		expect(await audit(queued.id)).toMatchObject({ status: "queued" });
+	});
+});
