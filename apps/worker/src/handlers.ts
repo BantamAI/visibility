@@ -25,6 +25,7 @@ import {
 import { RESOLVE_NAMED_BUSINESSES_QUEUE } from "@workspace/service/local/named-businesses";
 import { REFRESH_PLACE_IDS_QUEUE } from "@workspace/service/local/places";
 import { BRAND_MODE_RUNS } from "@workspace/service/local/run-planner/constants";
+import { RUN_SITE_AUDIT_QUEUE, type RunSiteAuditData } from "@workspace/service/local/site-audit";
 import { withAgency, withSubject } from "@workspace/service/local/tenancy";
 import { CHECK_VENDOR_SPEND_QUEUE } from "@workspace/service/local/vendor-spend";
 import { eq } from "drizzle-orm";
@@ -51,6 +52,7 @@ import {
 } from "./jobs/reprocess";
 import { type RollupCatchUpData, rollupCatchUpJob } from "./jobs/rollup-catch-up";
 import { type ScheduleMaintenanceData, scheduleMaintenanceJob } from "./jobs/schedule-maintenance";
+import { runSiteAuditJob } from "./jobs/site-audits";
 import { type SuggestPromptsData, type SuggestPromptsResult, suggestPromptsJob } from "./jobs/suggest-prompts";
 import { type SyncAuth0MembershipsData, syncAuth0MembershipsJob } from "./jobs/sync-auth0-memberships";
 import { checkVendorSpendJob } from "./jobs/vendor-spend";
@@ -216,6 +218,13 @@ export async function registerHandlers(boss: PgBoss): Promise<void> {
 		withSentry(LOCATION_CANARY_QUEUE, asSubject(brandOf, locationCanaryJob)),
 	);
 	console.log(`Registered handler: ${LOCATION_CANARY_QUEUE}`);
+
+	await boss.work<RunSiteAuditData>(
+		RUN_SITE_AUDIT_QUEUE,
+		{ batchSize: 1, localConcurrency: 2 },
+		withSentry(RUN_SITE_AUDIT_QUEUE, asSubject(brandOf, runSiteAuditJob)),
+	);
+	console.log(`Registered handler: ${RUN_SITE_AUDIT_QUEUE}`);
 
 	await boss.work(
 		CHECK_VENDOR_SPEND_QUEUE,
