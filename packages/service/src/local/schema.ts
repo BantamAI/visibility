@@ -25,6 +25,7 @@ import {
 
 import type { FactClaim } from "./fact-accuracy/extract";
 import type { PriceRange, WeeklyHours } from "./fact-accuracy/facts";
+import type { CapReason, PriorityReason, ScoredTier, TierSubtotal } from "./site-audit/score";
 
 export type Position = [lng: number, lat: number];
 export type AreaPolygon =
@@ -1057,3 +1058,164 @@ export const reportLinks = pgTable(
 ).enableRLS();
 
 export type ReportLink = typeof reportLinks.$inferSelect;
+
+export const siteAuditFlow = pgEnum("site_audit_flow", ["quick", "full"]);
+export const siteAuditStatus = pgEnum("site_audit_status", ["queued", "running", "complete", "failed", "cancelled"]);
+export type SiteAuditStatus = (typeof siteAuditStatus.enumValues)[number];
+export const siteAuditTrigger = pgEnum("site_audit_trigger", ["manual", "schedule", "recheck"]);
+export type SiteAuditTrigger = (typeof siteAuditTrigger.enumValues)[number];
+export const siteAuditCheckStatus = pgEnum("site_audit_check_status", ["pass", "warn", "fail", "info", "not_checked"]);
+
+export interface SiteAuditCap {
+	reasons: CapReason[];
+	checks: string[];
+}
+
+/**
+ * One readiness audit of a subject's site. `catalog_version` is the catalog its checks ran under;
+ * `scored_version` is the one its score was last derived with, so a newer catalog can re-score it
+ * from the stored results.
+ */
+export const siteAudits = pgTable(
+	"site_audits",
+	{
+		id: uuid("id").defaultRandom().primaryKey().notNull(),
+		subjectId: text("subject_id")
+			.references(() => brands.id, { onDelete: "cascade" })
+			.notNull(),
+		flow: siteAuditFlow("flow").notNull(),
+		status: siteAuditStatus("status").default("queued").notNull(),
+		trigger: siteAuditTrigger("trigger").notNull(),
+		requestedBy: text("requested_by"),
+		website: text("website").notNull(),
+		catalogVersion: integer("catalog_version").notNull(),
+		requestsLimit: integer("requests_limit").notNull(),
+		requestsUsed: integer("requests_used").default(0).notNull(),
+		pagesPlanned: integer("pages_planned").notNull(),
+		pagesAudited: integer("pages_audited").default(0).notNull(),
+		/** The site refused the audit, so its unchecked results count as failures. */
+		blocked: boolean("blocked").default(false).notNull(),
+		score: smallint("score"),
+		checkedShare: doublePrecision("checked_share"),
+		tierSubtotals: jsonb("tier_subtotals").$type<Record<ScoredTier, TierSubtotal>>(),
+		cap: jsonb("cap").$type<SiteAuditCap>(),
+		scoredVersion: integer("scored_version"),
+		/** LLM and vendor calls the audit paid for, also recorded as usage events. */
+		costUsd: numeric("cost_usd", { precision: 12, scale: 6, mode: "number" }).default(0).notNull(),
+		error: text("error"),
+		createdAt: timestamp("created_at", { withTimezone: true }).defaultNow().notNull(),
+		startedAt: timestamp("started_at", { withTimezone: true }),
+		completedAt: timestamp("completed_at", { withTimezone: true }),
+	},
+	(table) => [
+		index("site_audits_subject_id_idx").on(table.subjectId),
+		index("site_audits_subject_created_idx").on(table.subjectId, table.createdAt),
+		unique("site_audits_id_subject_id_key").on(table.id, table.subjectId),
+		uniqueIndex("site_audits_one_active_idx").on(table.subjectId).where(sql`${table.status} IN ('queued', 'running')`),
+		check("site_audits_website_check", sql`btrim(${table.website}) <> ''`),
+		check(
+			"site_audits_requests_check",
+			sql`${table.requestsLimit} > 0 AND ${table.requestsUsed} BETWEEN 0 AND ${table.requestsLimit}`,
+		),
+		check(
+			"site_audits_pages_check",
+			sql`${table.pagesPlanned} > 0 AND ${table.pagesAudited} BETWEEN 0 AND ${table.pagesPlanned}`,
+		),
+		check("site_audits_score_check", sql`${table.score} BETWEEN 0 AND 100`),
+		check("site_audits_checked_share_check", sql`${table.checkedShare} BETWEEN 0 AND 1`),
+		check(
+			"site_audits_started_check",
+			sql`${table.status} NOT IN ('running', 'complete') OR ${table.startedAt} IS NOT NULL`,
+		),
+		check(
+			"site_audits_settled_check",
+			sql`(${table.status} IN ('queued', 'running')) = (${table.completedAt} IS NULL)`,
+		),
+		check(
+			"site_audits_scored_check",
+			sql`(${table.status} = 'complete') = (${table.scoredVersion} IS NOT NULL AND ${table.checkedShare} IS NOT NULL AND ${table.tierSubtotals} IS NOT NULL)`,
+		),
+		check("site_audits_error_check", sql`(${table.status} = 'failed') = (${table.error} IS NOT NULL)`),
+	],
+).enableRLS();
+
+export type SiteAudit = typeof siteAudits.$inferSelect;
+
+/** A page an audit fetched. Only a hash of its content is kept, never the page itself. */
+export const siteAuditPages = pgTable(
+	"site_audit_pages",
+	{
+		id: uuid("id").defaultRandom().primaryKey().notNull(),
+		subjectId: text("subject_id")
+			.references(() => brands.id, { onDelete: "cascade" })
+			.notNull(),
+		auditId: uuid("audit_id").notNull(),
+		url: text("url").notNull(),
+		/** Where redirects ended; null when the page wasn't fetched. */
+		finalUrl: text("final_url"),
+		httpStatus: smallint("http_status"),
+		priority: text("priority").array().$type<PriorityReason[]>().default(sql`'{}'::text[]`).notNull(),
+		/** SHA-256 of the response body, to tell when a page changed between audits. */
+		contentHash: text("content_hash"),
+		fetchedAt: timestamp("fetched_at", { withTimezone: true }),
+	},
+	(table) => [
+		index("site_audit_pages_subject_id_idx").on(table.subjectId),
+		unique("site_audit_pages_audit_url_key").on(table.auditId, table.url),
+		unique("site_audit_pages_id_audit_subject_key").on(table.id, table.auditId, table.subjectId),
+		foreignKey({
+			name: "site_audit_pages_audit_fk",
+			columns: [table.auditId, table.subjectId],
+			foreignColumns: [siteAudits.id, siteAudits.subjectId],
+		}).onDelete("cascade"),
+		check(
+			"site_audit_pages_priority_check",
+			sql`${table.priority} <@ ARRAY['homepage', 'cited', 'losing-service', 'search-console']::text[]`,
+		),
+		check("site_audit_pages_content_hash_check", sql`${table.contentHash} ~ '^[0-9a-f]{64}$'`),
+		check("site_audit_pages_fetched_check", sql`(${table.httpStatus} IS NULL) = (${table.fetchedAt} IS NULL)`),
+	],
+).enableRLS();
+
+export type SiteAuditPage = typeof siteAuditPages.$inferSelect;
+
+export interface SiteAuditEvidence {
+	text: string;
+	/** Pages the result names, when it names any. */
+	pages?: string[];
+}
+
+/** One check's result in an audit: for one page, or for the whole site when `page_id` is null. */
+export const siteAuditResults = pgTable(
+	"site_audit_results",
+	{
+		id: uuid("id").defaultRandom().primaryKey().notNull(),
+		subjectId: text("subject_id")
+			.references(() => brands.id, { onDelete: "cascade" })
+			.notNull(),
+		auditId: uuid("audit_id").notNull(),
+		pageId: uuid("page_id"),
+		checkId: text("check_id").notNull(),
+		status: siteAuditCheckStatus("status").notNull(),
+		evidence: jsonb("evidence").$type<SiteAuditEvidence>().notNull(),
+		fix: text("fix"),
+	},
+	(table) => [
+		index("site_audit_results_subject_id_idx").on(table.subjectId),
+		unique("site_audit_results_check_key").on(table.auditId, table.checkId, table.pageId).nullsNotDistinct(),
+		foreignKey({
+			name: "site_audit_results_audit_fk",
+			columns: [table.auditId, table.subjectId],
+			foreignColumns: [siteAudits.id, siteAudits.subjectId],
+		}).onDelete("cascade"),
+		// A page's result belongs to a page of the same audit.
+		foreignKey({
+			name: "site_audit_results_page_fk",
+			columns: [table.pageId, table.auditId, table.subjectId],
+			foreignColumns: [siteAuditPages.id, siteAuditPages.auditId, siteAuditPages.subjectId],
+		}).onDelete("cascade"),
+		check("site_audit_results_check_id_check", sql`btrim(${table.checkId}) <> ''`),
+	],
+).enableRLS();
+
+export type SiteAuditResult = typeof siteAuditResults.$inferSelect;
