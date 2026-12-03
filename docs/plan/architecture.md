@@ -50,3 +50,34 @@ The local layer extends Elmo's pipeline rather than replacing it: raw answers st
 - Route choices are evidence-based and can change without a new ADR when canaries or the bake-off say so.
 
 **Revisit when** a vendor loses a surface, canaries fail for two weeks, vendor cost for an engine exceeds about 3× the estimate in E53-S28, Grok gets a vendor-supported consumer route and clients ask for it, or gaps in a scraped engine last long enough that clients would rather have an API approximation.
+
+## ADR-34: Site readiness score
+
+**Status:** Proposed, 2026-12-02.
+
+**Context.** The site audit answers a different question from visibility tracking: not how often engines name a subject, but whether its website gives Google and other answer engines what their own documentation asks for. Prospects and clients want that as one number they can track. ADR-32 rejects a blended score for visibility because the weights hide which engine moved and why. Google's guide to generative AI features says they run on core Search, so ordinary SEO practice applies, and that llms.txt, Markdown copies, special markup and chunking aren't needed.
+
+**Decision.**
+- Each audit gets one site readiness score from 0 to 100, with published weights. It is never blended with, or shown as, a visibility metric.
+- Every check carries an evidence tier, a weight and the sources it rests on:
+
+  | Tier | Meaning | Weight |
+  |---|---|---|
+  | G1 | Google requirement: without it a page can't be indexed, shown with a snippet, or stay clear of a spam policy | 3 |
+  | G2 | Google recommendation in Search Central or Search Console documentation | 2 |
+  | E | Documented by another answer engine or for AI agents (OpenAI, Anthropic, Perplexity, Microsoft, web.dev agent guidance) | 1 |
+  | I | Industry practice backed by published evidence, labelled correlational | 1 |
+  | O | Optional, or something Google says it ignores. Shown, never scored | 0 |
+
+- A pass counts fully, a warning half and a failure nothing. Unchecked results don't count unless the site blocked the audit. A page-level check is the share of audited pages that pass, with priority pages (homepage, pages engines cite, service pages for prompts the subject loses) counting double.
+- A G1 failure on the homepage, or on more than 20% of priority pages, caps the score at 40, and the report says the site has a problem that can keep it out of Google Search.
+- Two flows: a quick audit for prospects (a sample of pages, no Search Console) and a full crawl for clients (every page up to a limit, Search Console when connected, monthly). Every score names its flow, the scorecard version, and the share of total weight that was actually checked.
+- Raw results are stored and the score is re-derived from them, so a new scorecard version re-scores old audits instead of mixing versions in one trend line.
+
+**Consequences.**
+- The weights and every check's sources are public. That is the contrast with BrightLocal's unpublished weights.
+- A check Google calls unnecessary can still appear, as optional, for engines that use it, but it can't move the score.
+- Prospect and client scores use one formula, but a client audit checks more, so reports never compare scores across flows.
+- When Google changes a document a check rests on, the catalog and scorecard version change together.
+
+**Revisit when** Google publishes guidance that contradicts a G1 or G2 check, the share of score from E-tier checks stops matching what moves visibility in our own before-and-after re-checks, or clients ask for separate scores for Google and for other engines.
