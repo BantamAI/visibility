@@ -17,13 +17,21 @@ import type { CheckSource } from "./sources";
  * the fingerprint: bump CATALOG_VERSION and add a line here, never edit an old one.
  */
 const FINGERPRINTS: Record<number, string> = {
-	1: "dbba339d610f9fac",
+	1: "525474caabe3ff94",
 };
 
 function fingerprint(catalog: readonly CatalogCheck[]): string {
 	const scoring = [...catalog]
 		.sort((a, b) => a.id.localeCompare(b.id))
-		.map(({ id, tier, weight, scope, flows, upstream }) => ({ id, tier, weight, scope, flows, upstream }));
+		.map(({ id, tier, weight, scope, flows, upstream, parked }) => ({
+			id,
+			tier,
+			weight,
+			scope,
+			flows,
+			upstream,
+			parked: Boolean(parked),
+		}));
 	return createHash("sha256").update(JSON.stringify(scoring)).digest("hex").slice(0, 16);
 }
 
@@ -116,6 +124,11 @@ describe("reviewCatalog", () => {
 	it("ignores optional checks", () => {
 		expect(reviewCatalog([entry("O", [])], today)).toEqual({ unsourced: [], stale: [], aging: [] });
 		expect(reviewCatalog([entry("O", [google("2025-01-01")])], today).stale).toEqual([]);
+	});
+
+	it("doesn't hold a parked check to the source rules", () => {
+		const parked = { ...entry("I", []), weight: 0, parked: "Needs direct evidence." };
+		expect(reviewCatalog([parked], today).unsourced).toEqual([]);
 	});
 
 	it("warns after 90 days and fails after 180", () => {

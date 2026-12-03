@@ -23,6 +23,8 @@ export interface CatalogCheck {
 	/** The `@workspace/site-audit` check whose result this entry scores. */
 	upstream?: string;
 	note?: string;
+	/** Why the check is kept but not scored until it has better evidence. Parked checks weigh nothing. */
+	parked?: string;
 }
 
 type CheckSpec = Omit<CatalogCheck, "weight">;
@@ -30,7 +32,10 @@ type CheckSpec = Omit<CatalogCheck, "weight">;
 const BOTH: readonly AuditFlow[] = ["quick", "full"];
 const FULL: readonly AuditFlow[] = ["full"];
 
-const check = (spec: CheckSpec): CatalogCheck => ({ ...spec, weight: TIER_WEIGHT[spec.tier] });
+const check = (spec: CheckSpec): CatalogCheck => ({ ...spec, weight: spec.parked ? 0 : TIER_WEIGHT[spec.tier] });
+
+const NEEDS_BETTER_SOURCES =
+	"Its sources are general GEO research, not tests of this practice. Scored once it has direct evidence.";
 
 const S = SOURCES;
 const AI_CRAWLER_DOCS = [S.openaiCrawlers, S.anthropicCrawlers, S.perplexityCrawlers];
@@ -301,6 +306,7 @@ const UPSTREAM_CHECKS: CatalogCheck[] = [
 		fix: "If you can, publish typical prices or price ranges for your main services and link them from the homepage.",
 		sources: [S.geoPaper, S.geoSurvey],
 		note: "Informational for home-services subjects unless they have prices in `subject_facts`.",
+		parked: NEEDS_BETTER_SOURCES,
 	}),
 	check({
 		id: "robots-ai-training",
@@ -613,6 +619,7 @@ const NEW_CHECKS: CatalogCheck[] = [
 		effort: "L",
 		fix: "Publish a crawlable page for each service you offer, describing the work, the area served and what it costs.",
 		sources: [S.geoPaper, S.geoSurvey],
+		parked: NEEDS_BETTER_SOURCES,
 	}),
 	check({
 		id: "facts-on-site",
@@ -623,6 +630,7 @@ const NEW_CHECKS: CatalogCheck[] = [
 		effort: "M",
 		fix: "State hours, licensing, insurance, emergency service and price ranges on the site, and keep them matching your records.",
 		sources: [S.geoPaper, S.geoSurvey, S.aiOptimizationGuide],
+		parked: NEEDS_BETTER_SOURCES,
 	}),
 ];
 

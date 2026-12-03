@@ -14,9 +14,13 @@ The site readiness score (ADR-34) rests on one catalog, `packages/service/src/lo
 
 Sources live in `sources.ts`, each with the date someone last read the page and confirmed it still says what the checks rely on. A G1 or G2 check needs at least one Google source, and an E check a Google or answer-engine source. The unit tests fail when a scored check has no such source, or when one of its sources was last verified more than 180 days ago, and print a warning after 90. To clear either, re-read the page, update the check if Google changed its guidance, and set `verified` to the day you checked.
 
+## Parked checks
+
+A check whose evidence isn't strong enough to score yet stays in the catalog with `parked` set to the reason. It runs and is shown, but weighs nothing and isn't held to the source rules. `pricing`, `service-page-coverage` and `facts-on-site` are parked until they have sources that test the practice directly, not just general GEO research. Unparking one changes the score, so it bumps the catalog version.
+
 ## Catalog version
 
-Scores from different catalog versions are never compared. Bump `CATALOG_VERSION` for any change to a check's tier, weight, scope, flows, upstream mapping or logic. The tests fingerprint the scoring fields of the catalog, so a change to any of them fails until the version is bumped and the new fingerprint recorded next to it; a change to check logic alone has no fingerprint and needs the bump by hand.
+Scores from different catalog versions are never compared. Bump `CATALOG_VERSION` for any change to a check's tier, weight, scope, flows, upstream mapping, parking or logic. The tests fingerprint the scoring fields of the catalog, so a change to any of them fails until the version is bumped and the new fingerprint recorded next to it; a change to check logic alone has no fingerprint and needs the bump by hand.
 
 ## Metadata
 
