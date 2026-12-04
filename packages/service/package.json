@@ -47,6 +47,7 @@
 		"@workspace/lib": "workspace:*",
 		"@workspace/site-audit": "workspace:*",
 		"drizzle-orm": "catalog:",
+		"linkedom": "catalog:",
 		"pg": "catalog:",
 		"zod": "catalog:"
 	},
