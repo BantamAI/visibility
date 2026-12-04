@@ -36,8 +36,8 @@ describe("reviewEvalSet", () => {
 
 		const review = reviewEvalSet({ pages });
 
-		expect(review.errors).toContain(`33 pages are labelled; the set needs at least ${MIN_LABELLED_PAGES}`);
-		expect(review.errors).toContain("3 blog pages are labelled; each kind needs 8");
+		expect(review.errors).toContain(`Labelled pages: 33; the set needs at least ${MIN_LABELLED_PAGES}`);
+		expect(review.errors).toContain("Labelled blog pages: 3; each kind needs 8");
 	});
 
 	it("doesn't count pages waiting for a label", () => {

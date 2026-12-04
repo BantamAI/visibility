@@ -14,8 +14,8 @@ export interface RubricGroup {
 	/**
 	 * Google's self-assessment questions, turned from the site owner's point of view to a reader's, so the
 	 * judge and the people labelling for it read the same ones. Questions a reader can't answer from the
-	 * page alone (comparing search results, researching the site's reputation, site-wide publishing habits)
-	 * are left out.
+	 * page's saved markup alone (comparing search results, researching the site's reputation, site-wide
+	 * publishing habits, visual layout) are left out.
 	 */
 	questions: readonly string[];
 	/** Questions where "yes" is a warning sign rather than a good one. */
@@ -101,7 +101,6 @@ export const RUBRIC_GROUPS: readonly RubricGroup[] = [
 		questions: [
 			"Is the content well written and easy to follow?",
 			"Is it organized by paragraphs and sections, with headings that provide a clear structure to navigate?",
-			"Is the main content easy to tell apart from other elements on the page?",
 			"Does the main heading or page title provide a descriptive, helpful summary of the content?",
 		],
 		sources: [SOURCES.aiOptimizationGuide, SOURCES.helpfulContent],

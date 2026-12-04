@@ -7,6 +7,8 @@
 	"scripts": {
 		"check-types": "tsc --noEmit",
 		"check:tenant-catalog": "node scripts/check-tenant-catalog.mjs",
+		"eval:helpful-content": "tsx scripts/eval-helpful-content.ts",
+		"label:helpful-content": "tsx scripts/label-helpful-content.ts",
 		"load:reference-places": "tsx scripts/load-reference-places.ts",
 		"load:reference-zctas": "tsx scripts/load-reference-zctas.ts",
 		"test": "vitest run --project=unit",

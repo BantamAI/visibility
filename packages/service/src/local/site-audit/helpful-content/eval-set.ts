@@ -64,10 +64,10 @@ export function reviewEvalSet(set: EvalSet): EvalSetReview {
 	}
 
 	if (labelled.length < MIN_LABELLED_PAGES)
-		errors.push(`${labelled.length} pages are labelled; the set needs at least ${MIN_LABELLED_PAGES}`);
+		errors.push(`Labelled pages: ${labelled.length}; the set needs at least ${MIN_LABELLED_PAGES}`);
 	for (const kind of PAGE_KINDS) {
 		const count = labelled.filter((page) => page.kind === kind).length;
-		if (count < MIN_PAGES_PER_KIND) errors.push(`${count} ${kind} pages are labelled; each kind needs ${MIN_PAGES_PER_KIND}`);
+		if (count < MIN_PAGES_PER_KIND) errors.push(`Labelled ${kind} pages: ${count}; each kind needs ${MIN_PAGES_PER_KIND}`);
 	}
 
 	for (const check of new Set(RUBRIC_GROUPS.map((group) => group.check))) {
