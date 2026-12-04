@@ -21,6 +21,7 @@ import {
 	isAuditRunning,
 } from "./audits";
 import { catalogCheck } from "./catalog";
+import { googlePageChecks } from "./checks";
 import { CANCEL_POLL_MS } from "./constants";
 import { splitMetadata } from "./metadata";
 
@@ -85,29 +86,26 @@ async function auditWebsite(
 	const aliases = resolved.filter((entry) => entry.outcome === "alias" && entry.finalOrigin === site.origin);
 	const upstream = [...reachChecks(site, aliases), ...readChecks(site), ...understandChecks(site)];
 
-	const seen = new Set<string>();
-	const pages: AuditPageRun[] = site.pages.flatMap((page, index) => {
-		if (seen.has(page.url)) return [];
-		seen.add(page.url);
+	const audited = site.pages.filter((page, index) => site.pages.findIndex((other) => other.url === page.url) === index);
+	const pageResults = await googlePageChecks(site, audited, fetcher);
+	const pages: AuditPageRun[] = audited.map((page, index) => {
 		const html = isResponse(page.html) ? page.html : undefined;
-		return [
-			{
-				url: page.url,
-				finalUrl: html?.url ?? null,
-				httpStatus: html?.status ?? null,
-				// gatherSite always puts the homepage first.
-				priority: index === 0 ? ["homepage"] : [],
-				contentHash: html ? createHash("sha256").update(html.bytes).digest("hex") : null,
-				fetchedAt: html ? (fetchedAt.get(page.html.requestedUrl) ?? new Date()) : null,
-			},
-		];
+		return {
+			url: page.url,
+			finalUrl: html?.url ?? null,
+			httpStatus: html?.status ?? null,
+			// gatherSite always puts the homepage first.
+			priority: index === 0 ? ["homepage"] : [],
+			contentHash: html ? createHash("sha256").update(html.bytes).digest("hex") : null,
+			fetchedAt: html ? (fetchedAt.get(page.html.requestedUrl) ?? new Date()) : null,
+		};
 	});
 
 	return {
 		requestsUsed: fetcher.used,
 		blocked: fetcher.stopped(site.origin) || site.robots?.isAllowed(`${site.origin}/`, fetcher.robotsToken) === false,
 		pages,
-		results: catalogResults(upstream, splitMetadata(site)),
+		results: [...catalogResults(upstream, splitMetadata(site)), ...pageResults],
 	};
 }
 

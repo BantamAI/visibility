@@ -147,6 +147,23 @@ describe("site audits", () => {
 		expect(byCheck.get("metadata-social")?.status).toBeDefined();
 		expect(results.filter((r) => r.checkId === "metadata")).toHaveLength(1);
 
+		const pathOf = new Map(pages.map((p) => [p.id, new URL(p.url).pathname]));
+		const perPage = (checkId: string) =>
+			results
+				.filter((r) => r.checkId === checkId)
+				.map((r) => [pathOf.get(r.pageId ?? ""), r.status])
+				.sort();
+		expect(perPage("http-ok")).toEqual([
+			["/", "pass"],
+			["/drain-cleaning", "pass"],
+			["/water-heaters", "pass"],
+		]);
+		expect(perPage("googlebot-robots").map(([, status]) => status)).toEqual(["pass", "pass", "pass"]);
+		expect(perPage("mobile-viewport").map(([, status]) => status)).toEqual(["fail", "fail", "fail"]);
+		expect(results.find((r) => r.checkId === "mobile-viewport")?.fix).toBe(
+			CHECK_CATALOG.find((c) => c.id === "mobile-viewport")?.fix,
+		);
+
 		const rescored = scoreAudit({
 			flow: "quick",
 			blocked: false,
