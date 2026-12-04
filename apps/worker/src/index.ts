@@ -25,6 +25,12 @@ import {
 } from "@workspace/service/local/location-canaries";
 import { RESOLVE_NAMED_BUSINESSES_QUEUE } from "@workspace/service/local/named-businesses";
 import { REFRESH_PLACE_IDS_QUEUE } from "@workspace/service/local/places";
+import {
+	failStaleAudits,
+	RUN_SITE_AUDIT_QUEUE,
+	RUN_SITE_AUDIT_QUEUE_OPTIONS,
+	rescoreSiteAudits,
+} from "@workspace/service/local/site-audit";
 import { assertAppRole, withAgency } from "@workspace/service/local/tenancy";
 import { CHECK_VENDOR_SPEND_QUEUE } from "@workspace/service/local/vendor-spend";
 import type { PgBoss } from "pg-boss";
@@ -160,6 +166,7 @@ async function main() {
 	await boss.createQueue(EXTRACT_FACT_CLAIMS_QUEUE, { retryLimit: 0, expireInSeconds: 60 * 15 });
 	await boss.createQueue(DISCOVER_COMPETITORS_QUEUE, { retryLimit: 0, expireInSeconds: 60 * 15 });
 	await boss.createQueue(REFRESH_PLACE_IDS_QUEUE, { retryLimit: 0, expireInSeconds: 60 * 30 });
+	await createOrUpdateQueue(boss, RUN_SITE_AUDIT_QUEUE, RUN_SITE_AUDIT_QUEUE_OPTIONS);
 	console.log("Queues created");
 
 	await boss.schedule("schedule-maintenance", "*/5 * * * *", { source: "scheduled" }, { tz: "UTC" });
@@ -176,6 +183,13 @@ async function main() {
 		adoptCurrentStamps(),
 	);
 	if (adopted > 0) console.log(`Adopted current analysis stamps for ${adopted} brands`);
+
+	const audits = await withAgency(
+		{ actor: "worker", reason: "startup: fail lost site audits and re-score under the current catalog" },
+		async () => ({ lost: await failStaleAudits(), rescored: await rescoreSiteAudits() }),
+	);
+	if (audits.lost > 0) console.log(`Failed ${audits.lost} site audits whose jobs were lost`);
+	if (audits.rescored > 0) console.log(`Re-scored ${audits.rescored} site audits under the current catalog`);
 
 	await boss.schedule(
 		REQUEST_REPROCESSES_QUEUE,
