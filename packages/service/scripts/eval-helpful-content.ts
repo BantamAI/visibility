@@ -10,7 +10,11 @@
  * A judge run is `{ "judge": { "model", "promptVersion" }, "verdicts": { "<page id>": { "<group>": "pass" | "warn" | "fail" } } }`.
  */
 import { readFileSync } from "node:fs";
-import { formatAgreementReport, judgeRunSchema, measureAgreement } from "../src/local/site-audit/helpful-content/agreement";
+import {
+	formatAgreementReport,
+	judgeRunSchema,
+	measureAgreement,
+} from "../src/local/site-audit/helpful-content/agreement";
 import { missingPageFiles, readEvalSet } from "../src/local/site-audit/helpful-content/eval-files";
 import { reviewEvalSet } from "../src/local/site-audit/helpful-content/eval-set";
 

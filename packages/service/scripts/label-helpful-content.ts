@@ -13,7 +13,12 @@ import { readFileSync } from "node:fs";
 import { createServer, type IncomingMessage, type ServerResponse } from "node:http";
 import { z } from "zod";
 import { pageHtmlPath, readEvalSet, writeEvalSet } from "../src/local/site-audit/helpful-content/eval-files";
-import { RUBRIC_GROUP_IDS, RUBRIC_GROUPS, RUBRIC_LABEL_MEANING, RUBRIC_LABELS } from "../src/local/site-audit/helpful-content/rubric";
+import {
+	RUBRIC_GROUP_IDS,
+	RUBRIC_GROUPS,
+	RUBRIC_LABEL_MEANING,
+	RUBRIC_LABELS,
+} from "../src/local/site-audit/helpful-content/rubric";
 
 const arg = (name: string) => process.argv.find((value) => value.startsWith(`--${name}=`))?.split("=")[1];
 const port = Number(arg("port") ?? 4317);
@@ -49,39 +54,40 @@ async function readBody(req: IncomingMessage): Promise<string> {
 	return Buffer.concat(chunks).toString("utf8");
 }
 
+function sendSet(res: ServerResponse) {
+	const groups = RUBRIC_GROUPS.map(({ sources: _, ...group }) => group);
+	const body = { pages: readEvalSet().pages, groups, meanings: RUBRIC_LABEL_MEANING, labeller };
+	send(res, 200, "application/json", JSON.stringify(body));
+}
+
+function sendPage(res: ServerResponse, id: string) {
+	if (!readEvalSet().pages.some((page) => page.id === id)) return send(res, 404, "text/plain", "No such page");
+	// Saved pages are third-party HTML: no scripts, no network, nothing but their markup and text.
+	send(res, 200, "text/html; charset=utf-8", readFileSync(pageHtmlPath(id), "utf8"), {
+		"Content-Security-Policy": "sandbox; default-src 'none'; style-src 'unsafe-inline'",
+	});
+}
+
+async function saveLabel(req: IncomingMessage, res: ServerResponse, id: string) {
+	const input = labelInput.parse(JSON.parse(await readBody(req)));
+	const set = readEvalSet();
+	const page = set.pages.find((candidate) => candidate.id === id);
+	if (!page) return send(res, 404, "text/plain", "No such page");
+	page.label = { labeller, labelledAt: today(), ...input };
+	writeEvalSet(set);
+	send(res, 200, "application/json", JSON.stringify(page));
+}
+
 const server = createServer(async (req, res) => {
-	const url = new URL(req.url ?? "/", "http://localhost");
+	const { pathname } = new URL(req.url ?? "/", "http://localhost");
+	const pageId = pathname.match(/^\/page\/([a-z0-9-]+)$/)?.[1];
+	const labelId = pathname.match(/^\/api\/label\/([a-z0-9-]+)$/)?.[1];
 	try {
-		if (req.method === "GET" && url.pathname === "/") return send(res, 200, "text/html; charset=utf-8", APP_HTML);
-
-		if (req.method === "GET" && url.pathname === "/api/set") {
-			const set = readEvalSet();
-			const groups = RUBRIC_GROUPS.map(({ sources: _, ...group }) => group);
-			return send(res, 200, "application/json", JSON.stringify({ pages: set.pages, groups, meanings: RUBRIC_LABEL_MEANING, labeller }));
-		}
-
-		const pageMatch = url.pathname.match(/^\/page\/([a-z0-9-]+)$/);
-		if (req.method === "GET" && pageMatch) {
-			const id = pageMatch[1] as string;
-			if (!readEvalSet().pages.some((page) => page.id === id)) return send(res, 404, "text/plain", "No such page");
-			// Saved pages are third-party HTML: no scripts, no network, nothing but their markup and text.
-			return send(res, 200, "text/html; charset=utf-8", readFileSync(pageHtmlPath(id), "utf8"), {
-				"Content-Security-Policy": "sandbox; default-src 'none'; style-src 'unsafe-inline'",
-			});
-		}
-
-		const labelMatch = url.pathname.match(/^\/api\/label\/([a-z0-9-]+)$/);
-		if (req.method === "PUT" && labelMatch) {
-			const input = labelInput.parse(JSON.parse(await readBody(req)));
-			const set = readEvalSet();
-			const page = set.pages.find((candidate) => candidate.id === labelMatch[1]);
-			if (!page) return send(res, 404, "text/plain", "No such page");
-			page.label = { labeller, labelledAt: today(), ...input };
-			writeEvalSet(set);
-			return send(res, 200, "application/json", JSON.stringify(page));
-		}
-
-		send(res, 404, "text/plain", "Not found");
+		if (req.method === "GET" && pathname === "/") send(res, 200, "text/html; charset=utf-8", APP_HTML);
+		else if (req.method === "GET" && pathname === "/api/set") sendSet(res);
+		else if (req.method === "GET" && pageId) sendPage(res, pageId);
+		else if (req.method === "PUT" && labelId) await saveLabel(req, res, labelId);
+		else send(res, 404, "text/plain", "Not found");
 	} catch (error) {
 		send(res, 400, "text/plain", error instanceof Error ? error.message : String(error));
 	}

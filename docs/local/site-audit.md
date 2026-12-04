@@ -61,3 +61,14 @@ Notes:
 - Page text is data. Checks never act on it. Evidence quotes at most 200 characters of it per result, with control and direction-changing characters removed.
 - `checks/schema-types.ts` lists the schema.org subtypes of LocalBusiness and Organization. Regenerate it when schema.org adds a business type that home-services sites use.
 - Fixtures in `checks/__fixtures__/` are real home-services pages with names, phone numbers, addresses, reviewers, staff and domains replaced.
+
+## Helpful-content eval set
+
+`helpful-content` and `content-organization` will be judged by an LLM (E53-S44). Its verdicts count only once they agree with people's. The set people label for that lives in `evals/site-audit/helpful-content/`: saved home-services pages in `pages/` (homepages, service pages, city pages and blog posts), and `set.json`, which lists each page and its label.
+
+A label gives pass, warn or fail for each rubric group, a note for every warn or fail, and a note on the page. The groups and their questions are in `helpful-content/rubric.ts`, taken from Google's self-assessment questions: content and quality, expertise, people-first, and who, how and why feed `helpful-content`; organization feeds `content-organization`. Questions that need more than the saved page are left out, such as comparing search results, researching the site's reputation, or judging the page's visual layout.
+
+- Label with `pnpm label:helpful-content` from `packages/service`. It serves each saved page beside the rubric at `localhost:4317` and writes into `set.json`. Label before looking at any judge verdicts for the page.
+- Score a judge run with `pnpm eval:helpful-content <run.json>`. A run names the model and prompt version and gives a verdict per page and group. The judge meets the bar when, for each check, at least 80% of its verdicts agree with the person's on pass versus not pass (warn and fail count as the same side), and it never passes a group the person failed. Paste the Markdown it prints into the PR for every prompt or model change.
+- The runner refuses a set with fewer than 40 labelled pages, fewer than 8 of any kind, or a missing label or note. It warns when a check has fewer than 5 pass or 5 fail labels, since a judge that always says the same thing could then still pass.
+- Pages are saved without scripts or styles, and their images never load. Names, phone numbers, addresses, emails, domains and license numbers are replaced. The labelling page shows them with no scripts and no network access, so the person judges the same saved markup the judge is given.

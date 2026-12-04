@@ -29,8 +29,7 @@ function run(verdicts: JudgeRun["verdicts"]): JudgeRun {
 	return { judge: { model: "test-model", promptVersion: "1" }, verdicts };
 }
 
-const pages = (count: number, labels: Labels) =>
-	Array.from({ length: count }, (_, i) => page(`page-${i}`, labels));
+const pages = (count: number, labels: Labels) => Array.from({ length: count }, (_, i) => page(`page-${i}`, labels));
 
 describe("measureAgreement", () => {
 	it("meets the bar when the judge matches every label", () => {
@@ -56,7 +55,7 @@ describe("measureAgreement", () => {
 	it("misses the bar below 80% agreement on a check", () => {
 		const set: EvalSet = { pages: pages(10, all("pass")) };
 		const verdicts = Object.fromEntries(
-			set.pages.map((p, i) => [p.id, { ...all("pass"), organization: i < 3 ? "warn" : "pass" }]),
+			set.pages.map((p, i): [string, Labels] => [p.id, { ...all("pass"), organization: i < 3 ? "warn" : "pass" }]),
 		);
 
 		const report = measureAgreement(set, run(verdicts));

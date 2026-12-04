@@ -3,7 +3,9 @@ import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { type EvalSet, evalSetSchema } from "./eval-set";
 
-export const EVAL_SET_DIR = fileURLToPath(new URL("../../../../../../evals/site-audit/helpful-content/", import.meta.url));
+export const EVAL_SET_DIR = fileURLToPath(
+	new URL("../../../../../../evals/site-audit/helpful-content/", import.meta.url),
+);
 
 const setPath = (dir: string) => join(dir, "set.json");
 

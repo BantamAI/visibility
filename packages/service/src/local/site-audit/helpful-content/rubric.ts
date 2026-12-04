@@ -1,6 +1,12 @@
 import { type CheckSource, SOURCES } from "../sources";
 
-export const RUBRIC_GROUP_IDS = ["content-quality", "expertise", "people-first", "who-how-why", "organization"] as const;
+export const RUBRIC_GROUP_IDS = [
+	"content-quality",
+	"expertise",
+	"people-first",
+	"who-how-why",
+	"organization",
+] as const;
 export type RubricGroupId = (typeof RUBRIC_GROUP_IDS)[number];
 
 export const RUBRIC_LABELS = ["pass", "warn", "fail"] as const;
@@ -89,9 +95,7 @@ export const RUBRIC_GROUPS: readonly RubricGroup[] = [
 			"If automation substantially generated the content, is that self-evident to visitors, through disclosures or in other ways?",
 			"Was the content created primarily to help people, rather than to attract search engine visits?",
 		],
-		warningSigns: [
-			"Is the authorship deceptive, such as made-up names, AI-generated headshots or false credentials?",
-		],
+		warningSigns: ["Is the authorship deceptive, such as made-up names, AI-generated headshots or false credentials?"],
 		sources: [SOURCES.helpfulContent],
 	},
 	{

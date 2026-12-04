@@ -1,6 +1,13 @@
 import { z } from "zod";
 import { type EvalSet, groupsFor, type PageLabel } from "./eval-set";
-import { RUBRIC_GROUP_IDS, RUBRIC_GROUPS, RUBRIC_LABELS, type RubricGroup, type RubricGroupId, type RubricLabel } from "./rubric";
+import {
+	RUBRIC_GROUP_IDS,
+	RUBRIC_GROUPS,
+	RUBRIC_LABELS,
+	type RubricGroup,
+	type RubricGroupId,
+	type RubricLabel,
+} from "./rubric";
 
 /** Share of labels where the judge and the person agree on pass versus not pass, per scored check. */
 export const AGREEMENT_BAR = 0.8;
@@ -111,8 +118,7 @@ export function formatAgreementReport(report: AgreementReport, run: JudgeRun): s
 		"| Check | Labels | Agreement | Pass on a fail |",
 		"|---|---|---|---|",
 		...report.checks.map(
-			(check) =>
-				`| \`${check.check}\` | ${check.pairs} | ${percent(check.agreement)} | ${check.passOnFail.length} |`,
+			(check) => `| \`${check.check}\` | ${check.pairs} | ${percent(check.agreement)} | ${check.passOnFail.length} |`,
 		),
 		"",
 		"| Group | Agreement | Person pass → judge pass / warn / fail | Person warn → | Person fail → |",

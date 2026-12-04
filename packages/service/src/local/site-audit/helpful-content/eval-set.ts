@@ -42,47 +42,62 @@ export interface EvalSetReview {
 }
 
 export function reviewEvalSet(set: EvalSet): EvalSetReview {
-	const errors: string[] = [];
-	const warnings: string[] = [];
+	const labelled = set.pages.flatMap((page) => (page.label ? [{ ...page, label: page.label }] : []));
+	return {
+		errors: [
+			...duplicateErrors(set.pages),
+			...labelled.flatMap((page) => labelErrors(page.id, page.label)),
+			...coverageErrors(labelled),
+		],
+		warnings: balanceWarnings(labelled.map((page) => page.label)),
+		labelled: labelled.length,
+	};
+}
 
+function duplicateErrors(pages: EvalPage[]): string[] {
 	const seen = new Set<string>();
-	for (const page of set.pages) {
-		if (seen.has(page.id)) errors.push(`${page.id} appears more than once`);
+	return pages.flatMap((page) => {
+		const repeated = seen.has(page.id);
 		seen.add(page.id);
-	}
+		return repeated ? [`${page.id} appears more than once`] : [];
+	});
+}
 
-	const labelled = set.pages.filter((page) => page.label);
-	for (const page of labelled) {
-		const label = page.label as PageLabel;
-		if (!label.note.trim()) errors.push(`${page.id} has no page note`);
-		for (const group of RUBRIC_GROUPS) {
-			const groupLabel = label.groups[group.id];
-			if (!groupLabel) errors.push(`${page.id} has no ${group.id} label`);
-			else if (groupLabel.label !== "pass" && !groupLabel.note.trim())
-				errors.push(`${page.id} ${group.id} is ${groupLabel.label} with no note saying why`);
-		}
+function labelErrors(id: string, label: PageLabel): string[] {
+	const errors = label.note.trim() ? [] : [`${id} has no page note`];
+	for (const group of RUBRIC_GROUPS) {
+		const groupLabel = label.groups[group.id];
+		if (!groupLabel) errors.push(`${id} has no ${group.id} label`);
+		else if (groupLabel.label !== "pass" && !groupLabel.note.trim())
+			errors.push(`${id} ${group.id} is ${groupLabel.label} with no note saying why`);
 	}
+	return errors;
+}
 
-	if (labelled.length < MIN_LABELLED_PAGES)
-		errors.push(`Labelled pages: ${labelled.length}; the set needs at least ${MIN_LABELLED_PAGES}`);
+function coverageErrors(labelled: EvalPage[]): string[] {
+	const errors =
+		labelled.length < MIN_LABELLED_PAGES
+			? [`Labelled pages: ${labelled.length}; the set needs at least ${MIN_LABELLED_PAGES}`]
+			: [];
 	for (const kind of PAGE_KINDS) {
 		const count = labelled.filter((page) => page.kind === kind).length;
-		if (count < MIN_PAGES_PER_KIND) errors.push(`Labelled ${kind} pages: ${count}; each kind needs ${MIN_PAGES_PER_KIND}`);
+		if (count < MIN_PAGES_PER_KIND)
+			errors.push(`Labelled ${kind} pages: ${count}; each kind needs ${MIN_PAGES_PER_KIND}`);
 	}
+	return errors;
+}
 
-	for (const check of new Set(RUBRIC_GROUPS.map((group) => group.check))) {
-		const labels = labelled.flatMap((page) =>
-			groupsFor(check).map((group) => (page.label as PageLabel).groups[group.id]?.label),
-		);
-		const passes = labels.filter((label) => label === "pass").length;
-		const fails = labels.filter((label) => label === "fail").length;
-		if (passes < MIN_LABELS_PER_SIDE || fails < MIN_LABELS_PER_SIDE)
-			warnings.push(
-				`${check} has ${passes} pass and ${fails} fail labels; with fewer than ${MIN_LABELS_PER_SIDE} of either, agreement says little`,
-			);
-	}
-
-	return { errors, warnings, labelled: labelled.length };
+function balanceWarnings(labels: PageLabel[]): string[] {
+	return [...new Set(RUBRIC_GROUPS.map((group) => group.check))].flatMap((check) => {
+		const own = labels.flatMap((label) => groupsFor(check).map((group) => label.groups[group.id]?.label));
+		const passes = own.filter((label) => label === "pass").length;
+		const fails = own.filter((label) => label === "fail").length;
+		return passes < MIN_LABELS_PER_SIDE || fails < MIN_LABELS_PER_SIDE
+			? [
+					`${check} has ${passes} pass and ${fails} fail labels; with fewer than ${MIN_LABELS_PER_SIDE} of either, agreement says little`,
+				]
+			: [];
+	});
 }
 
 export function groupsFor(check: RubricGroup["check"]): RubricGroup[] {
