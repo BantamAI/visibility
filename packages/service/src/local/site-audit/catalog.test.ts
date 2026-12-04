@@ -18,6 +18,8 @@ import type { CheckSource } from "./sources";
  */
 const FINGERPRINTS: Record<number, string> = {
 	1: "525474caabe3ff94",
+	// Same scoring fields: the per-page Google checks started reporting results.
+	2: "525474caabe3ff94",
 };
 
 function fingerprint(catalog: readonly CatalogCheck[]): string {
