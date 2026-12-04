@@ -36,3 +36,28 @@ Scores from different catalog versions are never compared; re-score the older au
 ## Metadata
 
 Upstream's `metadata` check fails pages for missing Open Graph tags, which Google doesn't read. `splitMetadata` replaces its result with `metadata` (G2: title, meta description, canonical) and `metadata-social` (O: `og:image`, `og:type` and `<html lang>`). `lang` is optional because Google detects a page's language from its visible content.
+
+## Per-page Google checks
+
+`checks/` runs the Google checks that need only a fetched page, in both flows, and stores one result per check per audited page, so the score weighs priority pages double and a G1 failure on the homepage caps it.
+
+| Check | Fails | Warns |
+|---|---|---|
+| `googlebot-robots` (G1) | robots.txt disallows the page for Googlebot | robots.txt blocks a same-site script or stylesheet the page loads, or robots.txt answers 429 or 5xx (Google stops crawling while it does) |
+| `http-ok` (G1) | The page errors, doesn't answer, or redirects too often | HTTP 200 with a "not found" title or H1 (a soft 404), or a 403 that may be bot protection |
+| `structured-data-valid` (G2) | A JSON-LD block doesn't parse; a required property is missing; review or rating markup about the site's own business | An empty block; a marked-up phone, street address, headline, product name, review or rating that isn't in the visible text |
+| `canonical-consistency` (G2) | Conflicting canonicals (head and Link header count); the canonical errors, is noindex, or is blocked for Googlebot | The canonical redirects, names another canonical, or is the plain-HTTP address |
+| `https` (G2) | The page ends up on plain HTTP | It loads scripts, stylesheets, frames or media over plain HTTP |
+| `mobile-viewport` (G2) | No viewport meta tag | The viewport doesn't set `width=device-width` |
+| `image-alt` (G2) | More than half of the content images have no alt text, or only a file name | Some do |
+
+Notes:
+
+- A page the audit didn't fetch is `not_checked`, except for `googlebot-robots`, which only needs its URL. A 429 is `not_checked`, since it says nothing about Googlebot.
+- A canonical that isn't an audited page is fetched with the audit's fetcher and counts against its request budget. When the budget has run out, that page's result is `not_checked`.
+- Required properties follow Google's structured data guides: LocalBusiness and its schema.org subtypes need `name` and a PostalAddress `address`. BreadcrumbList needs two or more ListItems with `position`, `name` and `item` (`item` is optional on the last). Product needs `name` and one of `review`, `aggregateRating` or `offers`. Review needs `author`, `reviewRating.ratingValue` (or a `datePublished`), and `itemReviewed` unless nested. AggregateRating needs `ratingValue`, a count, and `itemReviewed` unless nested. VideoObject needs `name`, `thumbnailUrl` and `uploadDate`. Google lists no required properties for Organization or Article, so neither has any here.
+- Review markup is self-serving when it's about an Organization or LocalBusiness on the audited site, nested in the business's own markup or pointing at it through `itemReviewed`. A business with no URL of its own is taken to be the site's.
+- Only JSON-LD is read. A page whose markup is all microdata or RDFa is `not_checked`, and a page with no structured data passes, since `schema-breadth` (optional) covers whether to add any.
+- Page text is data. Checks never act on it. Evidence quotes at most 200 characters of it per result, with control and direction-changing characters removed.
+- `checks/schema-types.ts` lists the schema.org subtypes of LocalBusiness and Organization. Regenerate it when schema.org adds a business type that home-services sites use.
+- Fixtures in `checks/__fixtures__/` are real home-services pages with names, phone numbers, addresses, reviewers, staff and domains replaced.
