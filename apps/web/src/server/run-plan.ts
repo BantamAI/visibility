@@ -100,6 +100,7 @@ function describePlan(plan: RunPlan, points: PlannerPoint[]) {
 		canaries: describeCanaries(plan),
 		/** Routes below T5 that get no canaries, because the subject has no service to ask about. */
 		canariesNeedService: located && plan.canaries.length === 0,
+		siteAuditCostPerMonthUsd: plan.siteAudit?.costPerMonthUsd ?? null,
 		runsPerMonth: plan.runsPerMonth,
 		costPerMonthUsd: plan.costPerMonthUsd,
 	};

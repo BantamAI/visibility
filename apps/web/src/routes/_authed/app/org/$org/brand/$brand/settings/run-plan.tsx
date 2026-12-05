@@ -48,6 +48,12 @@ function scanCost(range: { min: number; max: number } | null): string {
 }
 const whole = (value: number) => Math.round(value).toLocaleString();
 
+function planCost(plan: { runsPerMonth: number; costPerMonthUsd: number; siteAuditCostPerMonthUsd: number | null }) {
+	const audit = plan.siteAuditCostPerMonthUsd;
+	const including = audit === null ? "" : `, including about ${usd(audit)} for the monthly full site audit`;
+	return `About ${whole(plan.runsPerMonth)} runs and ${usd(plan.costPerMonthUsd)} a month${including}.`;
+}
+
 function draftFrom(settings: Settings): Draft {
 	return {
 		enabled: settings.enabled,
@@ -210,7 +216,7 @@ function RunPlanSettingsPage() {
 					<CardHeader>
 						<CardTitle>Planned Runs</CardTitle>
 						<CardDescription>
-							About {whole(shown.plan.runsPerMonth)} runs and {usd(shown.plan.costPerMonthUsd)} a month.{" "}
+							{planCost(shown.plan)}{" "}
 							{shown.refusal && draft.enabled ? (
 								<span className="text-destructive">{shown.refusal}</span>
 							) : (

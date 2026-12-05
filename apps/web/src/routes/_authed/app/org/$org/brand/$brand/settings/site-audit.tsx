@@ -1,11 +1,13 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, Link } from "@tanstack/react-router";
 import { Button } from "@workspace/ui/components/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@workspace/ui/components/card";
 import { Input } from "@workspace/ui/components/input";
 import { Label } from "@workspace/ui/components/label";
+import { Switch } from "@workspace/ui/components/switch";
 import { useState } from "react";
 import { useBrandId } from "@/hooks/use-brand-id";
+import { useBrandParams } from "@/hooks/use-route-params";
 import { pageHead } from "@/lib/route-head";
 import { useWriteErrorMessage } from "@/lib/write-errors";
 import { getSiteAuditSettingsFn, saveSiteAuditSettingsFn } from "@/server/site-audit";
@@ -37,9 +39,50 @@ function SiteAuditSettingsPage() {
 			{settings.isLoading || !settings.data ? (
 				<p className="text-muted-foreground">Loading...</p>
 			) : (
-				<PageLimitCard key={settings.data.pageLimit} brandId={brandId} settings={settings.data} />
+				<>
+					<MonthlyAuditCard brandId={brandId} settings={settings.data} />
+					<PageLimitCard key={settings.data.pageLimit} brandId={brandId} settings={settings.data} />
+				</>
 			)}
 		</div>
+	);
+}
+
+function MonthlyAuditCard({ brandId, settings }: { brandId: string; settings: Settings }) {
+	const queryClient = useQueryClient();
+	const writeError = useWriteErrorMessage();
+	const brandParams = useBrandParams();
+	const save = useMutation({
+		mutationFn: (monthlyFullAudit: boolean) =>
+			saveSiteAuditSettingsFn({ data: { brandId, pageLimit: settings.pageLimit, monthlyFullAudit } }),
+		onSuccess: () => queryClient.invalidateQueries({ queryKey: ["site-audit-settings", brandId] }),
+	});
+	return (
+		<Card>
+			<CardHeader>
+				<CardTitle>Monthly Full Audit</CardTitle>
+				<CardDescription>
+					Runs a full audit 30 days after the last one, whether that one was scheduled or started by hand, so each
+					month&apos;s audit shows what was fixed since. Its cost counts against the monthly budget on the{" "}
+					<Link to="/app/org/$org/brand/$brand/settings/run-plan" params={brandParams} className="underline">
+						Run Plan
+					</Link>{" "}
+					page, and it won&apos;t start while the budget can&apos;t cover it.
+				</CardDescription>
+			</CardHeader>
+			<CardContent>
+				<div className="flex items-center gap-2">
+					<Switch
+						id="site-audit-monthly"
+						checked={settings.monthlyFullAudit}
+						disabled={save.isPending}
+						onCheckedChange={(checked) => save.mutate(checked)}
+					/>
+					<Label htmlFor="site-audit-monthly">Run Every Month</Label>
+				</div>
+				{save.error && <p className="mt-2 text-sm text-destructive">{writeError(save.error, "Couldn't save.")}</p>}
+			</CardContent>
+		</Card>
 	);
 }
 
@@ -48,7 +91,8 @@ function PageLimitCard({ brandId, settings }: { brandId: string; settings: Setti
 	const writeError = useWriteErrorMessage();
 	const [draft, setDraft] = useState(String(settings.pageLimit));
 	const save = useMutation({
-		mutationFn: (pageLimit: number) => saveSiteAuditSettingsFn({ data: { brandId, pageLimit } }),
+		mutationFn: (pageLimit: number) =>
+			saveSiteAuditSettingsFn({ data: { brandId, pageLimit, monthlyFullAudit: settings.monthlyFullAudit } }),
 		onSuccess: () => queryClient.invalidateQueries({ queryKey: ["site-audit-settings", brandId] }),
 	});
 	const { min, max } = settings.limits;
