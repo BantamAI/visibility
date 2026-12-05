@@ -53,6 +53,8 @@ interface FetcherOptions {
 	onProgress?: (event: AuditProgress) => void;
 	allowPrivateNetwork?: boolean;
 	sleep?: (ms: number) => Promise<void>;
+	/** Epoch ms after which no request starts; later ones are skipped as over budget. */
+	fetchUntil?: number;
 }
 
 function abortableSleep(signal: AbortSignal | undefined) {
@@ -189,7 +191,9 @@ export class Fetcher {
 		if (state.stopped) return "host-stopped";
 		if (!options.ignoreRobots && state.robots?.isAllowed(url, this.robotsToken) === false) return "robots";
 		if ((state.robots?.getCrawlDelay(this.robotsToken) ?? 0) * 1000 > MAX_CRAWL_DELAY_MS) return "crawl-delay";
-		if (this.used >= this.options.requestLimit) {
+		const outOfTime =
+			this.options.fetchUntil !== undefined && Math.max(Date.now(), state.nextSlotAt) > this.options.fetchUntil;
+		if (this.used >= this.options.requestLimit || outOfTime) {
 			this.budgetExhausted = true;
 			return "budget";
 		}
