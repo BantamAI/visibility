@@ -62,8 +62,10 @@ function sendSet(res: ServerResponse) {
 
 function sendPage(res: ServerResponse, id: string) {
 	if (!readEvalSet().pages.some((page) => page.id === id)) return send(res, 404, "text/plain", "No such page");
-	// Saved pages are third-party HTML: no scripts, no network, nothing but their markup and text.
-	send(res, 200, "text/html; charset=utf-8", readFileSync(pageHtmlPath(id), "utf8"), {
+	// Saved pages are third-party HTML: no scripts, no network, nothing but their markup and text. Their own
+	// styles are gone, so a reader stylesheet stands in for them.
+	const html = `<style>${READER_CSS}</style>\n${readFileSync(pageHtmlPath(id), "utf8")}`;
+	send(res, 200, "text/html; charset=utf-8", html, {
 		"Content-Security-Policy": "sandbox; default-src 'none'; style-src 'unsafe-inline'",
 	});
 }
@@ -96,6 +98,24 @@ const server = createServer(async (req, res) => {
 server.listen(port, "127.0.0.1", () => {
 	console.log(`Labelling as ${labeller}: http://localhost:${port}`);
 });
+
+const READER_CSS = `
+	body { max-width: 46rem; margin: 1.5rem auto 4rem; padding: 0 1.5rem; font: 17px/1.6 Georgia, serif; color: #222; }
+	h1, h2, h3, h4, h5, h6 { font-family: system-ui, sans-serif; line-height: 1.25; margin: 1.4em 0 0.4em; color: #111; }
+	h1 { font-size: 1.9rem; } h2 { font-size: 1.4rem; } h3 { font-size: 1.15rem; } h4, h5, h6 { font-size: 1rem; }
+	a { color: #1d4f91; }
+	ul, ol { padding-left: 1.4em; }
+	nav, footer, form, button, label { font: 12px/1.45 system-ui, sans-serif; color: #8a8a8a; }
+	nav, footer { display: block; max-height: 5.5em; overflow-y: auto; border: 1px solid #e6e6e6; border-radius: 4px; padding: 0.3rem 0.6rem; margin: 0.5rem 0; background: #fafafa; }
+	nav a, footer a { color: #8a8a8a; }
+	nav ul, footer ul { list-style: none; padding: 0; margin: 0; }
+	nav li, footer li { display: inline; margin-right: 0.7em; }
+	nav :is(h1, h2, h3, h4, h5, h6), footer :is(h1, h2, h3, h4, h5, h6) { font-size: 12px; margin: 0.2em 0; color: #8a8a8a; }
+	img { display: inline-block; max-width: 100%; min-height: 1.3em; border: 1px dashed #c8c8c8; border-radius: 3px; padding: 1px 5px; font: italic 12px/1.4 system-ui, sans-serif; color: #888; vertical-align: middle; }
+	table { border-collapse: collapse; } td, th { border: 1px solid #ddd; padding: 4px 8px; }
+	blockquote { border-left: 3px solid #ddd; margin-left: 0; padding-left: 1em; color: #444; }
+	[hidden] { display: none; }
+`;
 
 const APP_HTML = `<!doctype html>
 <html lang="en">
