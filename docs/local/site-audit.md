@@ -36,6 +36,10 @@ The result names the flow and scorecard version, gives the share of the flow's t
 
 `compareWithPreviousAudit` in `compare.ts` sets a complete audit against the subject's last complete audit of the same flow. Each check on each page, or on the whole site, is fixed (a warning or failure that now passes), new (a pass that now warns or fails) or still open. A result counts only when both audits checked that page: a quick audit's sample can change between runs, so the rest are counted as not compared rather than called fixed. Audits under different catalog versions aren't compared, since their checks may differ, and the score change is given only when both scores came from the same scorecard version.
 
+## Methodology page
+
+`/methodology/site-readiness` publishes the scorecard for anyone a report reaches, without signing in: the tiers and weights, how results become a score, the cap, the two flows, why llms.txt and Markdown don't score, and every check with its tier, weight, flows and sources with their verified dates. The table is read from the catalog when the page loads, so it can't drift from what scores.
+
 ## Quick audit
 
 Staff start a quick audit from a subject's Site Audit page. The worker runs it on the `run-site-audit` queue, one queued or running audit per subject, and the page polls until it settles. While it runs, the worker writes `requests_used` each time it looks for a cancel, so the page shows requests made against the budget. Fetching ends first, so the bar can sit still while the content judge and local checks finish.

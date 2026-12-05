@@ -28,11 +28,14 @@ Each figure stands on its own with its interval; there's no blended score (ADR-3
 | Competitors by area: every tracked competitor, named or not | `docs/local/competitor-discovery.md` |
 | Most cited sources, and each area's top ten gaps | `docs/local/citation-gaps.md` |
 | Fact mismatches, up to 25 | `docs/local/fact-accuracy.md` |
+| Site readiness: the last audit's score, then top fixes (prospects) or score trend and fixes completed (clients) | `docs/local/site-audit.md` |
 | Actions taken, before and after (clients only) | `docs/local/action-log.md` |
 
 **Engines.** An engine whose answers are all T4 or T5 is labelled **API Approximation**: its API was given an approximate location, or the city was named in the question, so its answers approximate what someone nearby sees but weren't asked from the place. Its canary pass rate covers the routes (engine and vendor) its answers in the period came through, over the last four finished weeks. A route the canaries have marked degraded shows as **Paused** (`docs/local/location-canaries.md`).
 
 **Sources.** The domains cited most by located answers in the period, with how many of those answers name the subject.
+
+**Site readiness.** The subject's last complete site audit before the period ends, in its own section after the visibility figures, with a link to the public methodology page. The score never appears beside a mention rate or in key findings (ADR-32, ADR-34). It shows the flow, audit date, scorecard version, weight checked, and the block or cap when either applies. A prospect sees the top five scored fixes. A client sees the scores of up to 12 audits of the same flow, catalog version and scorecard version, and the problems fixed since the period began: the last comparable audit on or before its first day (or the first one inside it) compared with the latest, as the Site Audit page compares them. The section is left out until an audit completes.
 
 **Key findings** (prospect audits) are one line each from the sections above: the overall mention rate, the engines naming the subject most and least, the competitor most ahead of it in any area, the number of gap sources, and the wrong facts.
 
