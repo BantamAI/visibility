@@ -11,6 +11,7 @@ import { computeLocalMetrics, type LocalMetrics, type MetricRun } from "../local
 import { degradedRoutes, loadRouteWeeks } from "../location-canaries";
 import { addWeeks, weekStartOf } from "../location-canaries/weeks";
 import { areaCompetitors, type ReportLinkKind, runLocations, subjectServiceAreas } from "../schema";
+import { type ReportReadiness, reportReadiness } from "./readiness";
 import {
 	type AreaCompetition,
 	areaCompetition,
@@ -69,6 +70,8 @@ export interface LocalReport {
 	sources: TopSource[];
 	gaps: AreaGaps[];
 	facts: Pick<FactAccuracyReport, "source" | "answers" | "total"> & { mismatches: ReportMismatch[] };
+	/** The site readiness audit, scored apart from everything above; null before the first audit completes. */
+	readiness: ReportReadiness | null;
 	/** Only a client's report lists what was done; a prospect's is an audit before any work. */
 	actions: ReportAction[] | null;
 }
@@ -221,7 +224,7 @@ export async function localReport(subjectId: string, options: ReportOptions): Pr
 
 	const runs = areas.length === 0 ? [] : await loadMetricRuns(subjectId, window);
 	const namingRuns = new Set(runs.filter((run) => run.subject).map((run) => run.runId));
-	const [engines, maps, cited, gaps, claims, done] = await Promise.all([
+	const [engines, maps, cited, gaps, claims, done, site] = await Promise.all([
 		engineRows(subjectId, runs, window, now),
 		heatMaps(subjectId, window),
 		sources(
@@ -233,6 +236,7 @@ export async function localReport(subjectId: string, options: ReportOptions): Pr
 		areaGaps(subjectId, areas, window),
 		facts(subjectId, window),
 		options.kind === "client" ? actions(subjectId) : null,
+		reportReadiness(subjectId, options.kind, window),
 	]);
 
 	return {
@@ -249,6 +253,7 @@ export async function localReport(subjectId: string, options: ReportOptions): Pr
 		sources: cited,
 		gaps,
 		facts: claims,
+		readiness: site,
 		actions: done,
 	};
 }

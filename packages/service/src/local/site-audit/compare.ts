@@ -108,7 +108,8 @@ export interface AuditComparison {
 	diff: ResultsDiff | null;
 }
 
-async function storedResults(auditId: string): Promise<ComparedResult[]> {
+/** Every result an audit stored, keyed by page URL so two audits' pages can be matched. */
+export async function auditResults(auditId: string): Promise<ComparedResult[]> {
 	return db
 		.select({ checkId: siteAuditResults.checkId, pageUrl: siteAuditPages.url, status: siteAuditResults.status })
 		.from(siteAuditResults)
@@ -137,7 +138,7 @@ export async function compareWithPreviousAudit(auditId: string): Promise<AuditCo
 
 	const comparable = previous.catalogVersion === current.catalogVersion;
 	const sameScorecard = previous.scoredVersion === current.scoredVersion;
-	const diff = comparable ? diffResults(await storedResults(previous.id), await storedResults(current.id)) : null;
+	const diff = comparable ? diffResults(await auditResults(previous.id), await auditResults(current.id)) : null;
 	return {
 		previous: {
 			id: previous.id,

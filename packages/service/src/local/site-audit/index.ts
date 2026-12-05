@@ -28,6 +28,7 @@ export {
 } from "./catalog";
 export {
 	type AuditComparison,
+	auditResults,
 	type CheckChanges,
 	type ComparedResult,
 	compareWithPreviousAudit,
