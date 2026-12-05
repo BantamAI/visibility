@@ -100,13 +100,14 @@ export async function claimSiteAudit(auditId: string, now = new Date()): Promise
 	return audit ?? null;
 }
 
-export async function isAuditRunning(auditId: string): Promise<boolean> {
-	const [audit] = await db
-		.select({ status: siteAudits.status })
-		.from(siteAudits)
-		.where(eq(siteAudits.id, auditId))
-		.limit(1);
-	return audit?.status === "running";
+/** Records how many requests a running audit has made so far; false once it's no longer running. */
+export async function reportAuditProgress(auditId: string, requestsUsed: number): Promise<boolean> {
+	const running = await db
+		.update(siteAudits)
+		.set({ requestsUsed: sql`LEAST(${requestsUsed}, ${siteAudits.requestsLimit})` })
+		.where(and(eq(siteAudits.id, auditId), eq(siteAudits.status, "running")))
+		.returning({ id: siteAudits.id });
+	return running.length > 0;
 }
 
 export async function failSiteAudit(auditId: string, error: string, now = new Date()): Promise<boolean> {

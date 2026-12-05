@@ -27,6 +27,15 @@ export {
 	TIER_WEIGHT,
 } from "./catalog";
 export {
+	type AuditComparison,
+	type CheckChanges,
+	type ComparedResult,
+	compareWithPreviousAudit,
+	diffResults,
+	type ResultChange,
+	type ResultsDiff,
+} from "./compare";
+export {
 	QUICK_AUDIT_BUDGET,
 	RUN_SITE_AUDIT_QUEUE,
 	RUN_SITE_AUDIT_QUEUE_OPTIONS,
@@ -67,3 +76,11 @@ export {
 	type TierSubtotal,
 } from "./score";
 export { type CheckSource, SOURCES, type SourcePublisher } from "./sources";
+export {
+	type AuditCheck,
+	type AuditPageView,
+	type AuditResultView,
+	type SiteAuditView,
+	siteAuditPageView,
+	siteAuditView,
+} from "./view";

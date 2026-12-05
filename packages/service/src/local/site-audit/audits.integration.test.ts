@@ -19,11 +19,13 @@ import {
 	siteAuditFixes,
 } from "./audits";
 import { CATALOG_VERSION, CHECK_CATALOG } from "./catalog";
+import { compareWithPreviousAudit } from "./compare";
 import { SITE_AUDIT_LLM_EVENT, SITE_AUDIT_VENDOR_EVENT, STALE_AUDIT_MINUTES } from "./constants";
 import type { JudgeCall, JudgeOutput } from "./helpful-content/judge";
 import { RUBRIC_GROUP_IDS } from "./helpful-content/rubric";
 import { type AuditRunOptions, runSiteAudit } from "./run";
 import { CURRENT_SCORECARD, scoreAudit } from "./score";
+import { siteAuditPageView, siteAuditView } from "./view";
 
 const ORG = "site-audit-test-org";
 const A = "site-audit-test-a";
@@ -46,13 +48,16 @@ interface SiteOptions {
 	robots?: { status?: number; body?: string };
 	/** Every request but robots.txt gets this status, as a firewall answers. */
 	refuseWith?: number;
+	/** Read on every request, so a test can fix the site between audits: no noindex, and a mobile viewport. */
+	fixed?: boolean;
 }
 
 /**
  * A plumber's site with a sitemap of three pages, one of them marked noindex, and an emergency
  * page the sitemap leaves out.
  */
-async function serveSite({ delayMs = 0, robots, refuseWith }: SiteOptions = {}): Promise<Site> {
+async function serveSite(options: SiteOptions = {}): Promise<Site> {
+	const { delayMs = 0, robots, refuseWith } = options;
 	const requests: string[] = [];
 	let origin = "";
 	const server = http.createServer((req, res) => {
@@ -77,6 +82,11 @@ async function serveSite({ delayMs = 0, robots, refuseWith }: SiteOptions = {}):
 			},
 		};
 		const route = routes[path];
+		if (options.fixed && route && !route.type) {
+			route.body = route.body
+				.replace('<meta name="robots" content="noindex">', "")
+				.replace("</head>", '<meta name="viewport" content="width=device-width, initial-scale=1"></head>');
+		}
 		setTimeout(() => {
 			if (refuseWith && path !== "/robots.txt") {
 				res.writeHead(refuseWith, { "content-type": "text/html" }).end("<html><body>Access denied</body></html>");
@@ -229,6 +239,90 @@ describe("site audits", () => {
 		const firstOptional = fixes?.findIndex((fix) => fix.optional) ?? -1;
 		expect(fixes?.slice(firstOptional).every((fix) => fix.optional)).toBe(true);
 		expect(await withSubject(B, () => siteAuditFixes(queued.id))).toBeNull();
+	});
+
+	it("shows a complete audit's pages, page-by-check grid and evidence, with each check's sources", async () => {
+		const site = await serveSite();
+		await setWebsite(A, site.origin);
+		const queued = await request(A);
+		expect(await withSubject(A, () => siteAuditView(queued.id))).toBeNull();
+		await run(A, queued.id);
+
+		const view = await withSubject(A, () => siteAuditView(queued.id));
+		expect(view?.pages.map((p) => new URL(p.url).pathname)).toEqual(["/", "/drain-cleaning", "/water-heaters"]);
+		const tiers = view?.pageChecks.map((check) => check.tier) ?? [];
+		expect(tiers.indexOf("G1")).toBeLessThan(tiers.lastIndexOf("G2"));
+		const heaters = view?.pages.find((p) => p.url.endsWith("/water-heaters"));
+		expect(view?.grid).toContainEqual({ pageId: heaters?.id, checkId: "mobile-viewport", status: "fail" });
+		expect(view?.siteResults.find((result) => result.id === "noindex")).toMatchObject({
+			title: "Pages Not Hidden From Search",
+			tier: "G1",
+			status: "warn",
+			sources: CHECK_CATALOG.find((c) => c.id === "noindex")?.sources,
+		});
+		expect(view?.fixes).toEqual(await withSubject(A, () => siteAuditFixes(queued.id)));
+
+		const pageView = await withSubject(A, () => siteAuditPageView(queued.id, heaters?.id ?? ""));
+		expect(pageView?.page).toMatchObject({ url: heaters?.url, httpStatus: 200 });
+		const statuses = pageView?.results.map((result) => result.status) ?? [];
+		expect(statuses[0]).toBe("fail");
+		expect(statuses.indexOf("pass")).toBeGreaterThan(statuses.lastIndexOf("fail"));
+		expect(pageView?.results.find((result) => result.id === "mobile-viewport")).toMatchObject({
+			status: "fail",
+			fix: CHECK_CATALOG.find((c) => c.id === "mobile-viewport")?.fix,
+			evidence: { text: expect.any(String) },
+		});
+
+		expect(await withSubject(B, () => siteAuditView(queued.id))).toBeNull();
+		expect(await withSubject(B, () => siteAuditPageView(queued.id, heaters?.id ?? ""))).toBeNull();
+	});
+
+	it("compares an audit with the subject's last one, showing what was fixed", async () => {
+		const options: SiteOptions = {};
+		const site = await serveSite(options);
+		await setWebsite(A, site.origin);
+		const first = await request(A);
+		await run(A, first.id);
+		expect(await withSubject(A, () => compareWithPreviousAudit(first.id))).toBeNull();
+
+		options.fixed = true;
+		const second = await request(A);
+		await run(A, second.id);
+		const comparison = await withSubject(A, () => compareWithPreviousAudit(second.id));
+		const before = await audit(first.id);
+		const after = await audit(second.id);
+		expect(comparison).toMatchObject({
+			previous: { id: first.id, score: before?.score },
+			comparable: true,
+			scoreChange: (after?.score ?? 0) - (before?.score ?? 0),
+		});
+		expect(comparison?.scoreChange).toBeGreaterThan(0);
+		const fixed = new Map(comparison?.diff?.fixed.map((check) => [check.id, check.changes]));
+		expect(fixed.get("noindex")).toEqual([{ pageUrl: null, before: "warn", after: "pass" }]);
+		expect(
+			fixed
+				.get("mobile-viewport")
+				?.map((change) => new URL(change.pageUrl ?? "").pathname)
+				.sort(),
+		).toEqual(["/", "/drain-cleaning", "/water-heaters"]);
+		expect(comparison?.diff?.new.find((check) => check.id === "mobile-viewport")).toBeUndefined();
+		expect(await withSubject(B, () => compareWithPreviousAudit(second.id))).toBeNull();
+	});
+
+	it("records the requests a running audit has made, for its progress", async () => {
+		const site = await serveSite({ delayMs: 50 });
+		await setWebsite(A, site.origin);
+		const queued = await request(A);
+		const running = run(A, queued.id);
+		let seen = 0;
+		while (seen === 0) {
+			const current = await audit(queued.id);
+			if (current?.status === "running") seen = current.requestsUsed;
+			else if (current?.status !== "queued") break;
+			await new Promise((resolve) => setTimeout(resolve, 10));
+		}
+		expect(seen).toBeGreaterThan(0);
+		expect(await running).toBe("complete");
 	});
 
 	it("judges the homepage and a service page against the content rubric, recording what it cost", async () => {

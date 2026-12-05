@@ -24,8 +24,8 @@ import {
 	claimSiteAudit,
 	completeSiteAudit,
 	failSiteAudit,
-	isAuditRunning,
 	recordAuditSpend,
+	reportAuditProgress,
 } from "./audits";
 import { type AuditFlow, catalogCheck } from "./catalog";
 import { googlePageChecks } from "./checks";
@@ -140,6 +140,7 @@ async function auditWebsite(
 	vitals: VitalsContext,
 	local: LocalContext,
 	signal: AbortSignal,
+	progress: { requests: number },
 	options: AuditRunOptions,
 ): Promise<AuditRun> {
 	const fetchedAt = new Map<string, Date>();
@@ -151,7 +152,9 @@ async function auditWebsite(
 		signal,
 		allowPrivateNetwork: options.allowPrivateNetwork,
 		onProgress: (event) => {
-			if (event.type === "fetch" && !fetchedAt.has(event.url)) fetchedAt.set(event.url, new Date());
+			if (event.type !== "fetch") return;
+			progress.requests = event.requestsUsed;
+			if (!fetchedAt.has(event.url)) fetchedAt.set(event.url, new Date());
 		},
 	});
 
@@ -260,12 +263,13 @@ export async function runSiteAudit(auditId: string, options: AuditRunOptions = {
 	if (!audit) return null;
 
 	const controller = new AbortController();
+	const progress = { requests: 0 };
 	let polling = false;
 	const poll = setInterval(async () => {
 		if (polling) return;
 		polling = true;
 		try {
-			if (!(await isAuditRunning(auditId))) controller.abort();
+			if (!(await reportAuditProgress(auditId, progress.requests))) controller.abort();
 		} catch (error) {
 			console.error(`[site-audit] Couldn't check audit ${auditId} for a cancel:`, error);
 		} finally {
@@ -295,6 +299,7 @@ export async function runSiteAudit(auditId: string, options: AuditRunOptions = {
 			{ auditId, flow: audit.flow, crux },
 			{ auditId, subjectId: audit.subjectId, record, places, readFacts },
 			controller.signal,
+			progress,
 			options,
 		);
 		const score = await completeSiteAudit(auditId, run);

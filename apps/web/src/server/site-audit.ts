@@ -1,12 +1,18 @@
 import { createServerFn } from "@tanstack/react-start";
 import {
 	AuditInProgressError,
+	CAPPED_SCORE,
 	cancelSiteAudit,
+	catalogCheck,
+	compareWithPreviousAudit,
 	latestSiteAudit,
 	NoWebsiteError,
 	RUN_SITE_AUDIT_QUEUE,
 	RUN_SITE_AUDIT_QUEUE_OPTIONS,
 	requestQuickAudit,
+	siteAuditPageView,
+	siteAuditView,
+	TIER_WEIGHT,
 } from "@workspace/service/local/site-audit";
 import { withSubject } from "@workspace/service/local/tenancy";
 import { z } from "zod";
@@ -28,12 +34,19 @@ export const getLatestSiteAuditFn = createServerFn({ method: "GET" })
 			scoredVersion: audit.scoredVersion,
 			score: audit.score,
 			checkedShare: audit.checkedShare,
-			cap: audit.cap,
+			tierSubtotals: audit.tierSubtotals,
+			tierWeights: TIER_WEIGHT,
+			cap: audit.cap && {
+				reasons: audit.cap.reasons,
+				checks: audit.cap.checks.map((id) => catalogCheck(id)?.title ?? id),
+				score: CAPPED_SCORE,
+			},
 			blocked: audit.blocked,
 			blockedReason: audit.blockedReason,
 			error: audit.error,
 			pagesAudited: audit.pagesAudited,
 			requestsUsed: audit.requestsUsed,
+			requestsLimit: audit.requestsLimit,
 			costUsd: audit.costUsd,
 			createdAt: audit.createdAt.toISOString(),
 			startedAt: audit.startedAt?.toISOString() ?? null,
@@ -74,3 +87,31 @@ export const cancelSiteAuditFn = createServerFn({ method: "POST" })
 		await requireBrandSession(data.brandId);
 		await withSubject(data.brandId, () => cancelSiteAudit(data.auditId));
 	});
+
+export const getSiteAuditViewFn = createServerFn({ method: "GET" })
+	.validator(z.object({ brandId: z.string(), auditId: z.string().uuid() }))
+	.handler(async ({ data }) => {
+		await requireBrandSession(data.brandId);
+		return withSubject(data.brandId, () => siteAuditView(data.auditId));
+	});
+
+export const getSiteAuditPageFn = createServerFn({ method: "GET" })
+	.validator(z.object({ brandId: z.string(), auditId: z.string().uuid(), pageId: z.string().uuid() }))
+	.handler(async ({ data }) => {
+		await requireBrandSession(data.brandId);
+		return withSubject(data.brandId, () => siteAuditPageView(data.auditId, data.pageId));
+	});
+
+export const getSiteAuditComparisonFn = createServerFn({ method: "GET" })
+	.validator(z.object({ brandId: z.string(), auditId: z.string().uuid() }))
+	.handler(async ({ data }) => {
+		await requireBrandSession(data.brandId);
+		const comparison = await withSubject(data.brandId, () => compareWithPreviousAudit(data.auditId));
+		if (!comparison) return null;
+		return {
+			...comparison,
+			previous: { ...comparison.previous, completedAt: comparison.previous.completedAt.toISOString() },
+		};
+	});
+
+export type SiteAuditComparison = NonNullable<Awaited<ReturnType<typeof getSiteAuditComparisonFn>>>;
