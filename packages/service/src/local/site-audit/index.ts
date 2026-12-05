@@ -67,3 +67,11 @@ export {
 	type TierSubtotal,
 } from "./score";
 export { type CheckSource, SOURCES, type SourcePublisher } from "./sources";
+export {
+	type AuditCheck,
+	type AuditPageView,
+	type AuditResultView,
+	type SiteAuditView,
+	siteAuditPageView,
+	siteAuditView,
+} from "./view";

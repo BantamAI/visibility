@@ -24,6 +24,7 @@ import type { JudgeCall, JudgeOutput } from "./helpful-content/judge";
 import { RUBRIC_GROUP_IDS } from "./helpful-content/rubric";
 import { type AuditRunOptions, runSiteAudit } from "./run";
 import { CURRENT_SCORECARD, scoreAudit } from "./score";
+import { siteAuditPageView, siteAuditView } from "./view";
 
 const ORG = "site-audit-test-org";
 const A = "site-audit-test-a";
@@ -229,6 +230,58 @@ describe("site audits", () => {
 		const firstOptional = fixes?.findIndex((fix) => fix.optional) ?? -1;
 		expect(fixes?.slice(firstOptional).every((fix) => fix.optional)).toBe(true);
 		expect(await withSubject(B, () => siteAuditFixes(queued.id))).toBeNull();
+	});
+
+	it("shows a complete audit's pages, page-by-check grid and evidence, with each check's sources", async () => {
+		const site = await serveSite();
+		await setWebsite(A, site.origin);
+		const queued = await request(A);
+		expect(await withSubject(A, () => siteAuditView(queued.id))).toBeNull();
+		await run(A, queued.id);
+
+		const view = await withSubject(A, () => siteAuditView(queued.id));
+		expect(view?.pages.map((p) => new URL(p.url).pathname)).toEqual(["/", "/drain-cleaning", "/water-heaters"]);
+		const tiers = view?.pageChecks.map((check) => check.tier) ?? [];
+		expect(tiers.indexOf("G1")).toBeLessThan(tiers.lastIndexOf("G2"));
+		const heaters = view?.pages.find((p) => p.url.endsWith("/water-heaters"));
+		expect(view?.grid).toContainEqual({ pageId: heaters?.id, checkId: "mobile-viewport", status: "fail" });
+		expect(view?.siteResults.find((result) => result.id === "noindex")).toMatchObject({
+			title: "Pages Not Hidden From Search",
+			tier: "G1",
+			status: "warn",
+			sources: CHECK_CATALOG.find((c) => c.id === "noindex")?.sources,
+		});
+		expect(view?.fixes).toEqual(await withSubject(A, () => siteAuditFixes(queued.id)));
+
+		const pageView = await withSubject(A, () => siteAuditPageView(queued.id, heaters?.id ?? ""));
+		expect(pageView?.page).toMatchObject({ url: heaters?.url, httpStatus: 200 });
+		const statuses = pageView?.results.map((result) => result.status) ?? [];
+		expect(statuses[0]).toBe("fail");
+		expect(statuses.indexOf("pass")).toBeGreaterThan(statuses.lastIndexOf("fail"));
+		expect(pageView?.results.find((result) => result.id === "mobile-viewport")).toMatchObject({
+			status: "fail",
+			fix: CHECK_CATALOG.find((c) => c.id === "mobile-viewport")?.fix,
+			evidence: { text: expect.any(String) },
+		});
+
+		expect(await withSubject(B, () => siteAuditView(queued.id))).toBeNull();
+		expect(await withSubject(B, () => siteAuditPageView(queued.id, heaters?.id ?? ""))).toBeNull();
+	});
+
+	it("records the requests a running audit has made, for its progress", async () => {
+		const site = await serveSite({ delayMs: 50 });
+		await setWebsite(A, site.origin);
+		const queued = await request(A);
+		const running = run(A, queued.id);
+		let seen = 0;
+		while (seen === 0) {
+			const current = await audit(queued.id);
+			if (current?.status === "running") seen = current.requestsUsed;
+			else if (current?.status !== "queued") break;
+			await new Promise((resolve) => setTimeout(resolve, 10));
+		}
+		expect(seen).toBeGreaterThan(0);
+		expect(await running).toBe("complete");
 	});
 
 	it("judges the homepage and a service page against the content rubric, recording what it cost", async () => {
