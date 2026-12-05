@@ -25,6 +25,8 @@ const FINGERPRINTS: Record<number, string> = {
 	2: "525474caabe3ff94",
 	// The helpful-content judge started reporting; content-organization is parked until its judge meets the eval bar.
 	3: "a6603d70fa422b7b",
+	// Same scoring fields: core-web-vitals started reporting CrUX field data.
+	4: "a6603d70fa422b7b",
 };
 
 function fingerprint(catalog: readonly CatalogCheck[]): string {

@@ -1197,6 +1197,19 @@ export interface SiteAuditEvidence {
 	/** The model and prompt behind an LLM-judged result, and what judging the page cost. */
 	judge?: { model: string; promptVersion: string; pageCostUsd: number };
 	verdicts?: SiteAuditVerdict[];
+	/** The CrUX record a Core Web Vitals result read. */
+	fieldData?: SiteAuditFieldData;
+}
+
+export interface SiteAuditFieldData {
+	scope: "origin" | "url";
+	key: string;
+	formFactor: "PHONE" | "ALL";
+	lcpMs: number | null;
+	inpMs: number | null;
+	cls: number | null;
+	firstDate: string;
+	lastDate: string;
 }
 
 /** One check's result in an audit: for one page, or for the whole site when `page_id` is null. */
