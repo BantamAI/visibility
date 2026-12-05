@@ -60,6 +60,14 @@ Staff start a full audit from the same page, and set the subject's page limit un
 - Every URL found ends fetched or skipped with a reason: `non-html` (by extension, before fetching, or by content type), `robots`, `translation` or `boilerplate` (left when the page limit ran out), `page-limit`, `budget`, `crawl-delay` or `host-stopped`. The crawl records at most ten URLs per page of the limit.
 - A site that blocks the first job's audit isn't crawled, and the audit completes as blocked.
 
+### Monthly full audits
+
+Staff turn on Run Every Month under Settings → Site Audit (`site_audit_settings.monthly_full_audit`). The hourly `start-scheduled-site-audits` job queues a full audit, with trigger `schedule`, for each subject that has it on and whose last full audit was queued, run or completed 30 days or more ago. A full audit started by hand counts, so it pushes the next one back. An audit that failed or was cancelled holds the next try back for 24 hours. A subject that's paused, has no website or already has an audit running is skipped until a later hour.
+
+The audit spends from the run planner's monthly budget (`docs/local/run-planner.md`). It's budgeted at the full flow's $3 LLM target, or at what the subject's last full audit cost when that was more. Monthly audits can't be turned on, and a due audit isn't started, while the budget can't cover it alongside the enabled run schedule. A held-back audit is logged and sent to Sentry with the reason.
+
+The Site Audit page compares each audit with the subject's last complete audit of the same flow, so a monthly audit shows what was fixed, what's new and what's still open since the one before.
+
 ## Sources
 
 Sources live in `sources.ts`, each with the date someone last read the page and confirmed it still says what the checks rely on. A G1 or G2 check needs at least one Google source, and an E check a Google or answer-engine source. The unit tests fail when a scored check has no such source, or when one of its sources was last verified more than 180 days ago, and print a warning after 90. To clear either, re-read the page, update the check if Google changed its guidance, and set `verified` to the day you checked.
