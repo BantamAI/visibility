@@ -1,28 +1,18 @@
 #!/usr/bin/env tsx
 /**
- * Scores a helpful-content judge run against the labelled pages in evals/site-audit/helpful-content/
- * and prints the result as Markdown for the PR. Exits non-zero when the judge misses the bar.
+ * Scores the saved runs of the current helpful-content judge against the labelled pages in
+ * evals/site-audit/helpful-content/ and prints the report as Markdown for the PR, without calling
+ * the model. Exits non-zero when a check's judge hasn't met the bar. Run the judge itself with
+ * `pnpm judge:helpful-content`.
  *
  * Usage:
  *   cd packages/service
- *   pnpm eval:helpful-content <judge-run.json>
- *
- * A judge run is `{ "judge": { "model", "promptVersion" }, "verdicts": { "<page id>": { "<group>": "pass" | "warn" | "fail" } } }`.
+ *   pnpm eval:helpful-content
  */
-import { readFileSync } from "node:fs";
-import {
-	formatAgreementReport,
-	judgeRunSchema,
-	measureAgreement,
-} from "../src/local/site-audit/helpful-content/agreement";
-import { missingPageFiles, readEvalSet } from "../src/local/site-audit/helpful-content/eval-files";
+import { evalStatus, formatEvalReport } from "../src/local/site-audit/helpful-content/agreement";
+import { missingPageFiles, readEvalSet, readJudgeEval } from "../src/local/site-audit/helpful-content/eval-files";
 import { reviewEvalSet } from "../src/local/site-audit/helpful-content/eval-set";
-
-const runPath = process.argv[2];
-if (!runPath) {
-	console.error("Usage: eval-helpful-content <judge-run.json>");
-	process.exit(2);
-}
+import { HELPFUL_CONTENT_JUDGE } from "../src/local/site-audit/helpful-content/judge";
 
 const set = readEvalSet();
 const review = reviewEvalSet(set);
@@ -33,7 +23,10 @@ if (errors.length) {
 	process.exit(2);
 }
 
-const run = judgeRunSchema.parse(JSON.parse(readFileSync(runPath, "utf8")));
-const report = measureAgreement(set, run);
-console.log(formatAgreementReport(report, run));
-process.exit(report.meetsBar ? 0 : 1);
+const saved = readJudgeEval(HELPFUL_CONTENT_JUDGE);
+if (saved.runs.length === 0) {
+	console.error(`No saved runs of ${HELPFUL_CONTENT_JUDGE.model}, prompt ${HELPFUL_CONTENT_JUDGE.promptVersion}.`);
+	process.exit(1);
+}
+console.log(formatEvalReport(set, saved));
+process.exit(evalStatus(set, saved).every((check) => check.meetsBar) ? 0 : 1);
