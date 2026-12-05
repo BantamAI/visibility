@@ -43,7 +43,7 @@ const page = (title: string, body: string, head = "") =>
 interface SiteOptions {
 	delayMs?: number;
 	robots?: { status?: number; body?: string };
-	/** Every request gets this status, as a firewall answers. */
+	/** Every request but robots.txt gets this status, as a firewall answers. */
 	refuseWith?: number;
 }
 
@@ -77,7 +77,7 @@ async function serveSite({ delayMs = 0, robots, refuseWith }: SiteOptions = {}):
 		};
 		const route = routes[path];
 		setTimeout(() => {
-			if (refuseWith) {
+			if (refuseWith && path !== "/robots.txt") {
 				res.writeHead(refuseWith, { "content-type": "text/html" }).end("<html><body>Access denied</body></html>");
 				return;
 			}
@@ -444,8 +444,13 @@ describe("site audits", () => {
 			reason: /robots\.txt answered HTTP 503/,
 		},
 		{
-			name: "a firewall refuses every request",
+			name: "a firewall refuses every page but robots.txt",
 			site: { refuseWith: 403 },
+			reason: /refused the audit's requests \(HTTP 403\)/,
+		},
+		{
+			name: "a firewall refuses every request",
+			site: { refuseWith: 403, robots: { status: 403 } },
 			reason: /refused the audit's requests \(HTTP 403\)/,
 		},
 	])("scores a site that blocks the audit, saying why, when $name", async ({ site: options, reason }) => {

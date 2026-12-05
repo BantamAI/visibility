@@ -121,12 +121,13 @@ export function blockedReason(site: SiteArtifacts, hostStopped: boolean, robotsT
 	if (home?.kind === "skipped" && home.reason === "crawl-delay") {
 		return "robots.txt asks crawlers to wait more than 10 seconds between requests.";
 	}
-	if (!hostStopped) return null;
-	if (isResponse(home) && home.status === 403) {
-		return "The site refused the audit's requests (HTTP 403), as a firewall or bot protection does.";
+	// A firewall can refuse every page yet serve robots.txt, whose answers keep the host from being stopped.
+	if (isResponse(home) && (home.status === 401 || home.status === 403)) {
+		return `The site refused the audit's requests (HTTP ${home.status}), as a firewall or bot protection does.`;
 	}
 	if (isResponse(home) && home.status === 429) {
-		return "The site rate-limited the audit (HTTP 429) for longer than it waits.";
+		return "The site rate-limited the audit (HTTP 429) on its homepage.";
 	}
+	if (!hostStopped) return null;
 	return "The site stopped answering the audit part-way through, after repeated refusals or errors.";
 }
