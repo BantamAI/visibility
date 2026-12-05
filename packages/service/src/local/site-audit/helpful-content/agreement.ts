@@ -18,6 +18,32 @@ export const judgeRunSchema = z.object({
 });
 export type JudgeRun = z.infer<typeof judgeRunSchema>;
 
+/** A check is scored only once every saved run of its judge meets the bar, and there are at least this many. */
+export const MIN_EVAL_RUNS = 2;
+
+const savedVerdictSchema = z.object({
+	label: z.enum(RUBRIC_LABELS),
+	question: z.string().nullable(),
+	quotes: z.array(z.string()),
+	reason: z.string(),
+});
+
+const savedRunSchema = z.object({
+	ranAt: z.string(),
+	costUsd: z.number(),
+	verdicts: judgeRunSchema.shape.verdicts,
+	/** The reasons behind each verdict, for reviewing disagreements. */
+	details: z.record(z.string(), z.partialRecord(z.enum(RUBRIC_GROUP_IDS), savedVerdictSchema)),
+});
+export type SavedRun = z.infer<typeof savedRunSchema>;
+
+/** Every run of one judge over the eval set, as `judge:helpful-content` saves them. */
+export const judgeEvalSchema = z.object({
+	judge: judgeRunSchema.shape.judge,
+	runs: z.array(savedRunSchema),
+});
+export type JudgeEval = z.infer<typeof judgeEvalSchema>;
+
 export interface LabelPair {
 	pageId: string;
 	group: RubricGroupId;
@@ -106,12 +132,64 @@ export function measureAgreement(set: EvalSet, run: JudgeRun): AgreementReport {
 	};
 }
 
+export interface CheckEvalStatus {
+	check: RubricGroup["check"];
+	/** Agreement on each saved run, oldest first. */
+	agreements: number[];
+	meetsBar: boolean;
+}
+
+/**
+ * Whether each check's judge has met the bar on every saved run, with a verdict for every label, and
+ * been run at least `MIN_EVAL_RUNS` times. A judge's verdicts vary from run to run, so one lucky run
+ * isn't enough.
+ */
+export function evalStatus(set: EvalSet, saved: JudgeEval): CheckEvalStatus[] {
+	const reports = saved.runs.map((run) => measureAgreement(set, { judge: saved.judge, verdicts: run.verdicts }));
+	return [...new Set(RUBRIC_GROUPS.map((group) => group.check))].map((check) => {
+		const ids = new Set(groupsFor(check).map((group) => group.id));
+		const own = reports.map((report) => report.checks.find((entry) => entry.check === check) as CheckAgreement);
+		const complete = reports.every((report) => !report.missing.some((item) => ids.has(item.group)));
+		return {
+			check,
+			agreements: own.map((entry) => entry.agreement),
+			meetsBar: saved.runs.length >= MIN_EVAL_RUNS && complete && own.every((entry) => entry.meetsBar),
+		};
+	});
+}
+
 const percent = (share: number) => `${(share * 100).toFixed(1)}%`;
 
-/** Markdown for the PR that changes the judge's prompt or model. */
+/** Markdown for the PR that changes the judge's prompt or model: every run's agreement, then the latest run in detail. */
+export function formatEvalReport(set: EvalSet, saved: JudgeEval): string {
+	const status = evalStatus(set, saved);
+	const latest = saved.runs.at(-1);
+	const runs = saved.runs.map((_, index) => `Run ${index + 1}`);
+	const lines = [
+		`### Helpful-content eval: \`${saved.judge.model}\`, prompt \`${saved.judge.promptVersion}\``,
+		"",
+		`A check is scored once every run meets the bar (${percent(AGREEMENT_BAR)} agreement on pass versus not pass, and no pass where a person said fail) and it has at least ${MIN_EVAL_RUNS} runs.`,
+		"",
+		`| Check | ${runs.join(" | ")} | Scored |`,
+		`|---|${runs.map(() => "---|").join("")}---|`,
+		...status.map(
+			(entry) =>
+				`| \`${entry.check}\` | ${entry.agreements.map(percent).join(" | ")} | ${entry.meetsBar ? "Yes" : "No"} |`,
+		),
+		"",
+		`Cost per run: ${saved.runs.map((run) => `$${run.costUsd.toFixed(2)}`).join(", ")}.`,
+	];
+	if (latest) {
+		const run = { judge: saved.judge, verdicts: latest.verdicts };
+		lines.push("", "#### Latest Run", "", formatAgreementReport(measureAgreement(set, run), run));
+	}
+	return lines.join("\n");
+}
+
+/** Markdown for one judge run. */
 export function formatAgreementReport(report: AgreementReport, run: JudgeRun): string {
 	const lines = [
-		`### Helpful-content eval: ${report.meetsBar ? "meets the bar" : "misses the bar"}`,
+		`Judge run: ${report.meetsBar ? "meets the bar" : "misses the bar"}.`,
 		"",
 		`Judge: \`${run.judge.model}\`, prompt \`${run.judge.promptVersion}\`. Bar: ${percent(AGREEMENT_BAR)} agreement on pass versus not pass for each check, and no pass where a person said fail.`,
 		"",

@@ -1,5 +1,12 @@
 import { describe, expect, it } from "vitest";
-import { formatAgreementReport, type JudgeRun, measureAgreement } from "./agreement";
+import {
+	evalStatus,
+	formatAgreementReport,
+	type JudgeEval,
+	type JudgeRun,
+	MIN_EVAL_RUNS,
+	measureAgreement,
+} from "./agreement";
 import type { EvalPage, EvalSet } from "./eval-set";
 import { RUBRIC_GROUP_IDS, type RubricGroupId, type RubricLabel } from "./rubric";
 
@@ -111,5 +118,40 @@ describe("formatAgreementReport", () => {
 		expect(markdown).toContain("misses the bar");
 		expect(markdown).toContain("`test-model`");
 		expect(markdown).toContain("| thin-city | expertise | fail | pass | fail because reasons |");
+	});
+});
+
+describe("evalStatus", () => {
+	const set: EvalSet = { pages: [...pages(9, all("pass")), page("bad", all("fail"))] };
+	const exact = Object.fromEntries(set.pages.map((p) => [p.id, all(p.id === "bad" ? "fail" : "pass")]));
+	const saved = (...verdicts: JudgeRun["verdicts"][]): JudgeEval => ({
+		judge: { model: "test-model", promptVersion: "1" },
+		runs: verdicts.map((v) => ({ ranAt: "2026-12-04T00:00:00Z", costUsd: 0.7, verdicts: v, details: {} })),
+	});
+	const scored = (status: ReturnType<typeof evalStatus>) => status.filter((s) => s.meetsBar).map((s) => s.check);
+
+	it(`scores a check once every one of at least ${MIN_EVAL_RUNS} runs meets the bar`, () => {
+		expect(scored(evalStatus(set, saved(exact)))).toEqual([]);
+		expect(scored(evalStatus(set, saved(exact, exact)))).toEqual(["helpful-content", "content-organization"]);
+	});
+
+	it("holds back only the check whose judge missed the bar on one run", () => {
+		const unlucky = Object.fromEntries(
+			Object.entries(exact).map(([id, labels], i): [string, Labels] => [
+				id,
+				{ ...labels, organization: i < 3 ? "warn" : labels.organization },
+			]),
+		);
+
+		const status = evalStatus(set, saved(exact, unlucky));
+
+		expect(scored(status)).toEqual(["helpful-content"]);
+		expect(status.find((s) => s.check === "content-organization")?.agreements).toEqual([1, 0.7]);
+	});
+
+	it("holds back a check when a run has no verdict for one of its labels", () => {
+		const { bad: _, ...partial } = exact;
+
+		expect(scored(evalStatus(set, saved(exact, partial)))).toEqual([]);
 	});
 });

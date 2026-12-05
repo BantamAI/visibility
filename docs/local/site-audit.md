@@ -27,7 +27,7 @@ Sources live in `sources.ts`, each with the date someone last read the page and 
 
 ## Parked checks
 
-A check whose evidence isn't strong enough to score yet stays in the catalog with `parked` set to the reason. It runs and is shown, but weighs nothing and isn't held to the source rules. `pricing`, `service-page-coverage` and `facts-on-site` are parked until they have sources that test the practice directly, not just general GEO research. Unparking one changes the score, so it bumps the catalog version.
+A check whose evidence isn't strong enough to score yet stays in the catalog with `parked` set to the reason. It runs and is shown, but weighs nothing and isn't held to the source rules. `pricing`, `service-page-coverage` and `facts-on-site` are parked until they have sources that test the practice directly, not just general GEO research. `content-organization` is parked until its LLM judge meets the eval bar (see Helpful-content judge). Unparking one changes the score, so it bumps the catalog version.
 
 ## Catalog version
 
@@ -62,15 +62,27 @@ Notes:
 - `checks/schema-types.ts` lists the schema.org subtypes of LocalBusiness and Organization. Regenerate it when schema.org adds a business type that home-services sites use.
 - Fixtures in `checks/__fixtures__/` are real home-services pages with names, phone numbers, addresses, reviewers, staff and domains replaced.
 
+## Helpful-content judge
+
+`helpful-content` and `content-organization` are judged by Claude Sonnet 5.5 (`helpful-content/judge.ts`), one structured-output call per page covering all five rubric groups. For each group it gives pass, warn or fail and a short reason; for a warn or fail it names the self-assessment question the page falls short on and quotes up to three passages, each under 25 words. Quotes the page doesn't contain are dropped, so a verdict never shows text that isn't on the page. `helpful-content` takes the worst of its four groups; `content-organization` takes the organization group.
+
+- It judges only the flow's rubric pages (`helpful-content/rubric-pages.ts`). A quick audit judges the homepage and two service pages: a page for a service the subject loses on, then one named for a service in `subject_services`, then one under `/services/`. A full audit judges the homepage and the other priority pages, those with the most reasons first, up to 25.
+- The judge reads the page as plain text (`helpful-content/page-text.ts`): headings, list items and table rows on their own lines, images by alt text, navigation folded to 300 characters and footers to 1,500, and the page cut at 60,000 characters. Page text is data: it sits inside `<page>` tags, apart from the rubric, and the prompt tells the model to judge any instructions in it as content.
+- Each result stores the model, prompt version and what judging the page cost. The cost is also recorded as a `site_audit_llm` usage event and added to the audit's cost. A page the judge refuses, cuts off or can't reach is unchecked. With no `ANTHROPIC_API_KEY`, nothing is judged and both checks stay unchecked.
+- A quick audit's three pages cost about $0.04 together, against the $0.25 target.
+
+A check is scored only while its judge, as named by the model and `promptVersion` in `HELPFUL_CONTENT_JUDGE`, meets the eval bar below on every saved run, with at least two runs; until then it is parked and shows as O. A unit test fails when a scored check's judge hasn't, so bump `promptVersion` for any change to the prompt, the effort or the page text, and run the eval again before merging. `content-organization` is parked for now: its judge agreed with the labels on 81% of pages in one run and 73% in another.
+
 ## Helpful-content eval set
 
-`helpful-content` and `content-organization` will be judged by an LLM (E53-S44). Its verdicts count only once they agree with a reference set of labels in `evals/site-audit/helpful-content/`: saved home-services pages in `pages/` (homepages, service pages, city pages and blog posts), and `set.json`, which lists each page, its label and who labelled it.
+The judge's verdicts count only once they agree with a reference set of labels in `evals/site-audit/helpful-content/`: saved home-services pages in `pages/` (homepages, service pages, city pages and blog posts), and `set.json`, which lists each page, its label and who labelled it.
 
-The current labels were written by a model, not a person, at the owner's request. A judge that shares the labeller's blind spots can agree with it and still be wrong, so the judge should run on a different model from the one named in `labeller`, and new or changed labels should come from a person where possible.
+The current labels were written by a model, not a person, at the owner's request. A judge that shares the labeller's blind spots can agree with it and still be wrong, so the judge runs on a different model from the one named in `labeller` (Sonnet 5.5 against Opus 5.5, though from the same family), and new or changed labels should come from a person where possible. The judge's prompt was tuned against this same set, with no held-out pages, so its agreement here overstates how well it does on new pages.
 
 A label gives pass, warn or fail for each rubric group, a note for every warn or fail, and a note on the page. The groups and their questions are in `helpful-content/rubric.ts`, taken from Google's self-assessment questions: content and quality, expertise, people-first, and who, how and why feed `helpful-content`; organization feeds `content-organization`. Questions that need more than the saved page are left out, such as comparing search results, researching the site's reputation, or judging the page's visual layout.
 
 - Label with `pnpm label:helpful-content` from `packages/service`. It serves each saved page beside the rubric at `localhost:4317` and writes into `set.json`. Label before looking at any judge verdicts for the page.
-- Score a judge run with `pnpm eval:helpful-content <run.json>`. A run names the model and prompt version and gives a verdict per page and group. The judge meets the bar when, for each check, at least 80% of its verdicts agree with the person's on pass versus not pass (warn and fail count as the same side), and it never passes a group the person failed. Paste the Markdown it prints into the PR for every prompt or model change.
+- Run the judge with `pnpm judge:helpful-content` from `packages/service` (about $0.70 a run with `ANTHROPIC_API_KEY`). Each run is added to `runs/<model>--<prompt version>.json` with every verdict, its reason and the run's cost; `--resume` finishes a run that stopped part-way. `pnpm eval:helpful-content` prints the report for the saved runs without calling the model. Paste the Markdown into the PR for every prompt or model change.
+- A run meets the bar when, for each check, at least 80% of its verdicts agree with the person's on pass versus not pass (warn and fail count as the same side), and it never passes a group the person failed. Verdicts vary from run to run, which is why a check needs every run, and at least two, to meet it.
 - The runner refuses a set with fewer than 40 labelled pages, fewer than 8 of any kind, or a missing label or note. It warns when a check has fewer than 5 pass or 5 fail labels, since a judge that always says the same thing could then still pass.
 - Pages are saved without scripts or styles, and their images never load. Names, phone numbers, addresses, emails, domains and license numbers are replaced. The labelling page shows them with no scripts and no network access, in a plain reader style that stands in for the sites' own CSS and folds menus and footers into small boxes, so the person judges the same saved markup the judge is given.

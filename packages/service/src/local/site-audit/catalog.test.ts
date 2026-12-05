@@ -8,7 +8,10 @@ import {
 	understandChecks,
 } from "@workspace/site-audit";
 import { describe, expect, it } from "vitest";
-import { CATALOG_VERSION, type CatalogCheck, CHECK_CATALOG } from "./catalog";
+import { CATALOG_VERSION, type CatalogCheck, CHECK_CATALOG, catalogCheck, isScored } from "./catalog";
+import { evalStatus } from "./helpful-content/agreement";
+import { readEvalSet, readJudgeEval } from "./helpful-content/eval-files";
+import { HELPFUL_CONTENT_JUDGE } from "./helpful-content/judge";
 import { reviewCatalog, SOURCE_AGING_DAYS } from "./review";
 import type { CheckSource } from "./sources";
 
@@ -20,6 +23,8 @@ const FINGERPRINTS: Record<number, string> = {
 	1: "525474caabe3ff94",
 	// Same scoring fields: the per-page Google checks started reporting results.
 	2: "525474caabe3ff94",
+	// The helpful-content judge started reporting; content-organization is parked until its judge meets the eval bar.
+	3: "a6603d70fa422b7b",
 };
 
 function fingerprint(catalog: readonly CatalogCheck[]): string {
@@ -78,6 +83,17 @@ describe("check catalog", () => {
 		}
 		expect(review.unsourced).toEqual([]);
 		expect(review.stale).toEqual([]);
+	});
+
+	it("scores a check judged by an LLM only once its judge has met the eval bar", () => {
+		const judge = HELPFUL_CONTENT_JUDGE;
+		for (const status of evalStatus(readEvalSet(), readJudgeEval(judge))) {
+			if (!isScored(catalogCheck(status.check) as CatalogCheck)) continue;
+			expect(
+				status.meetsBar,
+				`${status.check} is scored, but ${judge.model} with prompt ${judge.promptVersion} hasn't met the eval bar on enough runs: run pnpm judge:helpful-content, or park the check`,
+			).toBe(true);
+		}
 	});
 
 	it("bumps the catalog version when scoring changes", () => {

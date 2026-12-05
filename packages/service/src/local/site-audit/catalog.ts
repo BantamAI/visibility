@@ -1,7 +1,7 @@
 import { type CheckSource, SOURCES } from "./sources";
 
 /** Bump on any change to a check's tier, weight, scope, flows or logic, so scores from different versions are never mixed. */
-export const CATALOG_VERSION = 2;
+export const CATALOG_VERSION = 3;
 
 export type CheckTier = "G1" | "G2" | "E" | "I" | "O";
 export type CheckScope = "site" | "page";
@@ -36,6 +36,9 @@ const check = (spec: CheckSpec): CatalogCheck => ({ ...spec, weight: spec.parked
 
 const NEEDS_BETTER_SOURCES =
 	"Its sources are general GEO research, not tests of this practice. Scored once it has direct evidence.";
+
+const JUDGE_BELOW_BAR =
+	"Judged by an LLM that hasn't yet agreed with the helpful-content eval labels on every run. Scored once it does.";
 
 const S = SOURCES;
 const AI_CRAWLER_DOCS = [S.openaiCrawlers, S.anthropicCrawlers, S.perplexityCrawlers];
@@ -609,6 +612,7 @@ const NEW_CHECKS: CatalogCheck[] = [
 		effort: "M",
 		fix: "Put the main answer near the top and break the rest into sections with clear, descriptive headings.",
 		sources: [S.aiOptimizationGuide, S.helpfulContent],
+		parked: JUDGE_BELOW_BAR,
 	}),
 	check({
 		id: "service-page-coverage",

@@ -8,6 +8,7 @@
 		"check-types": "tsc --noEmit",
 		"check:tenant-catalog": "node scripts/check-tenant-catalog.mjs",
 		"eval:helpful-content": "tsx scripts/eval-helpful-content.ts",
+		"judge:helpful-content": "tsx --env-file-if-exists=../../.env scripts/judge-helpful-content.ts",
 		"label:helpful-content": "tsx scripts/label-helpful-content.ts",
 		"load:reference-places": "tsx scripts/load-reference-places.ts",
 		"load:reference-zctas": "tsx scripts/load-reference-zctas.ts",
@@ -46,6 +47,7 @@
 		"./providers/places": "./src/providers/places/index.ts"
 	},
 	"dependencies": {
+		"@anthropic-ai/sdk": "catalog:",
 		"@workspace/lib": "workspace:*",
 		"@workspace/site-audit": "workspace:*",
 		"drizzle-orm": "catalog:",

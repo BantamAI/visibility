@@ -1,0 +1,33 @@
+{
+	"model": "claude-sonnet-5-5",
+	"id": "msg_fixture",
+	"type": "message",
+	"role": "assistant",
+	"content": [
+		{
+			"type": "text",
+			"text": "{\"content-quality\":{\"reason\":\"The page is thin and generic. It offers a useful estimate-comparison checklist, but the Meridian comprehensive plan filler adds nothing practical, and there are no specifics on materials, costs, timelines or process.\",\"label\":\"warn\",\"question\":3,\"quotes\":[\"Meridian’s comprehensive plan describes a mix of housing types and densities, from lower-density homes to townhouses, condominiums, and apartments.\",\"Yellowbirch Roofing & Construction is proud to be a locally owned business based in Meridian, ID.\"]},\"expertise\":{\"reason\":\"A checkable licence number (RCE-37075) appears in the footer and the advice is sensible. However, no named people, project evidence or experience are shown, and the page says little that demonstrates roofing expertise.\",\"label\":\"warn\",\"question\":1,\"quotes\":[\"Locally owned since 2018\"]},\"people-first\":{\"reason\":\"The inspection-prep and estimate-comparison tips help a homeowner, but the page doesn't cover pricing, materials, timelines or what an inspection involves. The city-plan filler and service-area list point to a search-oriented template, so readers would likely search elsewhere.\",\"label\":\"warn\",\"question\":3,\"quotes\":[\"That variety is a reminder that roof scope should be based on the actual building and roofing system, not a one-size-fits-all neighborhood assumption.\"]},\"who-how-why\":{\"reason\":\"No people are named, but the footer shows a contractor licence number (RCE-37075), a credential a reader could check, plus a mailing address. That is enough for a business homepage.\",\"label\":\"pass\",\"question\":null,\"quotes\":[]},\"organization\":{\"reason\":\"There is a single descriptive H1 and logical H2 sections (estimate comparison, inspection, FAQs, service areas) with content under each. It reads clearly from top to bottom.\",\"label\":\"pass\",\"question\":null,\"quotes\":[]}}"
+		}
+	],
+	"container": null,
+	"stop_reason": "end_turn",
+	"stop_sequence": null,
+	"stop_details": null,
+	"usage": {
+		"input_tokens": 1359,
+		"cache_creation_input_tokens": 0,
+		"cache_read_input_tokens": 2806,
+		"cache_creation": {
+			"ephemeral_5m_input_tokens": 0,
+			"ephemeral_1h_input_tokens": 0
+		},
+		"output_tokens": 631,
+		"output_tokens_details": {
+			"thinking_tokens": 0
+		},
+		"service_tier": "standard",
+		"inference_geo": "global",
+		"speed": "standard"
+	},
+	"diagnostics": null
+}
