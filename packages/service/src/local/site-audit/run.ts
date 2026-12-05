@@ -29,7 +29,7 @@ import {
 } from "./audits";
 import { type AuditFlow, catalogCheck } from "./catalog";
 import { googlePageChecks } from "./checks";
-import { CANCEL_POLL_MS } from "./constants";
+import { CANCEL_POLL_MS, QUICK_AUDIT_BUDGET } from "./constants";
 import { coreWebVitalsResults } from "./core-web-vitals";
 import { judgeRubricPages, type RubricPage } from "./helpful-content/audit";
 import { anthropicJudgeCall, type JudgeCall } from "./helpful-content/judge";
@@ -134,7 +134,7 @@ async function readVitals(
 
 async function auditWebsite(
 	website: string,
-	budget: { requests: number; pages: number },
+	budget: { requests: number; pages: number; fetchUntil?: number },
 	cited: CitedUrl[],
 	rubric: RubricContext,
 	vitals: VitalsContext,
@@ -145,6 +145,7 @@ async function auditWebsite(
 	const fetchedAt = new Map<string, Date>();
 	const fetcher = new Fetcher({
 		requestLimit: budget.requests,
+		fetchUntil: budget.fetchUntil,
 		delayMs: options.delayMs ?? 1000,
 		userAgent: DEFAULT_USER_AGENT,
 		signal,
@@ -284,7 +285,11 @@ export async function runSiteAudit(auditId: string, options: AuditRunOptions = {
 		]);
 		const run = await auditWebsite(
 			audit.website,
-			{ requests: audit.requestsLimit, pages: audit.pagesPlanned },
+			{
+				requests: audit.requestsLimit,
+				pages: audit.pagesPlanned,
+				fetchUntil: audit.flow === "quick" ? Date.now() + QUICK_AUDIT_BUDGET.fetchSeconds * 1000 : undefined,
+			},
 			cited,
 			{ auditId, flow: audit.flow, services, call },
 			{ auditId, flow: audit.flow, crux },
