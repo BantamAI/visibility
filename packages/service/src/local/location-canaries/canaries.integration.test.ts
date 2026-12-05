@@ -88,6 +88,9 @@ function placesAt(at: { lat: number; lng: number }): PlacesProvider {
 		geocode: async () => {
 			throw new Error("not used");
 		},
+		businessProfile: async () => {
+			throw new Error("not used");
+		},
 	};
 }
 

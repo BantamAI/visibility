@@ -1,6 +1,8 @@
 import { cidInUrl, e164, textOrNull } from "../../local/answer-businesses/card";
 import type {
+	BusinessProfile,
 	GeocodedAddress,
+	PlaceAddress,
 	PlaceCandidate,
 	PlaceIdCheck,
 	PlacesProvider,
@@ -17,6 +19,7 @@ export const PLACES_SKU_COST_USD: Record<PlacesSku, number> = {
 	text_search_enterprise: 0.035,
 	place_details_ids_only: 0,
 	place_details_pro: 0.017,
+	place_details_enterprise: 0.02,
 	geocoding: 0.005,
 };
 
@@ -35,6 +38,17 @@ const CANDIDATE_FIELDS = [
 	"places.nationalPhoneNumber",
 	"places.internationalPhoneNumber",
 	"places.websiteUri",
+].join(",");
+
+// Phone and website lift the call to the Enterprise SKU.
+const PROFILE_FIELDS = [
+	"id",
+	"displayName",
+	"formattedAddress",
+	"addressComponents",
+	"internationalPhoneNumber",
+	"nationalPhoneNumber",
+	"websiteUri",
 ].join(",");
 
 export class PlacesApiError extends Error {
@@ -58,6 +72,22 @@ interface ApiPlace {
 	nationalPhoneNumber?: string;
 	internationalPhoneNumber?: string;
 	websiteUri?: string;
+	addressComponents?: { longText?: string; shortText?: string; types?: string[] }[];
+}
+
+function addressFrom(place: ApiPlace): PlaceAddress {
+	const part = (type: string, form: "longText" | "shortText" = "longText") =>
+		textOrNull(place.addressComponents?.find((component) => component.types?.includes(type))?.[form]);
+	return {
+		formatted: textOrNull(place.formattedAddress),
+		streetNumber: part("street_number"),
+		route: part("route"),
+		subpremise: part("subpremise"),
+		locality: part("locality") ?? part("postal_town") ?? part("sublocality"),
+		region: part("administrative_area_level_1", "shortText"),
+		postalCode: part("postal_code"),
+		country: part("country", "shortText"),
+	};
 }
 
 export function candidateFrom(place: ApiPlace): PlaceCandidate | null {
@@ -139,6 +169,28 @@ export function googlePlacesProvider(apiKey: string, fetchImpl: Fetch = fetch): 
 			if (!response.ok) throw await failure(response);
 			const body = (await response.json()) as ApiPlace;
 			return { data: cidInUrl(body.googleMapsUri), sku: "place_details_pro" };
+		},
+
+		async businessProfile(placeId): Promise<PlacesResponse<BusinessProfile | null>> {
+			const response = await call(`${PLACES_URL}/places/${encodeURIComponent(placeId)}`, {
+				method: "GET",
+				fieldMask: PROFILE_FIELDS,
+			});
+			const sku = "place_details_enterprise";
+			if (response.status === 404) return { data: null, sku };
+			if (!response.ok) throw await failure(response);
+			const body = (await response.json()) as ApiPlace;
+			if (!body.id) throw new PlacesApiError(response.status, "Google Places returned a place with no id");
+			return {
+				data: {
+					placeId: body.id,
+					name: textOrNull(body.displayName?.text),
+					phone: e164(body.internationalPhoneNumber) ?? e164(body.nationalPhoneNumber),
+					address: addressFrom(body),
+					website: textOrNull(body.websiteUri),
+				},
+				sku,
+			};
 		},
 
 		async geocode(address): Promise<PlacesResponse<GeocodedAddress | null>> {

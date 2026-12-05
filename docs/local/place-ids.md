@@ -37,8 +37,9 @@ Every call records a `usage_events` row (`provider` `google-places`, `event_type
 | Text Search (with phone numbers and websites) | Text Search Enterprise | $0.035 |
 | Place ID refresh | Place Details Essentials (IDs Only) | $0 |
 | CID for a replaced ID | Place Details Pro | $0.017 |
+| Business Profile name, address, phone and website, once per site audit | Place Details Enterprise | $0.020 |
 | Geocode | Geocoding | $0.005 |
 
 Every request names its fields in a field mask, since Google bills a call at the tier of the costliest field asked for. Phone numbers lift Text Search to Enterprise; they're worth it, because a phone is the surest way to tell two same-named businesses apart. Websites are an Enterprise field too, so asking for them costs nothing more.
 
-Places calls are made by staff, by the daily refresh, by the job that looks up the businesses answers name (`docs/local/named-businesses.md`), by competitor seeding (`docs/local/competitor-discovery.md`) and by location canaries (`docs/local/location-canaries.md`). The last three stop for the day once a subject has made 200 calls. None of these are runs, so they're outside the vendor spend stops (`docs/local/vendor-spend.md`). To cap all Places spend, set a per-day request quota on the key in Google Cloud.
+Places calls are made by staff, by the daily refresh, by the job that looks up the businesses answers name (`docs/local/named-businesses.md`), by competitor seeding (`docs/local/competitor-discovery.md`), by location canaries (`docs/local/location-canaries.md`) and by site audits (`docs/local/site-audit.md`), which record their call as a `site_audit_vendor` event on the audit's cost instead. The named-business, competitor and canary jobs stop for the day once a subject has made 200 calls. None of these are runs, so they're outside the vendor spend stops (`docs/local/vendor-spend.md`). To cap all Places spend, set a per-day request quota on the key in Google Cloud.

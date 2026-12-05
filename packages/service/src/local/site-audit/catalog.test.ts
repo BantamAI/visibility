@@ -27,6 +27,8 @@ const FINGERPRINTS: Record<number, string> = {
 	3: "a6603d70fa422b7b",
 	// Same scoring fields: core-web-vitals started reporting CrUX field data.
 	4: "a6603d70fa422b7b",
+	// Same scoring fields: the local business checks started reporting.
+	5: "a6603d70fa422b7b",
 };
 
 function fingerprint(catalog: readonly CatalogCheck[]): string {

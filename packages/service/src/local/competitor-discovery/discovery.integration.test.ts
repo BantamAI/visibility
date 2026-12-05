@@ -54,6 +54,7 @@ function placesWith(candidates: Record<string, PlaceCandidate[]>) {
 		checkPlaceId: () => Promise.reject(new Error("not used")),
 		mapsCid: () => Promise.reject(new Error("not used")),
 		geocode: () => Promise.reject(new Error("not used")),
+		businessProfile: () => Promise.reject(new Error("not used")),
 	};
 	return { provider, searched };
 }

@@ -26,6 +26,8 @@ export interface PageMarkup {
 	canonicals: string[];
 	jsonLd: JsonLdBlock[];
 	hasMicrodata: boolean;
+	/** Numbers in `tel:` links, as written. */
+	telephones: string[];
 }
 
 function absolute(href: string | null | undefined, base: string): string | undefined {
@@ -143,6 +145,10 @@ export function readMarkup(url: string, html: string, headers: Record<string, st
 		canonicals: readCanonicals(document, url, headers.link),
 		jsonLd: readJsonLd(document),
 		hasMicrodata: document.querySelector("[itemscope][itemtype], [typeof][vocab], [typeof][property]") !== null,
+		telephones: [...document.querySelectorAll("a[href]")].flatMap((anchor) => {
+			const href = anchor.getAttribute("href")?.trim() ?? "";
+			return /^tel:/i.test(href) ? [href.slice(4).replace(/%20/g, " ").split(/[;,]/)[0] ?? ""] : [];
+		}),
 	};
 }
 

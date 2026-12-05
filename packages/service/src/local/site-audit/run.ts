@@ -15,6 +15,7 @@ import {
 } from "@workspace/site-audit";
 import { eq } from "drizzle-orm";
 import { type CruxProvider, configuredCruxProvider } from "../../providers/crux";
+import { configuredPlacesProvider, type PlacesProvider } from "../../providers/places";
 import { type SiteAuditStatus, subjectServices } from "../schema";
 import {
 	type AuditPageRun,
@@ -33,6 +34,13 @@ import { coreWebVitalsResults } from "./core-web-vitals";
 import { judgeRubricPages, type RubricPage } from "./helpful-content/audit";
 import { anthropicJudgeCall, type JudgeCall } from "./helpful-content/judge";
 import type { SubjectServiceNames } from "./helpful-content/rubric-pages";
+import {
+	anthropicFactsReader,
+	type FactsReaderCall,
+	type LocalRecord,
+	loadLocalRecord,
+	localBusinessResults,
+} from "./local-business";
 import { splitMetadata } from "./metadata";
 
 export interface AuditRunOptions {
@@ -45,6 +53,10 @@ export interface AuditRunOptions {
 	judge?: JudgeCall | null;
 	/** Where Core Web Vitals come from; by default the CrUX API, or none when no key is configured. */
 	crux?: CruxProvider | null;
+	/** Where the Business Profile comes from; by default Google Places, or none when no key is configured. */
+	places?: PlacesProvider | null;
+	/** Reads the facts the site states; by default Claude, or none when no Anthropic key is configured. */
+	readFacts?: FactsReaderCall | null;
 }
 
 interface RubricContext {
@@ -58,6 +70,14 @@ interface VitalsContext {
 	auditId: string;
 	flow: AuditFlow;
 	crux: CruxProvider | null;
+}
+
+interface LocalContext {
+	auditId: string;
+	subjectId: string;
+	record: LocalRecord;
+	places: PlacesProvider | null;
+	readFacts: FactsReaderCall | null;
 }
 
 class SiteUnreachableError extends Error {}
@@ -116,6 +136,7 @@ async function auditWebsite(
 	budget: { requests: number; pages: number },
 	rubric: RubricContext,
 	vitals: VitalsContext,
+	local: LocalContext,
 	signal: AbortSignal,
 	options: AuditRunOptions,
 ): Promise<AuditRun> {
@@ -166,7 +187,7 @@ async function auditWebsite(
 		};
 	});
 
-	const [rubricResults, vitalsResults] = await Promise.all([
+	const [rubricResults, vitalsResults, localResults] = await Promise.all([
 		rubric.call
 			? judgeRubricPages(rubricCandidates(audited), {
 					flow: rubric.flow,
@@ -178,20 +199,45 @@ async function auditWebsite(
 				})
 			: [],
 		readVitals(site.origin, pages, vitals, signal),
+		localBusinessResults({
+			subjectId: local.subjectId,
+			site,
+			audited,
+			aliasHosts: resolved.filter((entry) => entry.finalOrigin === site.origin).map((entry) => entry.host),
+			record: local.record,
+			places: local.places,
+			readFacts: local.readFacts,
+			fetcher,
+			recordSpend: (spend) => recordAuditSpend(local.auditId, spend),
+			signal,
+		}),
 	]);
 
 	return {
 		requestsUsed: fetcher.used,
 		blocked: fetcher.stopped(site.origin) || site.robots?.isAllowed(`${site.origin}/`, fetcher.robotsToken) === false,
 		pages,
-		results: [...catalogResults(upstream, splitMetadata(site)), ...pageResults, ...rubricResults, ...vitalsResults],
+		results: [
+			...catalogResults(upstream, splitMetadata(site)),
+			...pageResults,
+			...rubricResults,
+			...vitalsResults,
+			...localResults,
+		],
 	};
 }
 
-function vendors(options: AuditRunOptions): { call: JudgeCall | null; crux: CruxProvider | null } {
+function vendors(options: AuditRunOptions) {
 	return {
 		call: options.judge === undefined ? anthropicJudgeCall() : options.judge,
 		crux: options.crux === undefined ? configuredCruxProvider() : options.crux,
+		places:
+			options.places === undefined
+				? process.env.GOOGLE_PLACES_API_KEY
+					? configuredPlacesProvider()
+					: null
+				: options.places,
+		readFacts: options.readFacts === undefined ? anthropicFactsReader() : options.readFacts,
 	};
 }
 
@@ -223,12 +269,14 @@ export async function runSiteAudit(auditId: string, options: AuditRunOptions = {
 			.select({ name: subjectServices.name, jobs: subjectServices.jobs })
 			.from(subjectServices)
 			.where(eq(subjectServices.subjectId, audit.subjectId));
-		const { call, crux } = vendors(options);
+		const { call, crux, places, readFacts } = vendors(options);
+		const record = await loadLocalRecord(audit.subjectId, services);
 		const run = await auditWebsite(
 			audit.website,
 			{ requests: audit.requestsLimit, pages: audit.pagesPlanned },
 			{ auditId, flow: audit.flow, services, call },
 			{ auditId, flow: audit.flow, crux },
+			{ auditId, subjectId: audit.subjectId, record, places, readFacts },
 			controller.signal,
 			options,
 		);

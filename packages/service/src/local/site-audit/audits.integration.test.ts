@@ -6,7 +6,8 @@ import { createOwnerDb } from "@workspace/lib/test/integration/owner-db";
 import { eq, inArray } from "drizzle-orm";
 import { afterAll, afterEach, beforeAll, describe, expect, it } from "vitest";
 import type { CruxProvider } from "../../providers/crux";
-import { siteAuditPages, siteAuditResults, siteAudits, subjectServices } from "../schema";
+import type { PlacesProvider } from "../../providers/places";
+import { placeAnchors, siteAuditPages, siteAuditResults, siteAudits, subjectServices } from "../schema";
 import { withSubject } from "../tenancy";
 import {
 	AuditInProgressError,
@@ -88,6 +89,8 @@ const local: AuditRunOptions = {
 	cancelPollMs: 20,
 	judge: null,
 	crux: null,
+	places: null,
+	readFacts: null,
 };
 
 async function setWebsite(subjectId: string, website: string) {
@@ -279,6 +282,70 @@ describe("site audits", () => {
 				.filter((e) => e.eventType === SITE_AUDIT_VENDOR_EVENT)
 				.map((e) => [e.provider, e.units, e.estimatedCostUsd]),
 		).toEqual([["crux", 2, "0.000000"]]);
+	});
+
+	it("checks local details against the Business Profile without storing Google's values", async () => {
+		const site = await serveSite();
+		await setWebsite(A, site.origin);
+		await owner.insert(subjectServices).values({ subjectId: A, name: "Drain Cleaning" });
+		await owner.insert(placeAnchors).values({
+			subjectId: A,
+			placeId: "ChIJsiteauditanchor01",
+			searchQuery: "Raleigh Plumbing",
+			confirmedBy: "staff",
+		});
+		const unused = () => Promise.reject(new Error("not used"));
+		const places: PlacesProvider = {
+			searchText: unused,
+			checkPlaceId: unused,
+			mapsCid: unused,
+			geocode: unused,
+			businessProfile: async (placeId) => ({
+				data: {
+					placeId,
+					name: "Raleigh Plumbing",
+					phone: "+19195550142",
+					address: {
+						formatted: "8123 Quiet Hollow Ln, Raleigh, NC 27601, USA",
+						streetNumber: "8123",
+						route: "Quiet Hollow Lane",
+						subpremise: null,
+						locality: "Raleigh",
+						region: "NC",
+						postalCode: "27601",
+						country: "US",
+					},
+					website: `${site.origin}/`,
+				},
+				sku: "place_details_enterprise",
+			}),
+		};
+		try {
+			const queued = await request(A);
+			expect(await withSubject(A, () => runSiteAudit(queued.id, { ...local, places }))).toBe("complete");
+
+			const results = await owner.select().from(siteAuditResults).where(eq(siteAuditResults.auditId, queued.id));
+			const status = (id: string) => results.find((r) => r.checkId === id)?.status;
+			expect(status("gbp-website")).toBe("pass");
+			expect(status("service-page-coverage")).toBe("pass");
+			expect(status("local-business-markup")).toBe("fail");
+			expect(status("facts-on-site")).toBe("not_checked");
+			const nap = results.find((r) => r.checkId === "nap-consistency");
+			expect(nap?.evidence.local?.placeId).toBe("ChIJsiteauditanchor01");
+			const stored = JSON.stringify(results);
+			for (const value of ["5550142", "8123", "Quiet Hollow"]) expect(stored).not.toContain(value);
+
+			const events = await owner.select().from(usageEvents).where(eq(usageEvents.brandId, A));
+			expect(
+				events
+					.filter((e) => e.eventType === SITE_AUDIT_VENDOR_EVENT)
+					.map((e) => [e.provider, e.model, e.estimatedCostUsd]),
+			).toEqual([["google-places", "place_details_enterprise", "0.020000"]]);
+			expect(Number((await audit(queued.id))?.costUsd)).toBeCloseTo(0.02, 6);
+		} finally {
+			await owner.delete(placeAnchors).where(eq(placeAnchors.subjectId, A));
+			await owner.delete(subjectServices).where(eq(subjectServices.subjectId, A));
+		}
 	});
 
 	it("runs one audit per subject at a time, and another subject's audit doesn't count", async () => {
