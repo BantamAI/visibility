@@ -1,0 +1,2 @@
+ALTER TABLE "site_audits" ADD COLUMN "blocked_reason" text;--> statement-breakpoint
+ALTER TABLE "site_audits" ADD CONSTRAINT "site_audits_blocked_reason_check" CHECK ("site_audits"."blocked" OR "site_audits"."blocked_reason" IS NULL);

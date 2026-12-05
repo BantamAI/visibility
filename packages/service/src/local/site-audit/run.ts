@@ -29,7 +29,7 @@ import {
 } from "./audits";
 import { type AuditFlow, catalogCheck } from "./catalog";
 import { googlePageChecks } from "./checks";
-import { CANCEL_POLL_MS } from "./constants";
+import { CANCEL_POLL_MS, QUICK_AUDIT_BUDGET } from "./constants";
 import { coreWebVitalsResults } from "./core-web-vitals";
 import { judgeRubricPages, type RubricPage } from "./helpful-content/audit";
 import { anthropicJudgeCall, type JudgeCall } from "./helpful-content/judge";
@@ -42,6 +42,7 @@ import {
 	localBusinessResults,
 } from "./local-business";
 import { splitMetadata } from "./metadata";
+import { blockedReason, type CitedUrl, citedPriorityPages, loadCitedUrls, QUICK_SAMPLED_PAGES } from "./quick";
 
 export interface AuditRunOptions {
 	/** Lets tests reach a local server. Never set this for a subject's site. */
@@ -133,7 +134,8 @@ async function readVitals(
 
 async function auditWebsite(
 	website: string,
-	budget: { requests: number; pages: number },
+	budget: { requests: number; pages: number; fetchUntil?: number },
+	cited: CitedUrl[],
 	rubric: RubricContext,
 	vitals: VitalsContext,
 	local: LocalContext,
@@ -143,6 +145,7 @@ async function auditWebsite(
 	const fetchedAt = new Map<string, Date>();
 	const fetcher = new Fetcher({
 		requestLimit: budget.requests,
+		fetchUntil: budget.fetchUntil,
 		delayMs: options.delayMs ?? 1000,
 		userAgent: DEFAULT_USER_AGENT,
 		signal,
@@ -161,15 +164,21 @@ async function auditWebsite(
 		throw new SiteUnreachableError(`Couldn't reach ${website}: ${reason}.`);
 	}
 
+	const citedPages = citedPriorityPages(
+		cited,
+		host.finalOrigin,
+		resolved.map((entry) => entry.host),
+	);
 	const site = await gatherSite({
 		fetcher,
 		origin: host.finalOrigin,
 		homepage: host.homepage,
-		priorityPages: [],
-		pageLimit: budget.pages,
+		priorityPages: citedPages.urls,
+		pageLimit: Math.min(budget.pages, QUICK_SAMPLED_PAGES + citedPages.count),
 		userAgentToken: fetcher.robotsToken,
 	});
 	const aliases = resolved.filter((entry) => entry.outcome === "alias" && entry.finalOrigin === site.origin);
+	const citedUrls = new Set(citedPages.urls);
 	const upstream = [...reachChecks(site, aliases), ...readChecks(site), ...understandChecks(site)];
 
 	const audited = site.pages.filter((page, index) => site.pages.findIndex((other) => other.url === page.url) === index);
@@ -181,7 +190,7 @@ async function auditWebsite(
 			finalUrl: html?.url ?? null,
 			httpStatus: html?.status ?? null,
 			// gatherSite always puts the homepage first.
-			priority: index === 0 ? ["homepage"] : [],
+			priority: index === 0 ? ["homepage"] : citedUrls.has(page.url) ? ["cited"] : [],
 			contentHash: html ? createHash("sha256").update(html.bytes).digest("hex") : null,
 			fetchedAt: html ? (fetchedAt.get(page.html.requestedUrl) ?? new Date()) : null,
 		};
@@ -215,7 +224,7 @@ async function auditWebsite(
 
 	return {
 		requestsUsed: fetcher.used,
-		blocked: fetcher.stopped(site.origin) || site.robots?.isAllowed(`${site.origin}/`, fetcher.robotsToken) === false,
+		blockedReason: blockedReason(site, fetcher.stopped(site.origin), fetcher.robotsToken),
 		pages,
 		results: [
 			...catalogResults(upstream, splitMetadata(site)),
@@ -270,10 +279,18 @@ export async function runSiteAudit(auditId: string, options: AuditRunOptions = {
 			.from(subjectServices)
 			.where(eq(subjectServices.subjectId, audit.subjectId));
 		const { call, crux, places, readFacts } = vendors(options);
-		const record = await loadLocalRecord(audit.subjectId, services);
+		const [record, cited] = await Promise.all([
+			loadLocalRecord(audit.subjectId, services),
+			loadCitedUrls(audit.subjectId, audit.website),
+		]);
 		const run = await auditWebsite(
 			audit.website,
-			{ requests: audit.requestsLimit, pages: audit.pagesPlanned },
+			{
+				requests: audit.requestsLimit,
+				pages: audit.pagesPlanned,
+				fetchUntil: audit.flow === "quick" ? Date.now() + QUICK_AUDIT_BUDGET.fetchSeconds * 1000 : undefined,
+			},
+			cited,
 			{ auditId, flow: audit.flow, services, call },
 			{ auditId, flow: audit.flow, crux },
 			{ auditId, subjectId: audit.subjectId, record, places, readFacts },

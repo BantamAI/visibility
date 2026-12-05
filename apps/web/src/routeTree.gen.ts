@@ -96,6 +96,7 @@ import { Route as AuthedAppOrgOrgBrandBrandResponsesRouteImport } from './routes
 import { Route as AuthedAppOrgOrgBrandBrandSentimentRouteImport } from './routes/_authed/app/org/$org/brand/$brand/sentiment'
 import { Route as AuthedAppOrgOrgBrandBrandShareOfVoiceRouteImport } from './routes/_authed/app/org/$org/brand/$brand/share-of-voice'
 import { Route as AuthedAppOrgOrgBrandBrandSharedReportsRouteImport } from './routes/_authed/app/org/$org/brand/$brand/shared-reports'
+import { Route as AuthedAppOrgOrgBrandBrandSiteAuditRouteImport } from './routes/_authed/app/org/$org/brand/$brand/site-audit'
 import { Route as AuthedAppOrgOrgBrandBrandVisibilityRouteImport } from './routes/_authed/app/org/$org/brand/$brand/visibility'
 import { Route as AuthedAppOrgOrgBrandBrandPromptsIndexRouteImport } from './routes/_authed/app/org/$org/brand/$brand/prompts/index'
 import { Route as AuthedAppOrgOrgBrandBrandPromptsPromptIdRouteImport } from './routes/_authed/app/org/$org/brand/$brand/prompts/$promptId'
@@ -587,6 +588,12 @@ const AuthedAppOrgOrgBrandBrandSharedReportsRoute =
     path: '/shared-reports',
     getParentRoute: () => AuthedAppOrgOrgBrandBrandRoute,
   } as any)
+const AuthedAppOrgOrgBrandBrandSiteAuditRoute =
+  AuthedAppOrgOrgBrandBrandSiteAuditRouteImport.update({
+    id: '/site-audit',
+    path: '/site-audit',
+    getParentRoute: () => AuthedAppOrgOrgBrandBrandRoute,
+  } as any)
 const AuthedAppOrgOrgBrandBrandVisibilityRoute =
   AuthedAppOrgOrgBrandBrandVisibilityRouteImport.update({
     id: '/visibility',
@@ -764,6 +771,7 @@ export interface FileRoutesByFullPath {
   '/app/org/$org/brand/$brand/sentiment': typeof AuthedAppOrgOrgBrandBrandSentimentRoute
   '/app/org/$org/brand/$brand/share-of-voice': typeof AuthedAppOrgOrgBrandBrandShareOfVoiceRoute
   '/app/org/$org/brand/$brand/shared-reports': typeof AuthedAppOrgOrgBrandBrandSharedReportsRoute
+  '/app/org/$org/brand/$brand/site-audit': typeof AuthedAppOrgOrgBrandBrandSiteAuditRoute
   '/app/org/$org/brand/$brand/visibility': typeof AuthedAppOrgOrgBrandBrandVisibilityRoute
   '/app/org/$org/brand/$brand/': typeof AuthedAppOrgOrgBrandBrandIndexRoute
   '/app/org/$org/brand/$brand/prompts/$promptId': typeof AuthedAppOrgOrgBrandBrandPromptsPromptIdRoute
@@ -861,6 +869,7 @@ export interface FileRoutesByTo {
   '/app/org/$org/brand/$brand/sentiment': typeof AuthedAppOrgOrgBrandBrandSentimentRoute
   '/app/org/$org/brand/$brand/share-of-voice': typeof AuthedAppOrgOrgBrandBrandShareOfVoiceRoute
   '/app/org/$org/brand/$brand/shared-reports': typeof AuthedAppOrgOrgBrandBrandSharedReportsRoute
+  '/app/org/$org/brand/$brand/site-audit': typeof AuthedAppOrgOrgBrandBrandSiteAuditRoute
   '/app/org/$org/brand/$brand/visibility': typeof AuthedAppOrgOrgBrandBrandVisibilityRoute
   '/app/org/$org/brand/$brand': typeof AuthedAppOrgOrgBrandBrandIndexRoute
   '/app/org/$org/brand/$brand/prompts/$promptId': typeof AuthedAppOrgOrgBrandBrandPromptsPromptIdRoute
@@ -966,6 +975,7 @@ export interface FileRoutesById {
   '/_authed/app/org/$org/brand/$brand/sentiment': typeof AuthedAppOrgOrgBrandBrandSentimentRoute
   '/_authed/app/org/$org/brand/$brand/share-of-voice': typeof AuthedAppOrgOrgBrandBrandShareOfVoiceRoute
   '/_authed/app/org/$org/brand/$brand/shared-reports': typeof AuthedAppOrgOrgBrandBrandSharedReportsRoute
+  '/_authed/app/org/$org/brand/$brand/site-audit': typeof AuthedAppOrgOrgBrandBrandSiteAuditRoute
   '/_authed/app/org/$org/brand/$brand/visibility': typeof AuthedAppOrgOrgBrandBrandVisibilityRoute
   '/_authed/app/org/$org/brand/$brand/': typeof AuthedAppOrgOrgBrandBrandIndexRoute
   '/_authed/app/org/$org/brand/$brand/prompts/$promptId': typeof AuthedAppOrgOrgBrandBrandPromptsPromptIdRoute
@@ -1071,6 +1081,7 @@ export interface FileRouteTypes {
     | '/app/org/$org/brand/$brand/sentiment'
     | '/app/org/$org/brand/$brand/share-of-voice'
     | '/app/org/$org/brand/$brand/shared-reports'
+    | '/app/org/$org/brand/$brand/site-audit'
     | '/app/org/$org/brand/$brand/visibility'
     | '/app/org/$org/brand/$brand/'
     | '/app/org/$org/brand/$brand/prompts/$promptId'
@@ -1168,6 +1179,7 @@ export interface FileRouteTypes {
     | '/app/org/$org/brand/$brand/sentiment'
     | '/app/org/$org/brand/$brand/share-of-voice'
     | '/app/org/$org/brand/$brand/shared-reports'
+    | '/app/org/$org/brand/$brand/site-audit'
     | '/app/org/$org/brand/$brand/visibility'
     | '/app/org/$org/brand/$brand'
     | '/app/org/$org/brand/$brand/prompts/$promptId'
@@ -1272,6 +1284,7 @@ export interface FileRouteTypes {
     | '/_authed/app/org/$org/brand/$brand/sentiment'
     | '/_authed/app/org/$org/brand/$brand/share-of-voice'
     | '/_authed/app/org/$org/brand/$brand/shared-reports'
+    | '/_authed/app/org/$org/brand/$brand/site-audit'
     | '/_authed/app/org/$org/brand/$brand/visibility'
     | '/_authed/app/org/$org/brand/$brand/'
     | '/_authed/app/org/$org/brand/$brand/prompts/$promptId'
@@ -1942,6 +1955,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthedAppOrgOrgBrandBrandSharedReportsRouteImport
       parentRoute: typeof AuthedAppOrgOrgBrandBrandRoute
     }
+    '/_authed/app/org/$org/brand/$brand/site-audit': {
+      id: '/_authed/app/org/$org/brand/$brand/site-audit'
+      path: '/site-audit'
+      fullPath: '/app/org/$org/brand/$brand/site-audit'
+      preLoaderRoute: typeof AuthedAppOrgOrgBrandBrandSiteAuditRouteImport
+      parentRoute: typeof AuthedAppOrgOrgBrandBrandRoute
+    }
     '/_authed/app/org/$org/brand/$brand/visibility': {
       id: '/_authed/app/org/$org/brand/$brand/visibility'
       path: '/visibility'
@@ -2108,6 +2128,7 @@ interface AuthedAppOrgOrgBrandBrandRouteChildren {
   AuthedAppOrgOrgBrandBrandSentimentRoute: typeof AuthedAppOrgOrgBrandBrandSentimentRoute
   AuthedAppOrgOrgBrandBrandShareOfVoiceRoute: typeof AuthedAppOrgOrgBrandBrandShareOfVoiceRoute
   AuthedAppOrgOrgBrandBrandSharedReportsRoute: typeof AuthedAppOrgOrgBrandBrandSharedReportsRoute
+  AuthedAppOrgOrgBrandBrandSiteAuditRoute: typeof AuthedAppOrgOrgBrandBrandSiteAuditRoute
   AuthedAppOrgOrgBrandBrandVisibilityRoute: typeof AuthedAppOrgOrgBrandBrandVisibilityRoute
   AuthedAppOrgOrgBrandBrandIndexRoute: typeof AuthedAppOrgOrgBrandBrandIndexRoute
   AuthedAppOrgOrgBrandBrandPromptsPromptIdRoute: typeof AuthedAppOrgOrgBrandBrandPromptsPromptIdRoute
@@ -2149,6 +2170,8 @@ const AuthedAppOrgOrgBrandBrandRouteChildren: AuthedAppOrgOrgBrandBrandRouteChil
       AuthedAppOrgOrgBrandBrandShareOfVoiceRoute,
     AuthedAppOrgOrgBrandBrandSharedReportsRoute:
       AuthedAppOrgOrgBrandBrandSharedReportsRoute,
+    AuthedAppOrgOrgBrandBrandSiteAuditRoute:
+      AuthedAppOrgOrgBrandBrandSiteAuditRoute,
     AuthedAppOrgOrgBrandBrandVisibilityRoute:
       AuthedAppOrgOrgBrandBrandVisibilityRoute,
     AuthedAppOrgOrgBrandBrandIndexRoute: AuthedAppOrgOrgBrandBrandIndexRoute,

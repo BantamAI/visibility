@@ -1,7 +1,7 @@
 import { db } from "@workspace/lib/db/db";
 import { brands, usageEvents } from "@workspace/lib/db/schema";
 import { isUniqueViolation } from "@workspace/lib/db/unique-names";
-import { and, asc, eq, inArray, lt, sql } from "drizzle-orm";
+import { and, asc, desc, eq, inArray, lt, sql } from "drizzle-orm";
 import {
 	type SiteAudit,
 	type SiteAuditEvidence,
@@ -67,6 +67,16 @@ export async function requestQuickAudit(
 		if (isUniqueViolation(error, "site_audits_one_active_idx")) throw new AuditInProgressError(subjectId);
 		throw error;
 	}
+}
+
+export async function latestSiteAudit(subjectId: string): Promise<SiteAudit | null> {
+	const [audit] = await db
+		.select()
+		.from(siteAudits)
+		.where(eq(siteAudits.subjectId, subjectId))
+		.orderBy(desc(siteAudits.createdAt))
+		.limit(1);
+	return audit ?? null;
 }
 
 /** Returns false when the audit had already settled. */
@@ -138,7 +148,8 @@ export interface AuditResultRun {
 
 export interface AuditRun {
 	requestsUsed: number;
-	blocked: boolean;
+	/** Why the site kept the audit out, or null when it didn't. */
+	blockedReason: string | null;
 	pages: AuditPageRun[];
 	results: AuditResultRun[];
 }
@@ -172,7 +183,7 @@ export async function completeSiteAudit(
 
 		const score = scoreAudit({
 			flow: audit.flow,
-			blocked: run.blocked,
+			blocked: run.blockedReason !== null,
 			pages: run.pages.map((page) => ({ id: page.url, priority: page.priority })),
 			results: run.results.map((result) => ({
 				checkId: result.checkId,
@@ -206,7 +217,8 @@ export async function completeSiteAudit(
 				completedAt: now,
 				requestsUsed: run.requestsUsed,
 				pagesAudited: run.pages.filter((page) => page.httpStatus !== null).length,
-				blocked: run.blocked,
+				blocked: run.blockedReason !== null,
+				blockedReason: run.blockedReason,
 				...scoreColumns(score),
 			})
 			.where(eq(siteAudits.id, auditId));

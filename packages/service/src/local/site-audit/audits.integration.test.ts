@@ -1,7 +1,7 @@
 import http from "node:http";
 import type { AddressInfo } from "node:net";
 import { db } from "@workspace/lib/db/db";
-import { brands, organization, usageEvents } from "@workspace/lib/db/schema";
+import { brands, citations, organization, promptRuns, prompts, usageEvents } from "@workspace/lib/db/schema";
 import { createOwnerDb } from "@workspace/lib/test/integration/owner-db";
 import { eq, inArray } from "drizzle-orm";
 import { afterAll, afterEach, beforeAll, describe, expect, it } from "vitest";
@@ -40,15 +40,28 @@ const sites: Site[] = [];
 const page = (title: string, body: string, head = "") =>
 	`<!doctype html><html lang="en"><head><title>${title}</title><meta name="description" content="${title}.">${head}</head><body><main><h1>${title}</h1>${body}</main></body></html>`;
 
-/** A plumber's site with a sitemap of three pages, one of them marked noindex. */
-async function serveSite(delayMs = 0): Promise<Site> {
+interface SiteOptions {
+	delayMs?: number;
+	robots?: { status?: number; body?: string };
+	/** Every request but robots.txt gets this status, as a firewall answers. */
+	refuseWith?: number;
+}
+
+/**
+ * A plumber's site with a sitemap of three pages, one of them marked noindex, and an emergency
+ * page the sitemap leaves out.
+ */
+async function serveSite({ delayMs = 0, robots, refuseWith }: SiteOptions = {}): Promise<Site> {
 	const requests: string[] = [];
 	let origin = "";
 	const server = http.createServer((req, res) => {
 		const path = (req.url ?? "/").split("?")[0] as string;
 		requests.push(path);
 		const routes: Record<string, { type?: string; body: string }> = {
-			"/robots.txt": { type: "text/plain", body: `User-agent: *\nAllow: /\nSitemap: ${origin}/sitemap.xml\n` },
+			"/robots.txt": {
+				type: "text/plain",
+				body: robots?.body ?? `User-agent: *\nAllow: /\nSitemap: ${origin}/sitemap.xml\n`,
+			},
 			"/sitemap.xml": {
 				type: "application/xml",
 				body: `<urlset>${["/", "/drain-cleaning", "/water-heaters"].map((loc) => `<url><loc>${origin}${loc}</loc></url>`).join("")}</urlset>`,
@@ -58,9 +71,20 @@ async function serveSite(delayMs = 0): Promise<Site> {
 			"/water-heaters": {
 				body: page("Water Heaters", "<p>Old page.</p>", '<meta name="robots" content="noindex">'),
 			},
+			"/emergency-plumbing": {
+				body: page("Emergency Plumbing", `<p>${"Plumbers on call all night. ".repeat(30)}</p>`),
+			},
 		};
 		const route = routes[path];
 		setTimeout(() => {
+			if (refuseWith && path !== "/robots.txt") {
+				res.writeHead(refuseWith, { "content-type": "text/html" }).end("<html><body>Access denied</body></html>");
+				return;
+			}
+			if (path === "/robots.txt" && robots?.status) {
+				res.writeHead(robots.status, { "content-type": "text/plain" }).end("Unavailable");
+				return;
+			}
 			if (!route) {
 				res.writeHead(404, { "content-type": "text/html" }).end("<html><body>Not found</body></html>");
 				return;
@@ -138,7 +162,13 @@ describe("site audits", () => {
 		expect(await run(A, queued.id)).toBe("complete");
 
 		const done = await audit(queued.id);
-		expect(done).toMatchObject({ status: "complete", blocked: false, pagesAudited: 3, scoredVersion: CATALOG_VERSION });
+		expect(done).toMatchObject({
+			status: "complete",
+			blocked: false,
+			blockedReason: null,
+			pagesAudited: 3,
+			scoredVersion: CATALOG_VERSION,
+		});
 		expect(done?.requestsUsed).toBeGreaterThan(0);
 		expect(done?.requestsUsed).toBeLessThanOrEqual(done?.requestsLimit ?? 0);
 
@@ -348,6 +378,99 @@ describe("site audits", () => {
 		}
 	});
 
+	it("audits the subject's pages that tracked answers cite, as priority pages", async () => {
+		const site = await serveSite();
+		await setWebsite(A, site.origin);
+		const [prompt] = await owner
+			.insert(prompts)
+			.values({ brandId: A, value: "Who fixes burst pipes at night in Raleigh?" })
+			.returning({ id: prompts.id });
+		const [answer] = await owner
+			.insert(promptRuns)
+			.values({
+				promptId: prompt.id,
+				brandId: A,
+				model: "chatgpt",
+				provider: "test",
+				version: "test",
+				webSearchEnabled: true,
+				rawOutput: {},
+			})
+			.returning({ id: promptRuns.id });
+		const cite = (url: string, domain: string, citationIndex: number) => ({
+			promptRunId: answer.id,
+			promptId: prompt.id,
+			brandId: A,
+			model: "chatgpt",
+			url,
+			domain,
+			citationIndex,
+			createdAt: new Date(),
+		});
+		await owner
+			.insert(citations)
+			.values([
+				cite(`${site.origin}/emergency-plumbing?utm_source=chatgpt.com`, "localhost", 0),
+				cite(`${site.origin}/drain-cleaning`, "localhost", 1),
+				cite("https://yelp.example/biz/raleigh-plumbing", "yelp.example", 2),
+			]);
+		try {
+			const queued = await request(A);
+			expect(await run(A, queued.id)).toBe("complete");
+
+			const pages = await owner.select().from(siteAuditPages).where(eq(siteAuditPages.auditId, queued.id));
+			expect(pages.map((p) => [new URL(p.url).pathname, p.priority]).sort()).toEqual([
+				["/", ["homepage"]],
+				["/drain-cleaning", ["cited"]],
+				["/emergency-plumbing", ["cited"]],
+				["/water-heaters", []],
+			]);
+		} finally {
+			await owner.delete(citations).where(eq(citations.brandId, A));
+			await owner.delete(promptRuns).where(eq(promptRuns.brandId, A));
+			await owner.delete(prompts).where(eq(prompts.brandId, A));
+		}
+	});
+
+	it.each([
+		{
+			name: "robots.txt keeps the audit off the homepage",
+			site: { robots: { body: "User-agent: *\nDisallow: /\n" } },
+			reason: /robots\.txt doesn't let ChatSpyBot fetch the homepage/,
+		},
+		{
+			name: "robots.txt fails with a server error",
+			site: { robots: { status: 503 } },
+			reason: /robots\.txt answered HTTP 503/,
+		},
+		{
+			name: "a firewall refuses every page but robots.txt",
+			site: { refuseWith: 403 },
+			reason: /refused the audit's requests \(HTTP 403\)/,
+		},
+		{
+			name: "a firewall refuses every request",
+			site: { refuseWith: 403, robots: { status: 403 } },
+			reason: /refused the audit's requests \(HTTP 403\)/,
+		},
+	])("scores a site that blocks the audit, saying why, when $name", async ({ site: options, reason }) => {
+		const site = await serveSite(options);
+		await setWebsite(A, site.origin);
+		const queued = await request(A);
+		expect(await run(A, queued.id)).toBe("complete");
+
+		const done = await audit(queued.id);
+		expect(done).toMatchObject({ status: "complete", blocked: true, blockedReason: expect.stringMatching(reason) });
+		const pages = await owner.select().from(siteAuditPages).where(eq(siteAuditPages.auditId, queued.id));
+		const results = await owner.select().from(siteAuditResults).where(eq(siteAuditResults.auditId, queued.id));
+		const blocked = scoreAudit({ flow: "quick", blocked: true, pages, results });
+		expect(done?.score).toBe(blocked.score);
+		// What the site kept the audit from checking counts against it, so more of the weight is scored.
+		expect(blocked.checkedShare).toBeGreaterThan(
+			scoreAudit({ flow: "quick", blocked: false, pages, results }).checkedShare,
+		);
+	});
+
 	it("runs one audit per subject at a time, and another subject's audit doesn't count", async () => {
 		const first = await request(A);
 		await expect(request(A)).rejects.toBeInstanceOf(AuditInProgressError);
@@ -365,7 +488,7 @@ describe("site audits", () => {
 	});
 
 	it("stops a running audit when it's cancelled, storing nothing", async () => {
-		const site = await serveSite(100);
+		const site = await serveSite({ delayMs: 100 });
 		await setWebsite(A, site.origin);
 		const queued = await request(A);
 		const running = run(A, queued.id);

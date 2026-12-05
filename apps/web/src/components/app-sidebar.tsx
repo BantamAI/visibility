@@ -26,6 +26,7 @@ import {
 	IconSpeakerphone,
 	IconTarget,
 	IconUsers,
+	IconWorldCheck,
 } from "@tabler/icons-react";
 import { Link } from "@tanstack/react-router";
 import type { FeaturesConfig } from "@workspace/config/types";
@@ -107,6 +108,7 @@ function brandGroups(organization: OrganizationSummary, brand: BrandWithPrompts)
 			{ title: "Query Fan-Out", link: { to: "/app/org/$org/brand/$brand/query-fan-out", params }, icon: IconSitemap },
 			{ title: "Citations", link: { to: "/app/org/$org/brand/$brand/citations", params }, icon: IconLink },
 			{ title: "Opportunities", link: { to: "/app/org/$org/brand/$brand/opportunities", params }, icon: IconTarget },
+			{ title: "Site Audit", link: { to: "/app/org/$org/brand/$brand/site-audit", params }, icon: IconWorldCheck },
 			{ title: "Actions", link: { to: "/app/org/$org/brand/$brand/actions", params }, icon: IconChecklist },
 			{
 				title: "Shared Reports",

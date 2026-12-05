@@ -1095,6 +1095,7 @@ export const siteAudits = pgTable(
 		pagesAudited: integer("pages_audited").default(0).notNull(),
 		/** The site refused the audit, so its unchecked results count as failures. */
 		blocked: boolean("blocked").default(false).notNull(),
+		blockedReason: text("blocked_reason"),
 		score: smallint("score"),
 		checkedShare: doublePrecision("checked_share"),
 		tierSubtotals: jsonb("tier_subtotals").$type<Record<ScoredTier, TierSubtotal>>(),
@@ -1113,6 +1114,7 @@ export const siteAudits = pgTable(
 		unique("site_audits_id_subject_id_key").on(table.id, table.subjectId),
 		uniqueIndex("site_audits_one_active_idx").on(table.subjectId).where(sql`${table.status} IN ('queued', 'running')`),
 		check("site_audits_website_check", sql`btrim(${table.website}) <> ''`),
+		check("site_audits_blocked_reason_check", sql`${table.blocked} OR ${table.blockedReason} IS NULL`),
 		check(
 			"site_audits_requests_check",
 			sql`${table.requestsLimit} > 0 AND ${table.requestsUsed} BETWEEN 0 AND ${table.requestsLimit}`,

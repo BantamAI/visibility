@@ -1,0 +1,76 @@
+import { createServerFn } from "@tanstack/react-start";
+import {
+	AuditInProgressError,
+	cancelSiteAudit,
+	latestSiteAudit,
+	NoWebsiteError,
+	RUN_SITE_AUDIT_QUEUE,
+	RUN_SITE_AUDIT_QUEUE_OPTIONS,
+	requestQuickAudit,
+} from "@workspace/service/local/site-audit";
+import { withSubject } from "@workspace/service/local/tenancy";
+import { z } from "zod";
+import { requireBrandSession } from "@/lib/auth/helpers";
+import { getBoss } from "@/lib/boss-client";
+
+export const getLatestSiteAuditFn = createServerFn({ method: "GET" })
+	.validator(z.object({ brandId: z.string() }))
+	.handler(async ({ data }) => {
+		await requireBrandSession(data.brandId);
+		const audit = await withSubject(data.brandId, () => latestSiteAudit(data.brandId));
+		if (!audit) return null;
+		return {
+			id: audit.id,
+			flow: audit.flow,
+			status: audit.status,
+			website: audit.website,
+			catalogVersion: audit.catalogVersion,
+			scoredVersion: audit.scoredVersion,
+			score: audit.score,
+			checkedShare: audit.checkedShare,
+			cap: audit.cap,
+			blocked: audit.blocked,
+			blockedReason: audit.blockedReason,
+			error: audit.error,
+			pagesAudited: audit.pagesAudited,
+			requestsUsed: audit.requestsUsed,
+			costUsd: audit.costUsd,
+			createdAt: audit.createdAt.toISOString(),
+			startedAt: audit.startedAt?.toISOString() ?? null,
+			completedAt: audit.completedAt?.toISOString() ?? null,
+		};
+	});
+
+export type LatestSiteAudit = NonNullable<Awaited<ReturnType<typeof getLatestSiteAuditFn>>>;
+
+export const startQuickAuditFn = createServerFn({ method: "POST" })
+	.validator(z.object({ brandId: z.string() }))
+	.handler(async ({ data: { brandId } }): Promise<{ error: string | null }> => {
+		const session = await requireBrandSession(brandId);
+		let auditId: string;
+		try {
+			const audit = await withSubject(brandId, () =>
+				requestQuickAudit(brandId, { trigger: "manual", requestedBy: session.user.email }),
+			);
+			auditId = audit.id;
+		} catch (error) {
+			if (error instanceof AuditInProgressError || error instanceof NoWebsiteError) return { error: error.message };
+			throw error;
+		}
+		try {
+			const boss = await getBoss();
+			await boss.send(RUN_SITE_AUDIT_QUEUE, { brandId, auditId }, RUN_SITE_AUDIT_QUEUE_OPTIONS);
+		} catch (error) {
+			// Without its job the audit would hold the subject's one active slot until it went stale.
+			await withSubject(brandId, () => cancelSiteAudit(auditId));
+			throw error;
+		}
+		return { error: null };
+	});
+
+export const cancelSiteAuditFn = createServerFn({ method: "POST" })
+	.validator(z.object({ brandId: z.string(), auditId: z.string().uuid() }))
+	.handler(async ({ data }) => {
+		await requireBrandSession(data.brandId);
+		await withSubject(data.brandId, () => cancelSiteAudit(data.auditId));
+	});
