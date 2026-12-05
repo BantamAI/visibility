@@ -27,6 +27,15 @@ export {
 	TIER_WEIGHT,
 } from "./catalog";
 export {
+	type AuditComparison,
+	type CheckChanges,
+	type ComparedResult,
+	compareWithPreviousAudit,
+	diffResults,
+	type ResultChange,
+	type ResultsDiff,
+} from "./compare";
+export {
 	QUICK_AUDIT_BUDGET,
 	RUN_SITE_AUDIT_QUEUE,
 	RUN_SITE_AUDIT_QUEUE_OPTIONS,

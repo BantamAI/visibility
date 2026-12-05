@@ -19,6 +19,7 @@ import {
 	siteAuditFixes,
 } from "./audits";
 import { CATALOG_VERSION, CHECK_CATALOG } from "./catalog";
+import { compareWithPreviousAudit } from "./compare";
 import { SITE_AUDIT_LLM_EVENT, SITE_AUDIT_VENDOR_EVENT, STALE_AUDIT_MINUTES } from "./constants";
 import type { JudgeCall, JudgeOutput } from "./helpful-content/judge";
 import { RUBRIC_GROUP_IDS } from "./helpful-content/rubric";
@@ -47,13 +48,16 @@ interface SiteOptions {
 	robots?: { status?: number; body?: string };
 	/** Every request but robots.txt gets this status, as a firewall answers. */
 	refuseWith?: number;
+	/** Read on every request, so a test can fix the site between audits: no noindex, and a mobile viewport. */
+	fixed?: boolean;
 }
 
 /**
  * A plumber's site with a sitemap of three pages, one of them marked noindex, and an emergency
  * page the sitemap leaves out.
  */
-async function serveSite({ delayMs = 0, robots, refuseWith }: SiteOptions = {}): Promise<Site> {
+async function serveSite(options: SiteOptions = {}): Promise<Site> {
+	const { delayMs = 0, robots, refuseWith } = options;
 	const requests: string[] = [];
 	let origin = "";
 	const server = http.createServer((req, res) => {
@@ -78,6 +82,11 @@ async function serveSite({ delayMs = 0, robots, refuseWith }: SiteOptions = {}):
 			},
 		};
 		const route = routes[path];
+		if (options.fixed && route && !route.type) {
+			route.body = route.body
+				.replace('<meta name="robots" content="noindex">', "")
+				.replace("</head>", '<meta name="viewport" content="width=device-width, initial-scale=1"></head>');
+		}
 		setTimeout(() => {
 			if (refuseWith && path !== "/robots.txt") {
 				res.writeHead(refuseWith, { "content-type": "text/html" }).end("<html><body>Access denied</body></html>");
@@ -266,6 +275,38 @@ describe("site audits", () => {
 
 		expect(await withSubject(B, () => siteAuditView(queued.id))).toBeNull();
 		expect(await withSubject(B, () => siteAuditPageView(queued.id, heaters?.id ?? ""))).toBeNull();
+	});
+
+	it("compares an audit with the subject's last one, showing what was fixed", async () => {
+		const options: SiteOptions = {};
+		const site = await serveSite(options);
+		await setWebsite(A, site.origin);
+		const first = await request(A);
+		await run(A, first.id);
+		expect(await withSubject(A, () => compareWithPreviousAudit(first.id))).toBeNull();
+
+		options.fixed = true;
+		const second = await request(A);
+		await run(A, second.id);
+		const comparison = await withSubject(A, () => compareWithPreviousAudit(second.id));
+		const before = await audit(first.id);
+		const after = await audit(second.id);
+		expect(comparison).toMatchObject({
+			previous: { id: first.id, score: before?.score },
+			comparable: true,
+			scoreChange: (after?.score ?? 0) - (before?.score ?? 0),
+		});
+		expect(comparison?.scoreChange).toBeGreaterThan(0);
+		const fixed = new Map(comparison?.diff?.fixed.map((check) => [check.id, check.changes]));
+		expect(fixed.get("noindex")).toEqual([{ pageUrl: null, before: "warn", after: "pass" }]);
+		expect(
+			fixed
+				.get("mobile-viewport")
+				?.map((change) => new URL(change.pageUrl ?? "").pathname)
+				.sort(),
+		).toEqual(["/", "/drain-cleaning", "/water-heaters"]);
+		expect(comparison?.diff?.new.find((check) => check.id === "mobile-viewport")).toBeUndefined();
+		expect(await withSubject(B, () => compareWithPreviousAudit(second.id))).toBeNull();
 	});
 
 	it("records the requests a running audit has made, for its progress", async () => {
