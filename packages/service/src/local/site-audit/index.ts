@@ -6,6 +6,7 @@ export {
 	cancelSiteAudit,
 	completeSiteAudit,
 	failStaleAudits,
+	latestSiteAudit,
 	NoWebsiteError,
 	recordAuditSpend,
 	requestQuickAudit,

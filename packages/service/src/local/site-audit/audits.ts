@@ -1,7 +1,7 @@
 import { db } from "@workspace/lib/db/db";
 import { brands, usageEvents } from "@workspace/lib/db/schema";
 import { isUniqueViolation } from "@workspace/lib/db/unique-names";
-import { and, asc, eq, inArray, lt, sql } from "drizzle-orm";
+import { and, asc, desc, eq, inArray, lt, sql } from "drizzle-orm";
 import {
 	type SiteAudit,
 	type SiteAuditEvidence,
@@ -67,6 +67,16 @@ export async function requestQuickAudit(
 		if (isUniqueViolation(error, "site_audits_one_active_idx")) throw new AuditInProgressError(subjectId);
 		throw error;
 	}
+}
+
+export async function latestSiteAudit(subjectId: string): Promise<SiteAudit | null> {
+	const [audit] = await db
+		.select()
+		.from(siteAudits)
+		.where(eq(siteAudits.subjectId, subjectId))
+		.orderBy(desc(siteAudits.createdAt))
+		.limit(1);
+	return audit ?? null;
 }
 
 /** Returns false when the audit had already settled. */

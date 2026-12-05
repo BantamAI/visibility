@@ -46,6 +46,21 @@ export async function loadCitedUrls(subjectId: string, website: string): Promise
 		.limit(CITED_URL_ROWS);
 }
 
+function onOrigin(cited: string, origin: string, siteHosts: ReadonlySet<string>): URL | undefined {
+	let url: URL;
+	try {
+		url = new URL(cited, origin);
+	} catch {
+		return undefined;
+	}
+	if (!/^https?:$/.test(url.protocol) || !siteHosts.has(bareHost(url.hostname))) return undefined;
+	const page = new URL(`${url.pathname}${url.search}`, origin);
+	for (const key of [...page.searchParams.keys()]) {
+		if (/^utm_/i.test(key) || key === "srsltid") page.searchParams.delete(key);
+	}
+	return page;
+}
+
 /**
  * The cited pages to audit, as URLs on the audited origin: a cited URL on any of the site's hosts
  * moves to the origin the audit settled on, without tracking parameters or a fragment. URLs that
@@ -55,18 +70,8 @@ export function citedPages(cited: readonly CitedUrl[], origin: string, hosts: re
 	const siteHosts = new Set([new URL(origin).hostname, ...hosts].map(bareHost));
 	const pages = new Map<string, { url: string; citations: number }>();
 	for (const entry of cited) {
-		let url: URL;
-		try {
-			url = new URL(entry.url, origin);
-		} catch {
-			continue;
-		}
-		if (!/^https?:$/.test(url.protocol) || !siteHosts.has(bareHost(url.hostname))) continue;
-		const page = new URL(`${url.pathname}${url.search}`, origin);
-		for (const key of [...page.searchParams.keys()]) {
-			if (/^utm_/i.test(key) || key === "srsltid") page.searchParams.delete(key);
-		}
-		if (page.pathname === "/" && page.search === "") continue;
+		const page = onOrigin(entry.url, origin, siteHosts);
+		if (!page || (page.pathname === "/" && page.search === "")) continue;
 		const key = `${page.pathname.replace(/\/+$/, "")}${page.search}`;
 		const seen = pages.get(key);
 		if (seen) seen.citations += entry.citations;

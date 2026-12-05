@@ -71,7 +71,9 @@ async function serveSite({ delayMs = 0, robots, refuseWith }: SiteOptions = {}):
 			"/water-heaters": {
 				body: page("Water Heaters", "<p>Old page.</p>", '<meta name="robots" content="noindex">'),
 			},
-			"/emergency-plumbing": { body: page("Emergency Plumbing", `<p>${"Plumbers on call all night. ".repeat(30)}</p>`) },
+			"/emergency-plumbing": {
+				body: page("Emergency Plumbing", `<p>${"Plumbers on call all night. ".repeat(30)}</p>`),
+			},
 		};
 		const route = routes[path];
 		setTimeout(() => {
