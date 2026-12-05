@@ -5,336 +5,1584 @@
 			"kind": "service",
 			"trade": "hvac",
 			"capturedAt": "2026-12-03",
-			"label": null
+			"label": {
+				"labeller": "claude-opus-5-5",
+				"labelledAt": "2026-12-04",
+				"note": "Heat pump installation service page for a southern Maine HVAC contractor. Real substance on cold-climate performance, rebates and system types, wrapped in badges, financing boilerplate and a city link list.",
+				"groups": {
+					"content-quality": {
+						"label": "warn",
+						"note": "Covers cold-climate performance, rebate ranges, system types and brands, but much of the page is badges, financing terms and a town list; FAQ answers aren't visible."
+					},
+					"expertise": {
+						"label": "warn",
+						"note": "Practitioner detail (-13°F operation, ducted vs. ductless options) and rebate-program authorization, but it presents a 30% federal heat pump credit that ended after 2025 as current."
+					},
+					"people-first": {
+						"label": "warn",
+						"note": "Helps an oil or propane heater judge fit and rebates, but gives no install timeline or cost range and leans on sales badges and city links."
+					},
+					"who-how-why": {
+						"label": "warn",
+						"note": "Business name, locally owned claim and About link are clear; no owners, team or license number on the page."
+					},
+					"organization": {
+						"label": "pass",
+						"note": "Descriptive H1 and question-style H2s that match their sections in a logical order; financing block is a clearly labelled aside."
+					}
+				}
+			}
 		},
 		{
 			"id": "home-landscaping-1",
 			"kind": "home",
 			"trade": "landscaping",
 			"capturedAt": "2026-12-03",
-			"label": null
+			"label": {
+				"labeller": "claude-opus-5-5",
+				"labelledAt": "2026-12-04",
+				"note": "Lawn care company homepage: a short intro, a bare list of services, three one-line service blurbs and article teasers. Thin and generic.",
+				"groups": {
+					"content-quality": {
+						"label": "fail",
+						"note": "A keyword-style service list plus three generic sentences; no process, prices, local conditions or experience. A 'sands salt mixtures' typo."
+					},
+					"expertise": {
+						"label": "fail",
+						"note": "No licensing, years in business, team or practitioner detail; nothing beyond claims like 'expert mowing'. Only the linked article teasers hint at know-how."
+					},
+					"people-first": {
+						"label": "warn",
+						"note": "A visitor learns the services, the area and how to call, but nothing about how the company works, its pricing or why to choose it."
+					},
+					"who-how-why": {
+						"label": "warn",
+						"note": "Business name, address and phone are clear, but no owners, team, licensing or About page are shown or linked."
+					},
+					"organization": {
+						"label": "pass",
+						"note": "Clear H1 and short sections with matching headings (Mowing, Lawn Maintenance, Winter Services); easy to scan, if sparse."
+					}
+				}
+			}
 		},
 		{
 			"id": "home-plumbing-1",
 			"kind": "home",
 			"trade": "plumbing",
 			"capturedAt": "2026-12-03",
-			"label": null
+			"label": {
+				"labeller": "claude-opus-5-5",
+				"labelledAt": "2026-12-04",
+				"note": "Plumbing and heating homepage: promo tiles, a few generic paragraphs, license numbers and a long service-area list. Identifies the business and its licensing but says little of substance.",
+				"groups": {
+					"content-quality": {
+						"label": "fail",
+						"note": "Prose is generic boilerplate any plumber could use; only specifics are license numbers and a town list. Promo tiles have no content and a stray 'Button' label."
+					},
+					"expertise": {
+						"label": "warn",
+						"note": "Master plumber and contractor license numbers and '20 years combined' are visible trust signals, but no plumbing or heating know-how is shown."
+					},
+					"people-first": {
+						"label": "warn",
+						"note": "A visitor learns the services, 24/7 availability and coverage area well enough to call, but nothing on process, pricing or what to expect."
+					},
+					"who-how-why": {
+						"label": "pass",
+						"note": "Business name, master plumber and contractor license numbers, 'master plumber on staff' and 'locally owned' are prominent, making who is behind it verifiable; no About page or named owner."
+					},
+					"organization": {
+						"label": "warn",
+						"note": "H1 'Locally Owned and Operated' doesn't say what the business does; H2s are tile captions with no text; a 'Leave a Review' heading sits over call-us copy."
+					}
+				}
+			}
 		},
 		{
 			"id": "city-handyman-1",
 			"kind": "city",
 			"trade": "handyman",
 			"capturedAt": "2026-12-03",
-			"label": null
+			"label": {
+				"labeller": "claude-opus-5-5",
+				"labelledAt": "2026-12-04",
+				"note": "A city landing page for a multi-trade renovation and handyman company. Templated service blurbs with the town name swapped in, plus review badges, empty project cards and a generic FAQ.",
+				"groups": {
+					"content-quality": {
+						"label": "fail",
+						"note": "Nine stock service blurbs and a hype intro ('elite team', 'premier solution') with the town inserted; no prices, process or local detail; project cards have no text."
+					},
+					"expertise": {
+						"label": "warn",
+						"note": "Claims licensed and insured, cites review ratings and named-staff testimonials, but shows no practitioner knowledge or licence details."
+					},
+					"people-first": {
+						"label": "fail",
+						"note": "Written to rank for the town: the town name forced into every blurb, cost FAQ says only 'varies'; a reader learns nothing specific to act on."
+					},
+					"who-how-why": {
+						"label": "warn",
+						"note": "Business name, address and About link are clear, but 'Meet Our Expert Team' names nobody and no licence or owner is shown."
+					},
+					"organization": {
+						"label": "warn",
+						"note": "Descriptive H1 and clear sections, but 'Our Services' and 'Meet Our Expert Team' headings are empty and eleven project cards repeat 'About the Project' with no text."
+					}
+				}
+			}
 		},
 		{
 			"id": "city-house-cleaning-1",
 			"kind": "city",
 			"trade": "house-cleaning",
 			"capturedAt": "2026-12-03",
-			"label": null
+			"label": {
+				"labeller": "claude-opus-5-5",
+				"labelledAt": "2026-12-04",
+				"note": "Hoboken city landing page for a maid service. A template of service cards, trust badges and a tourism paragraph about the city, with little a customer can act on.",
+				"groups": {
+					"content-quality": {
+						"label": "fail",
+						"note": "Mostly generic claims, a local sightseeing section and the same two testimonials repeated under four names; only the color-coded cloth method is specific."
+					},
+					"expertise": {
+						"label": "warn",
+						"note": "Trust signals (bonded, insured, background checks, years in business, review count) but no demonstrated cleaning know-how beyond one method."
+					},
+					"people-first": {
+						"label": "fail",
+						"note": "City name repeated in every heading, tourism filler written for local search; no prices, visit length or checklist to help a customer decide."
+					},
+					"who-how-why": {
+						"label": "warn",
+						"note": "Business name, locally owned since 2013 and About/Team links are evident; no owners or staff named."
+					},
+					"organization": {
+						"label": "warn",
+						"note": "Headings exist but are SEO questions, the H1 is a question rather than a summary, and the off-topic city section breaks the flow."
+					}
+				}
+			}
 		},
 		{
 			"id": "blog-tree-service-1",
 			"kind": "blog",
 			"trade": "tree-service",
 			"capturedAt": "2026-12-03",
-			"label": null
+			"label": {
+				"labeller": "claude-opus-5-5",
+				"labelledAt": "2026-12-04",
+				"note": "UK tree surgeon's article on when to prune trees by species, with disease, wildlife law, permissions and cost drivers. Careful, sourced and practitioner-written.",
+				"groups": {
+					"content-quality": {
+						"label": "pass",
+						"note": "Species-by-species timing table, silver leaf and sap-bleeding reasons, nesting-bird law, TPO notice rules and pricing drivers. Accurate, specific, descriptive title."
+					},
+					"expertise": {
+						"label": "pass",
+						"note": "Cites RHS guidance, the Wildlife and Countryside Act and GOV.UK; practitioner details like taking at most a fifth of the canopy and avoiding watershoots."
+					},
+					"people-first": {
+						"label": "pass",
+						"note": "Answers the actual question (it depends on species) with a usable table and clear next steps; the sales pitch stays brief."
+					},
+					"who-how-why": {
+						"label": "pass",
+						"note": "Visible byline and date (By Alex Nakamura), who is also the company contact; About page linked. No role or credentials shown beside the byline."
+					},
+					"organization": {
+						"label": "pass",
+						"note": "Key-points list, logical H2/H3 sections from why to calendar to species table to costs, then FAQ; easy to follow."
+					}
+				}
+			}
 		},
 		{
 			"id": "service-landscaping-1",
 			"kind": "service",
 			"trade": "landscaping",
 			"capturedAt": "2026-12-03",
-			"label": null
+			"label": {
+				"labeller": "claude-opus-5-5",
+				"labelledAt": "2026-12-04",
+				"note": "Paver patio service page for a hardscaping firm, built around a repeated city keyword phrase. Some real material on paver types and finishes, buried in keyword stuffing and 'Best' headings.",
+				"groups": {
+					"content-quality": {
+						"label": "fail",
+						"note": "H1 and headings are keyword strings ('Paver Patio Knoxville TN', 'Best ...'); the phrase recurs unnaturally; benefits list is generic boilerplate; a heading list of services has no content."
+					},
+					"expertise": {
+						"label": "warn",
+						"note": "Names paver brands, concrete vs clay color matching and finishes, but overclaims (no sealing needed, energy savings from thermal mass) and shows no licensing."
+					},
+					"people-first": {
+						"label": "fail",
+						"note": "Primarily written for search: the city keyword phrase is forced into nearly every paragraph and alt text; no process, pricing or timeline for a patio project."
+					},
+					"who-how-why": {
+						"label": "warn",
+						"note": "Business name, 30-year claim and an About link are present; nobody behind it is named in the visible text and no licensing is shown."
+					},
+					"organization": {
+						"label": "warn",
+						"note": "Body paragraphs and the benefits list read fine, but headings are duplicated keyword variants and the end is a heading-only service list."
+					}
+				}
+			}
 		},
 		{
 			"id": "home-garage-doors-1",
 			"kind": "home",
 			"trade": "garage-doors",
 			"capturedAt": "2026-12-03",
-			"label": null
+			"label": {
+				"labeller": "claude-opus-5-5",
+				"labelledAt": "2026-12-04",
+				"note": "Homepage of a garage door company. Long, keyword-heavy service listing with a real process outline, brand list and detailed customer reviews.",
+				"groups": {
+					"content-quality": {
+						"label": "warn",
+						"note": "Covers services, a five-step process, brands and coverage, but the service blurbs are interchangeable boilerplate; has a run-together city-name typo and no prices."
+					},
+					"expertise": {
+						"label": "warn",
+						"note": "BBB accreditation, licensed and insured, named brands and '60+ years combined' are trust signals, but the copy itself shows little garage-door know-how."
+					},
+					"people-first": {
+						"label": "warn",
+						"note": "A visitor can find services, area and booking, but the city and state are repeated in almost every heading and 'Garage Door Company near me' is search phrasing."
+					},
+					"who-how-why": {
+						"label": "warn",
+						"note": "Business name, family ownership and an About link are evident; no owners, team or licence numbers are shown."
+					},
+					"organization": {
+						"label": "warn",
+						"note": "Clear H1 and headings, but the services are listed three times (residential, commercial, then a 'Learn More' grid), making the page long and repetitive."
+					}
+				}
+			}
 		},
 		{
 			"id": "city-pool-service-1",
 			"kind": "city",
 			"trade": "pool-service",
 			"capturedAt": "2026-12-03",
-			"label": null
+			"label": {
+				"labeller": "claude-opus-5-5",
+				"labelledAt": "2026-12-04",
+				"note": "Scottsdale pool cleaning city page that reads as a template with the city name inserted throughout. Has a useful weekly-service checklist and process, little else specific.",
+				"groups": {
+					"content-quality": {
+						"label": "warn",
+						"note": "Weekly service checklist, photo reports and a three-step process are useful; the rest is generic copy and a neighborhood name list."
+					},
+					"expertise": {
+						"label": "fail",
+						"note": "Only unspecified 'certified & insured' claims and an industry-standard task list; no named technicians, credentials or desert-pool specifics despite claiming them."
+					},
+					"people-first": {
+						"label": "fail",
+						"note": "City name in nearly every heading and sentence plus a neighborhood list; templated for search, with no prices or Scottsdale-specific advice."
+					},
+					"who-how-why": {
+						"label": "warn",
+						"note": "Business name and About link evident; no people or license details, and the footer describes a different home city than the page."
+					},
+					"organization": {
+						"label": "pass",
+						"note": "Clear, descriptive H1 and sections that follow a logical order from benefits to inclusions, process and FAQs."
+					}
+				}
+			}
 		},
 		{
 			"id": "home-water-damage-1",
 			"kind": "home",
 			"trade": "water-damage",
 			"capturedAt": "2026-12-03",
-			"label": null
+			"label": {
+				"labeller": "claude-opus-5-5",
+				"labelledAt": "2026-12-04",
+				"note": "Restoration company homepage covering water, fire and mold, with call process, mitigation-vs-repair explanation, real job photos, credentials and emergency checklist. Long but substantive.",
+				"groups": {
+					"content-quality": {
+						"label": "pass",
+						"note": "Explains the four-step call process, mitigation vs repair, documentation handed over, an emergency checklist and insurance limits; real job photos. Some repetition of city lists."
+					},
+					"expertise": {
+						"label": "pass",
+						"note": "IICRC Certified Firm, IICRC Triple Master on staff, state contractor registration with a lookup pointer, BBB rating; honest scope limits (not a public adjuster)."
+					},
+					"people-first": {
+						"label": "pass",
+						"note": "Tells a stressed homeowner what to do now, what happens when they call and what they're free to choose; a few search-oriented city blocks."
+					},
+					"who-how-why": {
+						"label": "pass",
+						"note": "Company, address, registration number, credentials and an About & team link are all visible; 'Written by the Jasperline team' with a date."
+					},
+					"organization": {
+						"label": "pass",
+						"note": "Clearly labelled sections (who we serve, steps, services, photos, credentials, checklist, FAQ) in a sensible order, though long and repetitive."
+					}
+				}
+			}
 		},
 		{
 			"id": "city-plumbing-1",
 			"kind": "city",
 			"trade": "plumbing",
 			"capturedAt": "2026-12-03",
-			"label": null
+			"label": {
+				"labeller": "claude-opus-5-5",
+				"labelledAt": "2026-12-04",
+				"note": "Templated city landing page for a plumbing company: 'plumber near me' copy, encyclopedia facts about the town, then a huge reviews widget. Switches between two towns mid-page.",
+				"groups": {
+					"content-quality": {
+						"label": "fail",
+						"note": "Keyword-list paragraphs, town trivia unrelated to plumbing, a dangling 'If so we at...' line and a template seam between two towns; no plumbing substance."
+					},
+					"expertise": {
+						"label": "warn",
+						"note": "Shows a state plumbing license number, founding year and many reviews naming technicians, but the page demonstrates no plumbing knowledge."
+					},
+					"people-first": {
+						"label": "fail",
+						"note": "Search-bait city page: quoted 'plumber near me' phrases, town swapped in from a template, and a visitor learns nothing specific about plumbing in that town."
+					},
+					"who-how-why": {
+						"label": "warn",
+						"note": "Business name, license number, founding year and an About link are evident; no owners or team are identified, and the copy reads templated."
+					},
+					"organization": {
+						"label": "warn",
+						"note": "H1 is descriptive, but service headings have no text, sections jump between two towns, and a reviews widget hundreds of entries long swamps the page."
+					}
+				}
+			}
 		},
 		{
 			"id": "city-hvac-1",
 			"kind": "city",
 			"trade": "hvac",
 			"capturedAt": "2026-12-03",
-			"label": null
+			"label": {
+				"labeller": "claude-opus-5-5",
+				"labelledAt": "2026-12-04",
+				"note": "A city page for a Texas HVAC company. Short but genuinely local: housing-stock age, R-22 systems, neighborhoods and a repair-versus-replace answer.",
+				"groups": {
+					"content-quality": {
+						"label": "warn",
+						"note": "Real local substance (1970s-90s stock, R-22, flat-rate, 2-year labor warranty), but the 'second or third replacement cycle' point repeats three times and climate notes drift into plumbing."
+					},
+					"expertise": {
+						"label": "pass",
+						"note": "Shows its state HVAC licence number, BBB A+ and review count, and gives correct practitioner advice on R-22 recharge cost and repair-versus-replace."
+					},
+					"people-first": {
+						"label": "pass",
+						"note": "Answers what a local homeowner needs: coverage by neighborhood, response time from its shop, how pricing works, and whether to repair an old system."
+					},
+					"who-how-why": {
+						"label": "pass",
+						"note": "Business, licence numbers, locally and veteran owned, office locations and About link are all visible; no byline needed."
+					},
+					"organization": {
+						"label": "pass",
+						"note": "Descriptive H1, short sections with clear headings, and a focused FAQ; easy to scan."
+					}
+				}
+			}
 		},
 		{
 			"id": "home-house-cleaning-1",
 			"kind": "home",
 			"trade": "house-cleaning",
 			"capturedAt": "2026-12-03",
-			"label": null
+			"label": {
+				"labeller": "claude-opus-5-5",
+				"labelledAt": "2026-12-04",
+				"note": "Homepage for a Leeds domestic and commercial cleaning company. Short, clean and customer-focused, but the service descriptions are generic.",
+				"groups": {
+					"content-quality": {
+						"label": "warn",
+						"note": "Lists services with one-line generic descriptions; useful specifics are limited to DBS-checked, directly employed staff and supplies included."
+					},
+					"expertise": {
+						"label": "warn",
+						"note": "Trust signals (DBS checks, direct employment, insurance) but no demonstrated cleaning knowledge, people or accreditations."
+					},
+					"people-first": {
+						"label": "pass",
+						"note": "Plainly written for local customers: what they clean, where they serve, a pricing link and a quote form, without keyword stuffing."
+					},
+					"who-how-why": {
+						"label": "warn",
+						"note": "Business name and About link are clear; no owners, team members or company history on the page."
+					},
+					"organization": {
+						"label": "pass",
+						"note": "Descriptive H1 and clearly grouped residential and commercial sections in a logical order."
+					}
+				}
+			}
 		},
 		{
 			"id": "service-water-damage-1",
 			"kind": "service",
 			"trade": "water-damage",
 			"capturedAt": "2026-12-03",
-			"label": null
+			"label": {
+				"labeller": "claude-opus-5-5",
+				"labelledAt": "2026-12-04",
+				"note": "Sewage backup cleanup service page for a Fresno restoration company: some process description wrapped in repetitive, keyword-heavy sales copy.",
+				"groups": {
+					"content-quality": {
+						"label": "warn",
+						"note": "Some real substance (pack-out, extraction, sanitizing, structural drying, insurance help) amid repetitive sales copy; a mold-removal image on a sewage page."
+					},
+					"expertise": {
+						"label": "warn",
+						"note": "Claims IICRC-certified techs and mentions black/gray water and concrete drying, but names no one and overclaims a guaranteed 45-minute arrival 'every single time'."
+					},
+					"people-first": {
+						"label": "warn",
+						"note": "A reader learns the basic cleanup steps, but 'sewage water cleanup' phrasing is repeated unnaturally and the page ends in a town list."
+					},
+					"who-how-why": {
+						"label": "warn",
+						"note": "Business name, 'since 2010' and an About link are present; no owners, team or license numbers shown."
+					},
+					"organization": {
+						"label": "warn",
+						"note": "Two H1s, the first just a city name; long paragraphs under vague headings like 'Make a Full Recovery from Toilet Water Damage'."
+					}
+				}
+			}
 		},
 		{
 			"id": "blog-landscaping-1",
 			"kind": "blog",
 			"trade": "landscaping",
 			"capturedAt": "2026-12-03",
-			"label": null
+			"label": {
+				"labeller": "claude-opus-5-5",
+				"labelledAt": "2026-12-04",
+				"note": "Lawn-care article on when to aerate and overseed in Northeast Ohio. Detailed, local, practical guidance from an established company, with no named author.",
+				"groups": {
+					"content-quality": {
+						"label": "pass",
+						"note": "Specific timing window with soil and air temperatures, the spring pre-emergent conflict, a week-by-week results timeline and prep steps; clear, accurate title."
+					},
+					"expertise": {
+						"label": "warn",
+						"note": "Practitioner-level, local detail (clay soils, mowing heights, timing), but says no product lets you seed and block crabgrass, which is wrong; no named expert."
+					},
+					"people-first": {
+						"label": "pass",
+						"note": "Tells a homeowner exactly when to book, why, how to prepare and what to expect; a few city names in the CTA but the body is written for readers."
+					},
+					"who-how-why": {
+						"label": "warn",
+						"note": "No visible byline; authorship is the company only (family-owned since 1997, About page linked). The JSON-LD author is also just the organization."
+					},
+					"organization": {
+						"label": "pass",
+						"note": "Descriptive H1 and intro, logical H2 sections from why to when to aftercare, readable lists and a short FAQ."
+					}
+				}
+			}
 		},
 		{
 			"id": "city-landscaping-1",
 			"kind": "city",
 			"trade": "landscaping",
 			"capturedAt": "2026-12-03",
-			"label": null
+			"label": {
+				"labeller": "claude-opus-5-5",
+				"labelledAt": "2026-12-04",
+				"note": "A suburban city page for a landscaping and hardscaping contractor. Specific about sloped lots, compaction, wall drainage and local permits.",
+				"groups": {
+					"content-quality": {
+						"label": "pass",
+						"note": "Original, practical content on compacted bases, footings and drain rock behind walls, elevation-based drainage and when the city requires a retaining-wall permit."
+					},
+					"expertise": {
+						"label": "pass",
+						"note": "Practitioner detail on why walls and patios fail, plus visible Oregon and Washington contractor licences and in-house backflow certification."
+					},
+					"people-first": {
+						"label": "pass",
+						"note": "Speaks to the town's real conditions (hillside lots) and answers permit and process questions, pointing to the local stormwater authority."
+					},
+					"who-how-why": {
+						"label": "pass",
+						"note": "Family-owned business, licence numbers, years in business and an About link are visible; no byline needed."
+					},
+					"organization": {
+						"label": "pass",
+						"note": "Clear H1 and well-ordered sections (approach, typical projects, services, FAQ); the numbered service list has no descriptions, but the page reads easily."
+					}
+				}
+			}
 		},
 		{
 			"id": "service-tree-service-1",
 			"kind": "service",
 			"trade": "tree-service",
 			"capturedAt": "2026-12-03",
-			"label": null
+			"label": {
+				"labeller": "claude-opus-5-5",
+				"labelledAt": "2026-12-04",
+				"note": "Stump grinding service page for an Asheville tree company. Two generic paragraphs heavily repeating the service and city, with bullets marked up as headings.",
+				"groups": {
+					"content-quality": {
+						"label": "fail",
+						"note": "Thin and generic: no grind depth, stump size pricing, grindings handling or timing; text could sit on any competitor's site."
+					},
+					"expertise": {
+						"label": "fail",
+						"note": "No credentials, certified arborist, insurance or named people; the only practitioner hint is inspecting root flare before grinding."
+					},
+					"people-first": {
+						"label": "fail",
+						"note": "Repeats 'stump grinding in Asheville, NC' unnaturally; a reader learns little beyond that a machine grinds the stump below grade."
+					},
+					"who-how-why": {
+						"label": "warn",
+						"note": "Business name, address and About/Team links are visible; no people, licensing or insurance shown."
+					},
+					"organization": {
+						"label": "warn",
+						"note": "Benefit and feature bullets are each tagged as H2 under H3s, and the contact block appears twice."
+					}
+				}
+			}
 		},
 		{
 			"id": "blog-pest-control-1",
 			"kind": "blog",
 			"trade": "pest-control",
 			"capturedAt": "2026-12-03",
-			"label": null
+			"label": {
+				"labeller": "claude-opus-5-5",
+				"labelledAt": "2026-12-04",
+				"note": "Pest control blog post on termite season in Louisiana; generic, contradictory and partly wrong, with an empty section and an owner byline.",
+				"groups": {
+					"content-quality": {
+						"label": "fail",
+						"note": "Generic chatty copy ('humid vibe'), contradictory dates (March-June vs mid-June vs 'June - June'), 'Mother's Day in June', and an empty 'when to call' list."
+					},
+					"expertise": {
+						"label": "fail",
+						"note": "Easily verified errors: Mother's Day is in May, trenching is described as applying heat, and the swarm table is garbled; cites LSU AgCenter without specifics."
+					},
+					"people-first": {
+						"label": "fail",
+						"note": "Never gives a consistent answer to its own question; the 'when to call' list is missing, so readers must search again."
+					},
+					"who-how-why": {
+						"label": "warn",
+						"note": "Visible owner byline with a bio, but experience is given as both 17 and 18+ years and the prose reads machine-generated with no disclosure."
+					},
+					"organization": {
+						"label": "warn",
+						"note": "Key takeaways, table of contents and H2 sections exist, but an all-caps section ends in a list intro with no list."
+					}
+				}
+			}
 		},
 		{
 			"id": "service-handyman-1",
 			"kind": "service",
 			"trade": "handyman",
 			"capturedAt": "2026-12-03",
-			"label": null
+			"label": {
+				"labeller": "claude-opus-5-5",
+				"labelledAt": "2026-12-04",
+				"note": "Short furniture-assembly service page for a handyman business, casual in tone. Mostly friendly claims, with a tangent about cubby houses and little practical detail.",
+				"groups": {
+					"content-quality": {
+						"label": "fail",
+						"note": "A few generic paragraphs with no pricing, process, timing or what to have ready; sloppy writing ('can can', 'on queue', 'foreign directions')."
+					},
+					"expertise": {
+						"label": "fail",
+						"note": "All claims ('we have the expertise'), no licensing, insurance, named people or any assembly know-how shown."
+					},
+					"people-first": {
+						"label": "warn",
+						"note": "Written for customers rather than search, and the scope (flat packs, office furniture, cubbies, moving into place) is clear, but it leaves price and booking details unanswered."
+					},
+					"who-how-why": {
+						"label": "warn",
+						"note": "Business name and an About link are present; no owner, team or credentials are shown on the page."
+					},
+					"organization": {
+						"label": "pass",
+						"note": "Clear H1 and three H2 sections matching their content; short paragraphs that are easy to follow."
+					}
+				}
+			}
 		},
 		{
 			"id": "city-pest-control-1",
 			"kind": "city",
 			"trade": "pest-control",
 			"capturedAt": "2026-12-03",
-			"label": null
+			"label": {
+				"labeller": "claude-opus-5-5",
+				"labelledAt": "2026-12-04",
+				"note": "A city page for a pest control company. Generic town-swapped copy around a useful description of its service plans.",
+				"groups": {
+					"content-quality": {
+						"label": "warn",
+						"note": "Plan descriptions are concrete (quarterly 3-zone treatment, bi-monthly mosquito Mar-Oct, bait-station termite plan), but the rest is boilerplate and the 'Best' H1 overclaims."
+					},
+					"expertise": {
+						"label": "warn",
+						"note": "Shows a state charter number and names treatment products, but contradicts itself on company age ('since the 1990s' vs 'over 75 years') and shows little know-how."
+					},
+					"people-first": {
+						"label": "fail",
+						"note": "Primarily search-driven: the town and state appended to every heading, vague 'unique pest pressures' copy; only the plan section helps a reader decide."
+					},
+					"who-how-why": {
+						"label": "warn",
+						"note": "Business name, licence number, family ownership and an About link are present; no owners or team are named."
+					},
+					"organization": {
+						"label": "warn",
+						"note": "Sections are discernible, but heading levels are erratic (plan names as H6, H4s under H2) and a bare list of pest names sits between sections."
+					}
+				}
+			}
 		},
 		{
 			"id": "home-tree-service-1",
 			"kind": "home",
 			"trade": "tree-service",
 			"capturedAt": "2026-12-03",
-			"label": null
+			"label": {
+				"labeller": "claude-opus-5-5",
+				"labelledAt": "2026-12-04",
+				"note": "Homepage for a Lancaster County tree service. Brief, generic copy with a few typos, saved by its history claim and specific customer reviews.",
+				"groups": {
+					"content-quality": {
+						"label": "warn",
+						"note": "Generic claims about experience and equipment, empty 'How It Works' steps and typos ('If you're look for', 'throroughly')."
+					},
+					"expertise": {
+						"label": "warn",
+						"note": "Licensed, insured and in business since 1996 with detailed reviews, but no demonstrated tree-care knowledge or named arborist."
+					},
+					"people-first": {
+						"label": "warn",
+						"note": "Written for customers and lists services, but a visitor learns little about how jobs, pricing or emergencies work."
+					},
+					"who-how-why": {
+						"label": "warn",
+						"note": "Business name, family-owned since 1996 and About link evident; owners or team not named on the page."
+					},
+					"organization": {
+						"label": "warn",
+						"note": "Slogan H1 and 'Home - ' title don't describe the business; empty process headings and duplicated service lists."
+					}
+				}
+			}
 		},
 		{
 			"id": "service-roofing-1",
 			"kind": "service",
 			"trade": "roofing",
 			"capturedAt": "2026-12-03",
-			"label": null
+			"label": {
+				"labeller": "claude-opus-5-5",
+				"labelledAt": "2026-12-04",
+				"note": "Hail and storm damage roofing page for a Lubbock roofer: bullet lists of services and reasons to call, repeated city name, little real information.",
+				"groups": {
+					"content-quality": {
+						"label": "fail",
+						"note": "Generic bullet lists ('hail damage roof repair', 'peace of mind') with no explanation of inspection, insurance process, materials or costs; could be any roofer's page."
+					},
+					"expertise": {
+						"label": "warn",
+						"note": "GAF Master Elite certification and 25 years are visible trust signals, but the page shows no hail-damage knowledge beyond the obvious."
+					},
+					"people-first": {
+						"label": "fail",
+						"note": "'Lubbock, TX' is repeated in nearly every heading and paragraph; a homeowner learns only that they should call for a free inspection."
+					},
+					"who-how-why": {
+						"label": "warn",
+						"note": "Business name, local ownership, manufacturer certifications and an About link are present; no owners or team named."
+					},
+					"organization": {
+						"label": "pass",
+						"note": "Short page with a clear H1 and H3 sections (services, why repair, why us, contact) in a logical order."
+					}
+				}
+			}
 		},
 		{
 			"id": "service-plumbing-1",
 			"kind": "service",
 			"trade": "plumbing",
 			"capturedAt": "2026-12-03",
-			"label": null
+			"label": {
+				"labeller": "claude-opus-5-5",
+				"labelledAt": "2026-12-04",
+				"note": "Tankless water heater service page for a plumbing company: benefit bullets, reasons to choose them, and a pasted 'People Also Ask' FAQ with a cost range.",
+				"groups": {
+					"content-quality": {
+						"label": "warn",
+						"note": "Gives a cost range and replacement considerations, but most text is generic benefits; FAQ is pasted with a stray third-party data notice and a fragment starting 'Another downside'."
+					},
+					"expertise": {
+						"label": "warn",
+						"note": "Rinnai Pro certification and WA/ID licensing are good trust signals, but little shown know-how, and the FAQ's 'limited hot water' contradicts the 'endless hot water' pitch."
+					},
+					"people-first": {
+						"label": "warn",
+						"note": "A customer learns rough cost, sizing approach and that upgrades may be needed, but much is sales copy and the SERP-style FAQ reads written for search."
+					},
+					"who-how-why": {
+						"label": "pass",
+						"note": "Business name, licensing in two named states, Rinnai Pro certification and an About link are shown; no owners or technicians named."
+					},
+					"organization": {
+						"label": "pass",
+						"note": "Clear H1, sections for benefits, why us and FAQs, scannable bullets; headings match content."
+					}
+				}
+			}
 		},
 		{
 			"id": "blog-electrical-1",
 			"kind": "blog",
 			"trade": "electrical",
 			"capturedAt": "2026-12-03",
-			"label": null
+			"label": {
+				"labeller": "claude-opus-5-5",
+				"labelledAt": "2026-12-04",
+				"note": "An electrician's article on identifying FPE, Zinsco, Challenger and Pushmatic panels, their insurance consequences, and why GE panels differ. Expert, specific and well structured.",
+				"groups": {
+					"content-quality": {
+						"label": "pass",
+						"note": "Original, detailed guide: how to identify each panel, failure modes, insurer behaviour, $2,500-$10,000 replacement range and the utility process; accurate, descriptive title."
+					},
+					"expertise": {
+						"label": "pass",
+						"note": "By a named licensed electrician with licence number; correct practitioner detail (Stab-Lok trip failures, Zinsco bus welding, the 1988 Challenger recall, GE to ABB ReliaHome)."
+					},
+					"people-first": {
+						"label": "pass",
+						"note": "Leads with a check the reader can do now, explains what to do for each brand, and steers people with a GE panel away from needless replacement."
+					},
+					"who-how-why": {
+						"label": "pass",
+						"note": "Visible byline naming the author as a licensed electrician with licence number and date; company and About page clearly identified."
+					},
+					"organization": {
+						"label": "pass",
+						"note": "Summary up front, one section per brand with consistent subparts (years, spotting, failure, insurance, fix), then cost, FAQ and next step."
+					}
+				}
+			}
 		},
 		{
 			"id": "city-electrical-1",
 			"kind": "city",
 			"trade": "electrical",
 			"capturedAt": "2026-12-03",
-			"label": null
+			"label": {
+				"labeller": "claude-opus-5-5",
+				"labelledAt": "2026-12-04",
+				"note": "Lakeland city page for a Polk County electrician with genuinely local, practitioner content (municipal utility process, historic-district review, housing-era wiring). Some repetition and odd filler sentences.",
+				"groups": {
+					"content-quality": {
+						"label": "pass",
+						"note": "Original local detail on utility coordination, historic-district permits, housing-era panels and aluminum wiring; a few filler sentences and repeated points."
+					},
+					"expertise": {
+						"label": "pass",
+						"note": "License number, master electricians, family-owned since 1973, and correct specifics like aluminum failures at terminations and transfer-switch requirements."
+					},
+					"people-first": {
+						"label": "warn",
+						"note": "Highly useful, but 'in Lakeland, FL' phrasing, landmark list and repeated sections show it is partly written for search."
+					},
+					"who-how-why": {
+						"label": "pass",
+						"note": "Business, shop location, license number, founding year and family ownership are prominent, with an About link."
+					},
+					"organization": {
+						"label": "pass",
+						"note": "Descriptive H1 and H2s per service and neighborhood, readable paragraphs and a focused FAQ."
+					}
+				}
+			}
 		},
 		{
 			"id": "service-pool-service-1",
 			"kind": "service",
 			"trade": "pool-service",
 			"capturedAt": "2026-12-03",
-			"label": null
+			"label": {
+				"labeller": "claude-opus-5-5",
+				"labelledAt": "2026-12-04",
+				"note": "Pool equipment repair and installation page for a Sarasota pool company with repair-vs-replace guidance, real price ranges and licensing. Strong service page.",
+				"groups": {
+					"content-quality": {
+						"label": "pass",
+						"note": "Repair-vs-replace criteria, service-call fees, price ranges for pumps, heaters, salt cells and automation, equipment lifespans; one stray 'visible for search' FAQ note."
+					},
+					"expertise": {
+						"label": "pass",
+						"note": "State pool contractor and LP gas licenses, since 2004, brand-specific detail and the Florida variable-speed pump rule; practitioner-level advice."
+					},
+					"people-first": {
+						"label": "pass",
+						"note": "A pool owner leaves knowing whether to repair or replace and what it will roughly cost, with a clear next step."
+					},
+					"who-how-why": {
+						"label": "pass",
+						"note": "Business, license numbers, years serving and links to About Us and Our Team are evident; the banner and body license numbers differ."
+					},
+					"organization": {
+						"label": "pass",
+						"note": "Descriptive H1 and well-labelled sections (equipment, repair or replace, upgrades, credentials, FAQ) in a logical order."
+					}
+				}
+			}
 		},
 		{
 			"id": "home-pool-service-1",
 			"kind": "home",
 			"trade": "pool-service",
 			"capturedAt": "2026-12-03",
-			"label": null
+			"label": {
+				"labeller": "claude-opus-5-5",
+				"labelledAt": "2026-12-04",
+				"note": "Pool maintenance homepage with useful installed prices for pumps and filters and priced services, marred by unedited website-builder placeholder text and empty sections.",
+				"groups": {
+					"content-quality": {
+						"label": "warn",
+						"note": "Transparent prices by model and service are real substance, but builder placeholders ('Add a description about this category', 'Add a footnote...') remain, plus an empty Reviews section."
+					},
+					"expertise": {
+						"label": "warn",
+						"note": "ROC license and specific pump/filter models with installed prices show trade familiarity, but there is almost no explanation of when to choose what."
+					},
+					"people-first": {
+						"label": "pass",
+						"note": "A pool owner can see what each job costs, hours and how to book, enough to act; only the leftover placeholder hints at search keywords."
+					},
+					"who-how-why": {
+						"label": "pass",
+						"note": "Business name, ROC contractor license, 'family-owned', address and hours are all on the page; nobody is named individually."
+					},
+					"organization": {
+						"label": "warn",
+						"note": "Price sections are clearly headed, but there is an empty H3, an empty Reviews heading, duplicated Contact Us headings and leftover placeholder lines."
+					}
+				}
+			}
 		},
 		{
 			"id": "service-pest-control-1",
 			"kind": "service",
 			"trade": "pest-control",
 			"capturedAt": "2026-12-03",
-			"label": null
+			"label": {
+				"labeller": "claude-opus-5-5",
+				"labelledAt": "2026-12-04",
+				"note": "A termite treatment service page for a coastal pest control company. A few paragraphs of termite and carpenter ant biology ending in leftover lorem ipsum template text.",
+				"groups": {
+					"content-quality": {
+						"label": "fail",
+						"note": "Thin and unfinished: says almost nothing about the treatments it sells (process, warranty, cost), wanders into carpenter ants, and ends with a lorem ipsum placeholder block."
+					},
+					"expertise": {
+						"label": "warn",
+						"note": "Correct local knowledge (eastern subterranean vs Formosan termites, swarming alates, conducive conditions), but no licence, credentials or named staff."
+					},
+					"people-first": {
+						"label": "warn",
+						"note": "Written for people, not search, and explains termite risk, but a homeowner learns nothing about how treatment works or what it costs."
+					},
+					"who-how-why": {
+						"label": "warn",
+						"note": "Business name, address and hours are clear; no About page, owners or licensing shown."
+					},
+					"organization": {
+						"label": "warn",
+						"note": "All-caps H1 with no subheadings; topics run together (termites, carpenter ants) and the page ends in placeholder text."
+					}
+				}
+			}
 		},
 		{
 			"id": "blog-house-cleaning-1",
 			"kind": "blog",
 			"trade": "house-cleaning",
 			"capturedAt": "2026-12-03",
-			"label": null
+			"label": {
+				"labeller": "claude-opus-5-5",
+				"labelledAt": "2026-12-04",
+				"note": "Generic blog post on how often to deep clean, from a Wisconsin cleaning company. No byline, unsourced 'experts recommend', and nothing from the company's own experience.",
+				"groups": {
+					"content-quality": {
+						"label": "warn",
+						"note": "Answers the question with frequency ranges and maintenance tips, but it's generic and could appear on any cleaning site."
+					},
+					"expertise": {
+						"label": "fail",
+						"note": "Cites 'most experts' with no source, no author or company experience shown; nothing beyond common advice."
+					},
+					"people-first": {
+						"label": "warn",
+						"note": "Gives a usable schedule, but repeats the target phrase and contains intro and conclusion filler."
+					},
+					"who-how-why": {
+						"label": "fail",
+						"note": "No byline or visible date; company appears only in the closing pitch, and the text reads as mass-produced."
+					},
+					"organization": {
+						"label": "pass",
+						"note": "Clear question H1 and logically ordered sections: definition, frequency, factors, scenarios, tips."
+					}
+				}
+			}
 		},
 		{
 			"id": "service-garage-doors-1",
 			"kind": "service",
 			"trade": "garage-doors",
 			"capturedAt": "2026-12-03",
-			"label": null
+			"label": {
+				"labeller": "claude-opus-5-5",
+				"labelledAt": "2026-12-04",
+				"note": "Broken garage door spring repair page for a small owner-run company: signs, safety, torsion vs extension, cycle ratings, repair steps and an FAQ.",
+				"groups": {
+					"content-quality": {
+						"label": "pass",
+						"note": "Spring cycle ratings, measuring wire size, diameter and length, balancing and testing, why springs fail in cold, and what drives price; no actual prices."
+					},
+					"expertise": {
+						"label": "pass",
+						"note": "Practitioner detail (balance at waist height, replace in pairs, winding-bar danger), named owner who does the work, insurance and BBB."
+					},
+					"people-first": {
+						"label": "pass",
+						"note": "Helps a homeowner confirm a broken spring, stay safe and know what the visit involves; the CTAs repeat but it stays customer-focused."
+					},
+					"who-how-why": {
+						"label": "pass",
+						"note": "'Meet the owner' names him and his role, with reviews mentioning him; About linked."
+					},
+					"organization": {
+						"label": "pass",
+						"note": "Headings match content and follow a sensible path (signs, what we do, costs, process, FAQ); a long review block and duplicate signs sections."
+					}
+				}
+			}
 		},
 		{
 			"id": "blog-handyman-1",
 			"kind": "blog",
 			"trade": "handyman",
 			"capturedAt": "2026-12-03",
-			"label": null
+			"label": {
+				"labeller": "claude-opus-5-5",
+				"labelledAt": "2026-12-04",
+				"note": "Long handyman blog post on seasonal caulking, generic and machine-like, padded with a city name and company plugs. Includes unsourced statistics and contradictory temperature advice.",
+				"groups": {
+					"content-quality": {
+						"label": "fail",
+						"note": "Generic, repetitive, written to length; unsourced cost and '30% savings' figures, an anonymous 'says an expert' quote, and conflicting application-temperature tables."
+					},
+					"expertise": {
+						"label": "fail",
+						"note": "No first-hand insight; temperature table (e.g. spray foam only 40–90°F, cold-weather caulk to −10°F) conflicts with its own 40°F advice; 'experts say' without sources."
+					},
+					"people-first": {
+						"label": "fail",
+						"note": "City name forced into most paragraphs, company plugged in every section, 2,000 words of summary that adds little; reads as made for search."
+					},
+					"who-how-why": {
+						"label": "warn",
+						"note": "First-name-only byline with no credentials or author link; reads as largely auto-generated with no disclosure; footer credits an SEO agency."
+					},
+					"organization": {
+						"label": "warn",
+						"note": "Logical seasonal H2/H3 sections, but the main title is an H2 with no H1, sections repeat each other, and the conclusion restates the intro."
+					}
+				}
+			}
 		},
 		{
 			"id": "city-water-damage-1",
 			"kind": "city",
 			"trade": "water-damage",
 			"capturedAt": "2026-12-03",
-			"label": null
+			"label": {
+				"labeller": "claude-opus-5-5",
+				"labelledAt": "2026-12-04",
+				"note": "A water damage restoration page for one small town. Heavily keyword-stuffed, with keyword strings used as headings, phone numbers marked up as H1s, and generic sales copy.",
+				"groups": {
+					"content-quality": {
+						"label": "fail",
+						"note": "Keyword-stuffed throughout ('Water Damage [town]' strings, stuffed alt text), generic claims, and a 'Common Water Damage Sources' heading with no content."
+					},
+					"expertise": {
+						"label": "fail",
+						"note": "Beyond an IICRC badge and a mention of infrared moisture cameras, it is all claims; no process, drying standards or credentials explained."
+					},
+					"people-first": {
+						"label": "fail",
+						"note": "Plainly made for search: town and keyword phrases repeated unnaturally; a homeowner with a flooded basement learns only to call."
+					},
+					"who-how-why": {
+						"label": "warn",
+						"note": "Business name, locations and an About link are present; no owners, team or licensing shown, and the page reads as written for rankings."
+					},
+					"organization": {
+						"label": "fail",
+						"note": "Five phone numbers marked up as H1s, an empty H2, keyword strings as section dividers and a keyword-repeating title make it hard to follow."
+					}
+				}
+			}
 		},
 		{
 			"id": "home-roofing-1",
 			"kind": "home",
 			"trade": "roofing",
 			"capturedAt": "2026-12-03",
-			"label": null
+			"label": {
+				"labeller": "claude-opus-5-5",
+				"labelledAt": "2026-12-04",
+				"note": "Homepage for a Lubbock roofing company. Clear about who runs it and how insurance claims work, with some generic marketing copy and unfinished video placeholders.",
+				"groups": {
+					"content-quality": {
+						"label": "warn",
+						"note": "Five-step insurance claim process is concrete; the 'not like the others' copy and services are generic, and three testimonials read 'Video coming soon'."
+					},
+					"expertise": {
+						"label": "warn",
+						"note": "Manufacturer certifications, a named founder and reviews, but little roofing know-how shown and the founder's background is in another industry."
+					},
+					"people-first": {
+						"label": "pass",
+						"note": "Clearly for local homeowners: explains the claim process, deductible, service area and how to book an evaluation."
+					},
+					"who-how-why": {
+						"label": "pass",
+						"note": "Founder named with a bio and photo, plus Our Team and About links and certifications."
+					},
+					"organization": {
+						"label": "pass",
+						"note": "Descriptive H1 and well-ordered sections (services, claim steps, work, team, reviews) with clear headings."
+					}
+				}
+			}
 		},
 		{
 			"id": "service-house-cleaning-1",
 			"kind": "service",
 			"trade": "house-cleaning",
 			"capturedAt": "2026-12-03",
-			"label": null
+			"label": {
+				"labeller": "claude-opus-5-5",
+				"labelledAt": "2026-12-04",
+				"note": "Residential cleaning service page: a generic intro, then task checklists for deep and recurring cleans, a brief window cleaning note and one-time cleaning.",
+				"groups": {
+					"content-quality": {
+						"label": "warn",
+						"note": "Room-by-room task checklists are useful, but surrounding prose is generic and sloppy ('transforms pure tap water into pure water', stray essential-oils line)."
+					},
+					"expertise": {
+						"label": "warn",
+						"note": "Checklists and a water-fed pole system show some know-how, but no insurance, bonding, training, years or team shown."
+					},
+					"people-first": {
+						"label": "warn",
+						"note": "A customer sees what each clean includes, but nothing on pricing, duration, supplies or booking; the move-out section is one sentence."
+					},
+					"who-how-why": {
+						"label": "warn",
+						"note": "Business name and an About Us link only; no owners, team or credentials on the page."
+					},
+					"organization": {
+						"label": "warn",
+						"note": "Every heading is an H1, and Living Room/Kitchen/Bathroom repeat under deep and recurring cleaning with no hierarchy telling them apart."
+					}
+				}
+			}
 		},
 		{
 			"id": "blog-water-damage-1",
 			"kind": "blog",
 			"trade": "water-damage",
 			"capturedAt": "2026-12-03",
-			"label": null
+			"label": {
+				"labeller": "claude-opus-5-5",
+				"labelledAt": "2026-12-04",
+				"note": "Restoration-company blog post giving a step-by-step burst-pipe response checklist. Sound but generic advice in AI-style prose, with a named author and visible certifications.",
+				"groups": {
+					"content-quality": {
+						"label": "warn",
+						"note": "Complete, usable checklist (shut-off, power, documentation, insurance, drying, hidden moisture), but generic, with filler lines and a garbled inserted keyword phrase."
+					},
+					"expertise": {
+						"label": "warn",
+						"note": "IICRC and contractor licenses are shown, but no restoration insight (water categories, drying standards, mold timelines) and the company's own experience is absent."
+					},
+					"people-first": {
+						"label": "warn",
+						"note": "A homeowner leaves knowing what to do, but it is padded with filler ('part of a community of homeowners') and isn't tailored to the company's area."
+					},
+					"who-how-why": {
+						"label": "warn",
+						"note": "Named person byline and date, but no credentials or author page; prose reads largely machine-written with no disclosure."
+					},
+					"organization": {
+						"label": "pass",
+						"note": "Descriptive H1, summary and key takeaways up front, steps in logical H2 order, FAQ and wrap-up."
+					}
+				}
+			}
 		},
 		{
 			"id": "home-hvac-1",
 			"kind": "home",
 			"trade": "hvac",
 			"capturedAt": "2026-12-03",
-			"label": null
+			"label": {
+				"labeller": "claude-opus-5-5",
+				"labelledAt": "2026-12-04",
+				"note": "Homepage of a family HVAC company. Thin boilerplate with 'near me' headings, a duplicated paragraph and service tiles without descriptions.",
+				"groups": {
+					"content-quality": {
+						"label": "fail",
+						"note": "Thin: service headings with no text, the same founder paragraph appears twice (once under an unrelated 'Rheem' heading), and 'near you' filler copy."
+					},
+					"expertise": {
+						"label": "warn",
+						"note": "Founded 1978, a utility contractor-network membership and Rheem dealing are trust signals, but no licence or demonstrated HVAC knowledge."
+					},
+					"people-first": {
+						"label": "warn",
+						"note": "A visitor learns the services, area, financing and phone, but headings like 'Air Conditioning Repair Near Me & More' are written for search."
+					},
+					"who-how-why": {
+						"label": "pass",
+						"note": "Names the founders and founding year, says family-owned, links an About page, and shows address and hours."
+					},
+					"organization": {
+						"label": "warn",
+						"note": "H1 is search phrasing, an H4 repeats verbatim, and the 'Rheem Makes the Difference' heading doesn't match its text; otherwise sections are clear."
+					}
+				}
+			}
 		},
 		{
 			"id": "blog-roofing-1",
 			"kind": "blog",
 			"trade": "roofing",
 			"capturedAt": "2026-12-03",
-			"label": null
+			"label": {
+				"labeller": "claude-opus-5-5",
+				"labelledAt": "2026-12-04",
+				"note": "Well-structured blog post on signs you need a new roof from a multi-state roofer. Accurate, complete and practical, though standard and credited only to the company.",
+				"groups": {
+					"content-quality": {
+						"label": "pass",
+						"note": "Up-front answer, eight explained signs, a repair-vs-replace rule and when to call; well produced, if not original."
+					},
+					"expertise": {
+						"label": "warn",
+						"note": "Correct practitioner points (granule loss, attic daylight) and decades in business, but no named roofer, first-hand examples or sources; age range differs slightly between sections."
+					},
+					"people-first": {
+						"label": "pass",
+						"note": "A homeowner can judge repair vs. replacement and know when to call; not padded or keyword-stuffed."
+					},
+					"who-how-why": {
+						"label": "warn",
+						"note": "Company-only byline with a date; no person or author page."
+					},
+					"organization": {
+						"label": "pass",
+						"note": "Descriptive H1, numbered H3 signs, decision section and FAQs in a logical order."
+					}
+				}
+			}
 		},
 		{
 			"id": "city-tree-service-1",
 			"kind": "city",
 			"trade": "tree-service",
 			"capturedAt": "2026-12-03",
-			"label": null
+			"label": {
+				"labeller": "claude-opus-5-5",
+				"labelledAt": "2026-12-04",
+				"note": "Cary, NC landing page for a tree service: the city name in every heading over generic service blurbs, a neighborhood list and a short FAQ.",
+				"groups": {
+					"content-quality": {
+						"label": "warn",
+						"note": "Mostly generic service blurbs with some substance (ISA arborists, cranes and rigging, local species, cost drivers); typo 'but the stump removed', empty headings."
+					},
+					"expertise": {
+						"label": "warn",
+						"note": "Claims ISA-certified arborists, insurance and 40 years, but names no one and shows little tree-care knowledge beyond the obvious."
+					},
+					"people-first": {
+						"label": "fail",
+						"note": "A templated city page: 'Cary' is in nearly every heading, the neighborhood list is filler, and the service text could be any town's."
+					},
+					"who-how-why": {
+						"label": "warn",
+						"note": "Business name, address and an About link are present; no owners, arborists or license numbers named."
+					},
+					"organization": {
+						"label": "warn",
+						"note": "H2 per service, but four empty headings (Protecting..., Pruning, Removal, Stump Grinding) and image captions that don't match their sections."
+					}
+				}
+			}
 		},
 		{
 			"id": "blog-plumbing-1",
 			"kind": "blog",
 			"trade": "plumbing",
 			"capturedAt": "2026-12-03",
-			"label": null
+			"label": {
+				"labeller": "claude-opus-5-5",
+				"labelledAt": "2026-12-04",
+				"note": "Short plumbing-company blog post answering how long tankless water heaters last. Accurate and well structured but generic, with no author and a keyword-list call to action.",
+				"groups": {
+					"content-quality": {
+						"label": "warn",
+						"note": "Gives 15–20 vs 8–10 year lifespans and the factors behind them, but nothing beyond common knowledge (no costs or flush steps); keyword-list CTA sentence."
+					},
+					"expertise": {
+						"label": "warn",
+						"note": "Plumbing and HVAC license numbers are visible and the facts are broadly correct, but no first-hand detail or named expert."
+					},
+					"people-first": {
+						"label": "warn",
+						"note": "Directly answers the question, but mostly summarizes standard claims, inserts the town name for search and ends with a keyword-list CTA."
+					},
+					"who-how-why": {
+						"label": "warn",
+						"note": "No byline or date; only the company is identified (licenses, About link)."
+					},
+					"organization": {
+						"label": "pass",
+						"note": "Question as H1, answer up front, then clear H2/H3 sections on why, factors, comparison and warning signs."
+					}
+				}
+			}
 		},
 		{
 			"id": "home-handyman-1",
 			"kind": "home",
 			"trade": "handyman",
 			"capturedAt": "2026-12-03",
-			"label": null
+			"label": {
+				"labeller": "claude-opus-5-5",
+				"labelledAt": "2026-12-04",
+				"note": "Homepage of a handyman business on a site builder. Mostly headings: the why-us items, About section and FAQ answers are empty in the saved copy.",
+				"groups": {
+					"content-quality": {
+						"label": "fail",
+						"note": "Near-empty: three one-line service blurbs, why-us headings with no text, an empty About section and FAQ questions with no visible answers."
+					},
+					"expertise": {
+						"label": "fail",
+						"note": "No licence, experience or credentials and no demonstrated knowledge; only a 5.0 Google rating and three short reviews."
+					},
+					"people-first": {
+						"label": "warn",
+						"note": "Not search-bait, and a visitor can find the services, towns served, hours and estimate button, but learns little else."
+					},
+					"who-how-why": {
+						"label": "warn",
+						"note": "Only the business name and contact details are evident; the About section is blank and no owner or team is named outside reviews."
+					},
+					"organization": {
+						"label": "warn",
+						"note": "Descriptive H1 and sensible section order, but many headings lead to nothing and each FAQ item is headed just 'Question'."
+					}
+				}
+			}
 		},
 		{
 			"id": "city-roofing-1",
 			"kind": "city",
 			"trade": "roofing",
 			"capturedAt": "2026-12-03",
-			"label": null
+			"label": {
+				"labeller": "claude-opus-5-5",
+				"labelledAt": "2026-12-04",
+				"note": "Short Meridian, ID roofing page that gives honest estimate-comparison advice instead of keyword filler, but the H1 promises wind and hail content the page doesn't deliver.",
+				"groups": {
+					"content-quality": {
+						"label": "warn",
+						"note": "Sensible advice on comparing estimates and using an inspection; short, with a filler paragraph citing the city's comprehensive plan."
+					},
+					"expertise": {
+						"label": "warn",
+						"note": "Contractor registration number and founding year shown; advice is sound but generic, with no named people or local roofing specifics."
+					},
+					"people-first": {
+						"label": "warn",
+						"note": "Plainly written for customers, but a reader learns nothing about local wind or hail damage despite the heading."
+					},
+					"who-how-why": {
+						"label": "pass",
+						"note": "Business name, locally owned since 2018 and its contractor registration number are on the page, and it reads as written for customers; no byline needed."
+					},
+					"organization": {
+						"label": "warn",
+						"note": "Clear short sections, but the H1 about wind, hail and hidden damage doesn't match the estimate-comparison content."
+					}
+				}
+			}
 		},
 		{
 			"id": "blog-hvac-1",
 			"kind": "blog",
 			"trade": "hvac",
 			"capturedAt": "2026-12-03",
-			"label": null
+			"label": {
+				"labeller": "claude-opus-5-5",
+				"labelledAt": "2026-12-04",
+				"note": "Heat pump installer's blog post debunking myths about cold-climate performance in Maine, with performance figures, sizing advice and local examples. Strong but unbylined.",
+				"groups": {
+					"content-quality": {
+						"label": "pass",
+						"note": "Capacity and COP figures by temperature, Manual J sizing, backup heat advice, and two local before/after cost examples; clear, accurate title."
+					},
+					"expertise": {
+						"label": "pass",
+						"note": "Correct practitioner detail (cold-climate models, short-cycling from oversizing, COP) and first-hand install examples; figures aren't sourced."
+					},
+					"people-first": {
+						"label": "pass",
+						"note": "Directly answers the homeowner's question with data and realistic caveats about backup heat; internal links are relevant, not padding."
+					},
+					"who-how-why": {
+						"label": "warn",
+						"note": "No byline; only 'our team at Graniteview' and a date. The company and About page are clear, but no author."
+					},
+					"organization": {
+						"label": "pass",
+						"note": "Myth-by-myth H2s, a performance-data section and examples in logical order; readable paragraphs."
+					}
+				}
+			}
 		},
 		{
 			"id": "service-electrical-1",
 			"kind": "service",
 			"trade": "electrical",
 			"capturedAt": "2026-12-03",
-			"label": null
+			"label": {
+				"labeller": "claude-opus-5-5",
+				"labelledAt": "2026-12-04",
+				"note": "EV charger installation page for an electrical contractor: generic benefits, a rundown of their other services and warranty terms. Polished but says little specific about EV charger installs.",
+				"groups": {
+					"content-quality": {
+						"label": "warn",
+						"note": "Well produced, with concrete warranty terms, but EV content is generic benefits with nothing on charger levels, panel capacity, permits, cost or timeline."
+					},
+					"expertise": {
+						"label": "warn",
+						"note": "Claims licensing and offers 1-year product and 5-year wiring warranties, but shows no EV-specific know-how; no license number or named electrician."
+					},
+					"people-first": {
+						"label": "warn",
+						"note": "A buyer learns they install all brands with free estimates, but not what their home needs or what it costs; half the page covers other services."
+					},
+					"who-how-why": {
+						"label": "warn",
+						"note": "Business name, address and an About link are clear; no owners, team or license details are given."
+					},
+					"organization": {
+						"label": "pass",
+						"note": "Descriptive H1 and clear H2/H3 sections for benefits, services, why us and contact."
+					}
+				}
+			}
 		},
 		{
 			"id": "blog-pool-service-1",
 			"kind": "blog",
 			"trade": "pool-service",
 			"capturedAt": "2026-12-03",
-			"label": null
+			"label": {
+				"labeller": "claude-opus-5-5",
+				"labelledAt": "2026-12-04",
+				"note": "A pool company's article on handling a pool after heavy rain and through the wet season. Practical, specific, bylined and priced.",
+				"groups": {
+					"content-quality": {
+						"label": "pass",
+						"note": "Specific, useful steps: lowering the level via waste, vacuuming to waste, target ranges for chlorine, pH, alkalinity and calcium, rebalancing order, pump hours, and real prices."
+					},
+					"expertise": {
+						"label": "pass",
+						"note": "Correct pool chemistry and practitioner tips from a licensed pool business; only slip is overstating wet-season overnight lows at 25 degrees."
+					},
+					"people-first": {
+						"label": "pass",
+						"note": "A pool owner can act straight away (48-hour window, ordered checklist) and knows when DIY stops making sense; local wet-season context adds value."
+					},
+					"who-how-why": {
+						"label": "pass",
+						"note": "Visible personal byline with date and read time, company clearly identified with an About The Team link; author credentials not given."
+					},
+					"organization": {
+						"label": "pass",
+						"note": "Descriptive H1, logical flow from cause to steps to season to when to call, with numbered subheadings and lists."
+					}
+				}
+			}
 		},
 		{
 			"id": "blog-garage-doors-1",
 			"kind": "blog",
 			"trade": "garage-doors",
 			"capturedAt": "2026-12-03",
-			"label": null
+			"label": {
+				"labeller": "claude-opus-5-5",
+				"labelledAt": "2026-12-04",
+				"note": "Practical, expert blog post on what to do after a garage door spring breaks, from a licensed Utah garage door company. Strong content, dated but without a personal byline.",
+				"groups": {
+					"content-quality": {
+						"label": "pass",
+						"note": "Specific, useful detail: how to spot the coil gap, cycle ratings and annual use, what not to do, and what a proper job includes."
+					},
+					"expertise": {
+						"label": "pass",
+						"note": "Practitioner knowledge (cycle math, winding bars, sizing by wire and diameter, balance test) with a state license number shown."
+					},
+					"people-first": {
+						"label": "pass",
+						"note": "A homeowner with a snapped spring knows how to confirm it, what to avoid and what to expect; concise."
+					},
+					"who-how-why": {
+						"label": "warn",
+						"note": "Dated and clearly from the licensed company, but no named author or author page."
+					},
+					"organization": {
+						"label": "pass",
+						"note": "Descriptive H1 and short task-ordered sections from diagnosis to repair and FAQs."
+					}
+				}
+			}
 		},
 		{
 			"id": "home-electrical-1",
 			"kind": "home",
 			"trade": "electrical",
 			"capturedAt": "2026-12-03",
-			"label": null
+			"label": {
+				"labeller": "claude-opus-5-5",
+				"labelledAt": "2026-12-04",
+				"note": "Electrical contractor homepage for Bend, OR: values, service summaries, specialty installs, service area, reviews and FAQ, with licensing shown. Solid but salesy.",
+				"groups": {
+					"content-quality": {
+						"label": "warn",
+						"note": "Specialty sections add some substance (GFCI and disconnects, 100 to 200 amp upgrades, Level 2 chargers), but much is generic value claims; no prices."
+					},
+					"expertise": {
+						"label": "pass",
+						"note": "State contractor license and a named supervising electrician with his license, 1-year workmanship warranty, and correct code-related detail."
+					},
+					"people-first": {
+						"label": "warn",
+						"note": "Tells a visitor what they do and how to get a quote, but is padded with 'Bend electrician' phrasing and generic promises."
+					},
+					"who-how-why": {
+						"label": "pass",
+						"note": "Business, license numbers, founding year, named supervising electrician and an About Us link are all visible."
+					},
+					"organization": {
+						"label": "pass",
+						"note": "Clear H1 and logical H2 sections (why us, services, specialty installs, area, reviews, FAQ)."
+					}
+				}
+			}
 		},
 		{
 			"id": "city-garage-doors-1",
 			"kind": "city",
 			"trade": "garage-doors",
 			"capturedAt": "2026-12-03",
-			"label": null
+			"label": {
+				"labeller": "claude-opus-5-5",
+				"labelledAt": "2026-12-04",
+				"note": "Garage door city page with real local detail on housing eras, neighborhoods and heat, plus useful FAQs. One heading names the wrong city, betraying a template.",
+				"groups": {
+					"content-quality": {
+						"label": "pass",
+						"note": "Ties hardware age to when neighborhoods were built, covers insulation for extreme heat, opener upgrades and panel matching; one services heading names the wrong city."
+					},
+					"expertise": {
+						"label": "pass",
+						"note": "Practitioner detail (torsion vs extension springs, chain vs belt openers, two/three-layer doors, parts carried on trucks); locally based, though no license shown."
+					},
+					"people-first": {
+						"label": "warn",
+						"note": "Genuinely useful, but the town name is forced into FAQ questions, neighborhoods and ZIP codes are listed for search, and the wrong-city heading shows templating."
+					},
+					"who-how-why": {
+						"label": "warn",
+						"note": "Business name, 'locally owned, based in' its home city and an About link are evident; no owners, team or license details."
+					},
+					"organization": {
+						"label": "pass",
+						"note": "Descriptive H1, clear sections and FAQ questions as headings, readable paragraphs; heading levels are a little inverted."
+					}
+				}
+			}
 		},
 		{
 			"id": "home-pest-control-1",
 			"kind": "home",
 			"trade": "pest-control",
 			"capturedAt": "2026-12-03",
-			"label": null
+			"label": {
+				"labeller": "claude-opus-5-5",
+				"labelledAt": "2026-12-04",
+				"note": "Homepage of a small pest control company. Keyword-stuffed sales copy plus FAQ answers with some real pest information.",
+				"groups": {
+					"content-quality": {
+						"label": "warn",
+						"note": "FAQs give real detail (cat flea prevalence, four local tick species, mice moving indoors in fall), but the copy is keyword-stuffed and sloppy ('and and', 'Enrlichiosis', a misspelled town)."
+					},
+					"expertise": {
+						"label": "warn",
+						"note": "Shows some entomology knowledge and an award badge, but no licence, a misspelled species name (Amblyomma 'americana') and only first-name staff."
+					},
+					"people-first": {
+						"label": "fail",
+						"note": "Primarily for search: phrases like '[pest] exterminator [town] AL' are forced into sentences, plus a list of about 45 towns."
+					},
+					"who-how-why": {
+						"label": "warn",
+						"note": "Business name, family ownership and home town are clear; no About page link, owners' full names or licence shown."
+					},
+					"organization": {
+						"label": "warn",
+						"note": "Readable FAQ section, but headings are keyword strings ('Pest Control Company [City] Area') and the only H1 is a keyword line at the bottom of the page."
+					}
+				}
+			}
 		}
 	]
 }

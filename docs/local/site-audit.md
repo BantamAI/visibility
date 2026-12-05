@@ -64,7 +64,9 @@ Notes:
 
 ## Helpful-content eval set
 
-`helpful-content` and `content-organization` will be judged by an LLM (E53-S44). Its verdicts count only once they agree with people's. The set people label for that lives in `evals/site-audit/helpful-content/`: saved home-services pages in `pages/` (homepages, service pages, city pages and blog posts), and `set.json`, which lists each page and its label.
+`helpful-content` and `content-organization` will be judged by an LLM (E53-S44). Its verdicts count only once they agree with a reference set of labels in `evals/site-audit/helpful-content/`: saved home-services pages in `pages/` (homepages, service pages, city pages and blog posts), and `set.json`, which lists each page, its label and who labelled it.
+
+The current labels were written by a model, not a person, at the owner's request. A judge that shares the labeller's blind spots can agree with it and still be wrong, so the judge should run on a different model from the one named in `labeller`, and new or changed labels should come from a person where possible.
 
 A label gives pass, warn or fail for each rubric group, a note for every warn or fail, and a note on the page. The groups and their questions are in `helpful-content/rubric.ts`, taken from Google's self-assessment questions: content and quality, expertise, people-first, and who, how and why feed `helpful-content`; organization feeds `content-organization`. Questions that need more than the saved page are left out, such as comparing search results, researching the site's reputation, or judging the page's visual layout.
 
