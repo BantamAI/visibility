@@ -1147,7 +1147,10 @@ export const siteAudits = pgTable(
 
 export type SiteAudit = typeof siteAudits.$inferSelect;
 
-/** A page an audit fetched. Only a hash of its content is kept, never the page itself. */
+/**
+ * A page an audit fetched. Its content is never kept: only hashes, fingerprints and the links and
+ * canonical the site-wide checks read once the crawl is done.
+ */
 export const siteAuditPages = pgTable(
 	"site_audit_pages",
 	{
@@ -1164,6 +1167,15 @@ export const siteAuditPages = pgTable(
 		/** SHA-256 of the response body, to tell when a page changed between audits. */
 		contentHash: text("content_hash"),
 		fetchedAt: timestamp("fetched_at", { withTimezone: true }),
+		/** The rest are null for a page that didn't answer with HTML. See `page-signals.ts`. */
+		canonicalUrl: text("canonical_url"),
+		indexable: boolean("indexable"),
+		links: text("links").array(),
+		textHash: text("text_hash"),
+		textSignature: integer("text_signature").array(),
+		layoutSignature: integer("layout_signature").array(),
+		/** The first page of the template this page shares with others; null when it shares none. */
+		templateUrl: text("template_url"),
 	},
 	(table) => [
 		index("site_audit_pages_subject_id_idx").on(table.subjectId),
@@ -1179,6 +1191,7 @@ export const siteAuditPages = pgTable(
 			sql`${table.priority} <@ ARRAY['homepage', 'cited', 'losing-service', 'search-console']::text[]`,
 		),
 		check("site_audit_pages_content_hash_check", sql`${table.contentHash} ~ '^[0-9a-f]{64}$'`),
+		check("site_audit_pages_text_hash_check", sql`${table.textHash} ~ '^[0-9a-f]{64}$'`),
 		check("site_audit_pages_fetched_check", sql`(${table.httpStatus} IS NULL) = (${table.fetchedAt} IS NULL)`),
 	],
 ).enableRLS();
@@ -1207,6 +1220,23 @@ export interface SiteAuditEvidence {
 	fieldData?: SiteAuditFieldData;
 	/** What a local business check compared. */
 	local?: SiteAuditLocalEvidence;
+	/** The groups of copied pages a duplicate-content result found. */
+	duplicates?: SiteAuditDuplicateGroup[];
+	/** What's wrong with each page a site-wide crawl check names. */
+	issues?: SiteAuditPageIssue[];
+}
+
+export interface SiteAuditDuplicateGroup {
+	/** Exact: the same main text. Near: most of it. */
+	kind: "exact" | "near";
+	/** The least main text any two linked pages in the group share, from 0 to 1. */
+	similarity: number;
+	pages: string[];
+}
+
+export interface SiteAuditPageIssue {
+	page: string;
+	issue: string;
 }
 
 export type SiteAuditLocalVerdict = "match" | "close" | "unit-differs" | "mismatch" | "missing";
@@ -1334,6 +1364,8 @@ export const siteAuditCrawlUrls = pgTable(
 		state: crawlUrlState("state").default("pending").notNull(),
 		skipReason: text("skip_reason").$type<CrawlSkipReason>(),
 		pageId: uuid("page_id"),
+		/** A sitemap lists the URL, however the crawl first found it. */
+		inSitemap: boolean("in_sitemap").default(false).notNull(),
 	},
 	(table) => [
 		index("site_audit_crawl_urls_subject_id_idx").on(table.subjectId),

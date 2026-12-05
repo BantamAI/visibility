@@ -27,7 +27,7 @@ The result names the flow and scorecard version, gives the share of the flow's t
 
 - Each check with a warning or failure in the audit's flow is one fix, ranked by weight × share of pages affected ÷ effort, where S, M and L cost 1, 2 and 4. The share weighs priority pages double and warnings half, as the score does. A site-wide result that names audited pages is on those pages; one that names none, such as robots.txt, is on the whole site.
 - Unchecked results aren't fixes, even in a blocked audit: the fix there is letting the audit in, which the page shows from `blocked_reason`.
-- A fix's pages are grouped by the directory they share, such as `/services/*`, since pages under one directory usually share a template. Top-level pages stand alone. Each fix carries its catalog fix text, effort and sources, and `capsScore` when it's one of the checks holding the score at 40.
+- A fix's pages are grouped by template. Pages the audit matched by layout (see Site-wide crawl checks) are grouped first, labelled with their shared directory when they have one and otherwise with the template's first page (`layoutOf`). The rest are grouped by the directory they share, such as `/services/*`. Top-level pages stand alone. Each fix carries its catalog fix text, effort and sources, and `capsScore` when it's one of the checks holding the score at 40.
 - Optional (O) and parked checks come after every scored fix, marked `optional`, with a rank of 0.
 
 ## Site Audit page
@@ -54,7 +54,7 @@ Staff start a quick audit from a subject's Site Audit page. The worker runs it o
 Staff start a full audit from the same page, and set the subject's page limit under Settings → Site Audit (`site_audit_settings`; 500 by default, from 50 to 2,000). The audit plans that many pages and three requests a page.
 
 - It runs as a chain of jobs on the `run-site-audit` queue. The first does everything a quick audit does, with up to 24 cited pages instead of 5, so the content judge has the full flow's priority pages. It then reads every sitemap robots.txt declares (or `/sitemap.xml`), every child of every sitemap index, and the links on the pages it audited, and records each same-site URL in `site_audit_crawl_urls` with how it was found and its depth. Each later job crawls from there for at most 10 minutes and sends the next.
-- The crawl is breadth-first: lower depth first, then discovery order. Legal, careers and translated pages, as upstream's sampler spots them, wait until nothing else is pending. Each page fetched gets the per-page Google checks; the site-wide checks come from the first job's sample until the crawl checks (E53-S42) exist.
+- The crawl is breadth-first: lower depth first, then discovery order. Legal, careers and translated pages, as upstream's sampler spots them, wait until nothing else is pending. Each page fetched gets the per-page Google checks. Upstream's site-wide checks come from the first job's sample; `duplicate-content`, `internal-links` and `sitemap-coverage` run over every crawled page once the crawl is done (see Site-wide crawl checks).
 - It fetches through upstream's `Fetcher`, so robots.txt for ChatSpyBot, `Crawl-delay` (up to 10 seconds) and the 1-second minimum gap hold, and a host that answers two 403s or 5xx in a row, or asks it to wait more than 30 seconds, is stopped. Each job reads robots.txt again before crawling.
 - Pages, their results and the frontier are saved every 10 pages in one transaction, so a job that dies costs at most those 10 fetches. The job holds the audit through `leased_until`, extended each time it looks for a cancel; its pg-boss heartbeat lets a retry take the audit up once the lease runs out. An audit no job has touched for an hour (`heartbeat_at`) is failed as lost, however long it has run.
 - Every URL found ends fetched or skipped with a reason: `non-html` (by extension, before fetching, or by content type), `robots`, `translation` or `boilerplate` (left when the page limit ran out), `page-limit`, `budget`, `crawl-delay` or `host-stopped`. The crawl records at most ten URLs per page of the limit.
@@ -75,7 +75,7 @@ Scores from different catalog versions are never compared; re-score the older au
 ## Every check
 
 <!-- check-list:start -->
-Generated from catalog version 5 by `pnpm --filter @workspace/service docs:site-audit`; don't edit it by hand.
+Generated from catalog version 6 by `pnpm --filter @workspace/service docs:site-audit`; don't edit it by hand.
 
 | Check | Tier | Weight | Flows (scope) | Sources, last verified |
 |---|---|---|---|---|
@@ -193,6 +193,24 @@ Notes:
 - A service has a page when an audited page's URL, title or H1, a same-site link's URL or text, or a sitemap URL names the service or one of its jobs. Word endings are folded, so "plumber" finds `/plumbing/`. The homepage and blog, news, tag, category and review URLs don't count. In a quick audit only the homepage's links and the sitemap stand in for a full crawl.
 - `facts-on-site` asks Claude Sonnet 5.5 (low effort, prompt version `sf-1`) to list the hours, 24-hour service, licensing, insurance and prices the homepage, contact and about pages and other audited pages state, up to 40,000 characters of their text. It uses fact-accuracy's claim schema and `checkClaim`, so a fact on the site is judged exactly as the same fact in an AI answer is. Listed passages the pages don't contain are dropped, and the page text is marked as data, not instructions. Each mismatch lists up to five AI answers from the last 180 days that got the same kind of fact wrong, with `sameAsSite` when they say what the site says and `citesSite` when they cite the audited site: those are the wrong answers the site can explain. The call's cost is recorded like the content judge's: at most about $0.03, when the pages fill the 40,000 characters. Without `ANTHROPIC_API_KEY`, or with no hours, licensing, insurance or prices on record, it's unchecked.
 - `service-page-coverage` and `facts-on-site` stay parked (see Parked checks): they report, but weigh nothing.
+
+## Site-wide crawl checks
+
+A full audit's last job runs `duplicate-content`, `internal-links` and `sitemap-coverage` (`site-wide.ts`) over every page the crawl stored. The pages themselves aren't kept, so `auditedPage` records what these checks need as each page is fetched (`page-signals.ts`): the first canonical it declares, whether it's noindex, its same-site `<a href>` links (up to 1,000), and two MinHash fingerprints. `site_audit_crawl_urls.in_sitemap` marks every URL a sitemap lists, however the crawl first found it.
+
+- Main text is the `<main>` element's text, or the body's without header, nav, footer and aside. Under 40 words, a page has no text fingerprint and isn't compared. Exact copies share a SHA-256 of the main text's words; near copies share at least 90% of their five-word shingles, estimated from 64 MinHash values.
+- Layout is the set of element-and-class pairs (with digits stripped from classes, since builders number them per element) inside the same main area. Pages whose layouts agree on at least 80% of 32 MinHash values share a template. Templates are assigned when an audit completes, quick or full, taking pages with the shortest paths first, and stored as `template_url`, the template's first page.
+
+| Check | Fails when | Warns when |
+|---|---|---|
+| `duplicate-content` | Two or more pages have the same main text | Pages share at least 90% of their main text |
+| `internal-links` | The homepage has no `<a href>` links to the site, or more than 10% of the sitemap pages crawled have no link from any other crawled page | Fewer are orphaned, the crawl stopped before reaching every URL, or a page has no `<a href>` links on |
+| `sitemap-coverage` | More than 10% of the sitemap URLs crawled redirect, don't return 200, are noindex, or name another canonical | Fewer do |
+
+- Only pages that stand as their own canonical are compared for duplicates: a page that answers 200, isn't noindex, and names no other canonical. Pages that redirect to the same URL count once. Evidence lists each group in `evidence.duplicates`, with its kind and the lowest similarity between two linked pages in it.
+- A page links to another when any crawled page has an `<a href>` to its URL or to a URL that redirects to it. The homepage is never an orphan. When the crawl stopped early (page limit, budget, crawl delay or a failing host), an orphan may be linked from a page it didn't fetch, so orphans only warn.
+- `internal-links` and `sitemap-coverage` list each page and its problem in `evidence.issues`. Sitemap URLs the crawl didn't fetch aren't judged; the result says how many there were.
+- Each check is unchecked when it has nothing to read: fewer than two comparable pages, no page that answered with HTML, or no sitemap URL fetched.
 
 ## Core Web Vitals
 

@@ -129,6 +129,39 @@ describe("rankFixes", () => {
 		]);
 	});
 
+	it("groups pages that share a layout, even under different directories", () => {
+		const pages: FixInput["pages"] = [
+			...PAGES.map((page) =>
+				page.id === "drains" || page.id === "heaters"
+					? { ...page, templateUrl: url("/services/drain-cleaning") }
+					: page,
+			),
+			{ id: "cary", url: url("/cary/drain-cleaning"), priority: [], templateUrl: url("/services/drain-cleaning") },
+		];
+		const [fix] = rank(
+			[
+				on("drains", "viewport", "fail"),
+				on("heaters", "viewport", "fail"),
+				on("repipe", "viewport", "fail"),
+				on("cary", "viewport", "fail"),
+			],
+			{ pages },
+		);
+
+		expect(fix?.templates).toEqual([
+			{
+				pattern: "/services/drain-cleaning",
+				layoutOf: url("/services/drain-cleaning"),
+				pages: [
+					{ url: url("/services/drain-cleaning"), status: "fail", priority: ["cited"] },
+					{ url: url("/cary/drain-cleaning"), status: "fail", priority: [] },
+					{ url: url("/services/water-heaters"), status: "fail", priority: [] },
+				],
+			},
+			{ pattern: "/services/repiping", pages: [{ url: url("/services/repiping"), status: "fail", priority: [] }] },
+		]);
+	});
+
 	it("measures a site-wide result by the pages it names, or the whole site when it names none", () => {
 		const fixes = rank([site("sitemap", "fail", [url("/about")]), site("ai-crawlers", "fail")]);
 

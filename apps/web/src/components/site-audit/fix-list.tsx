@@ -16,6 +16,9 @@ function FixTemplates({ templates }: { templates: Fix["templates"] }) {
 			{templates.map((template) => (
 				<div key={template.pattern} className="space-y-1">
 					<p className="font-mono text-xs">
+						{template.layoutOf && !template.pattern.endsWith("/*") && (
+							<span className="font-sans text-muted-foreground">Same layout as </span>
+						)}
 						{template.pattern}
 						{template.pages.length > 1 && (
 							<span className="font-sans text-muted-foreground"> · {template.pages.length} pages</span>

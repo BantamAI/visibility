@@ -16,6 +16,8 @@ import { type CrawlSkipReason, siteAuditCrawlUrls, siteAuditPages, siteAudits } 
 import { type AuditPageRun, type AuditResultRun, lockRunningAudit, storeAuditPages, type Tx } from "./audits";
 import { googlePageChecks, type PageCheckSite } from "./checks";
 import { crawlUrl, deferReason, isNonHtmlPath, pathKey } from "./crawl-scope";
+import { pageSignals } from "./page-signals";
+import type { SiteWideInput } from "./site-wide";
 
 /** Pages fetched between saves, so a lost worker costs at most this many fetches again. */
 export const CRAWL_BATCH_PAGES = 10;
@@ -38,6 +40,8 @@ export interface FoundUrl {
 	url: string;
 	foundVia: "sample" | "sitemap" | "link";
 	depth: number;
+	/** A sitemap lists it; true whenever `foundVia` is "sitemap". */
+	inSitemap?: boolean;
 }
 
 /** The URLs a crawl already knows, so a URL found again isn't recorded twice. */
@@ -95,6 +99,7 @@ export class CrawlFrontier {
 						state: pageId ? ("fetched" as const) : nonHtml ? ("skipped" as const) : ("pending" as const),
 						skipReason: nonHtml ? ("non-html" as const) : null,
 						pageId: pageId ?? null,
+						inSitemap: entry.inSitemap ?? entry.foundVia === "sitemap",
 					};
 				}),
 			)
@@ -156,6 +161,7 @@ export function auditedPage(page: PageArtifacts, fetchedAt: Date): AuditPageRun 
 		priority: [],
 		contentHash: html ? createHash("sha256").update(html.bytes).digest("hex") : null,
 		fetchedAt: html ? fetchedAt : null,
+		signals: pageSignals(page),
 	};
 }
 
@@ -338,6 +344,51 @@ export async function crawlPages(run: {
 			return "done";
 		}
 	}
+}
+
+const CUT_SHORT = new Set<CrawlSkipReason>(["page-limit", "budget", "crawl-delay", "host-stopped"]);
+const NEVER_FETCHED = new Set<CrawlSkipReason>(["non-html", "robots"]);
+
+/** What a full audit's crawl stored, as the site-wide checks read it once the crawl is done. */
+export async function siteWideInput(auditId: string): Promise<SiteWideInput> {
+	const [pages, urls] = await Promise.all([
+		db
+			.select({
+				id: siteAuditPages.id,
+				url: siteAuditPages.url,
+				finalUrl: siteAuditPages.finalUrl,
+				httpStatus: siteAuditPages.httpStatus,
+				priority: siteAuditPages.priority,
+				canonicalUrl: siteAuditPages.canonicalUrl,
+				indexable: siteAuditPages.indexable,
+				links: siteAuditPages.links,
+				textHash: siteAuditPages.textHash,
+				textSignature: siteAuditPages.textSignature,
+			})
+			.from(siteAuditPages)
+			.where(eq(siteAuditPages.auditId, auditId)),
+		db
+			.select({
+				state: siteAuditCrawlUrls.state,
+				skipReason: siteAuditCrawlUrls.skipReason,
+				inSitemap: siteAuditCrawlUrls.inSitemap,
+				pageId: siteAuditCrawlUrls.pageId,
+			})
+			.from(siteAuditCrawlUrls)
+			.where(eq(siteAuditCrawlUrls.auditId, auditId)),
+	]);
+	const listed = new Set(urls.flatMap((row) => (row.inSitemap && row.pageId ? [row.pageId] : [])));
+	return {
+		pages: pages.map(({ id, priority, ...page }) => ({
+			...page,
+			homepage: priority.includes("homepage"),
+			inSitemap: listed.has(id),
+		})),
+		cutShort: urls.some((row) => row.state === "pending" || (row.skipReason !== null && CUT_SHORT.has(row.skipReason))),
+		sitemapUnfetched: urls.filter(
+			(row) => row.inSitemap && row.state !== "fetched" && !(row.skipReason && NEVER_FETCHED.has(row.skipReason)),
+		).length,
+	};
 }
 
 export interface CrawlSummary {

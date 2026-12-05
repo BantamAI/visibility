@@ -18,7 +18,8 @@ export type FixStatus = "fail" | "warn";
 export interface FixInput {
 	flow: AuditFlow;
 	blocked: boolean;
-	pages: readonly (AuditedPage & { url: string })[];
+	/** `templateUrl` names the first page of the template a page shares with others, when it shares one. */
+	pages: readonly (AuditedPage & { url: string; templateUrl?: string | null })[];
 	results: readonly (StoredResult & { evidence?: { pages?: readonly string[] } | null })[];
 }
 
@@ -28,9 +29,14 @@ export interface FixPage {
 	priority: readonly PriorityReason[];
 }
 
-/** Pages that share a URL pattern, such as `/services/*`, and so most likely a template: fixing it once fixes them all. */
+/**
+ * Pages that most likely share a template, so fixing it once fixes them all: pages whose main areas
+ * are built alike, or else pages under one directory, such as `/services/*`.
+ */
 export interface FixTemplate {
 	pattern: string;
+	/** The template's first page, when its pages were matched by layout rather than by URL. */
+	layoutOf?: string;
 	pages: FixPage[];
 }
 
@@ -106,11 +112,39 @@ function directoryOf(url: string): { host: string; key: string; path: string } {
 	}
 }
 
+const byPriority = (a: FixPage, b: FixPage) =>
+	Number(b.priority.length > 0) - Number(a.priority.length > 0) || a.url.localeCompare(b.url);
+
 /**
- * Groups pages under the directory they share, such as `/services/*`. Top-level pages stand alone:
- * `/about` and `/contact` share a parent but rarely a template.
+ * Groups pages that share a layout, then the rest under the directory they share, such as
+ * `/services/*`. Top-level pages stand alone: `/about` and `/contact` share a parent but rarely a
+ * template. A layout group takes its pages' directory as its pattern when they all share one.
  */
-function groupByTemplate(pages: readonly FixPage[]): FixTemplate[] {
+function groupByTemplate(pages: readonly FixPage[], templateOf: ReadonlyMap<string, string>): FixTemplate[] {
+	const byLayout = new Map<string, FixPage[]>();
+	for (const page of pages) {
+		const template = templateOf.get(page.url);
+		if (template) byLayout.set(template, [...(byLayout.get(template) ?? []), page]);
+	}
+	const laidOut: FixTemplate[] = [];
+	const grouped = new Set<string>();
+	for (const [template, members] of byLayout) {
+		if (members.length < 2) continue;
+		for (const page of members) grouped.add(page.url);
+		const directories = new Set(members.map((page) => directoryOf(page.url)).map((dir) => `${dir.host}${dir.key}`));
+		const shared = directories.size === 1 ? directoryOf(members[0]?.url ?? "").key : undefined;
+		laidOut.push({
+			pattern: shared?.endsWith("/*") ? shared : directoryOf(template).path,
+			layoutOf: template,
+			pages: members.sort(byPriority),
+		});
+	}
+	return [...laidOut, ...groupByDirectory(pages.filter((page) => !grouped.has(page.url)))].sort(
+		(a, b) => b.pages.length - a.pages.length || a.pattern.localeCompare(b.pattern),
+	);
+}
+
+function groupByDirectory(pages: readonly FixPage[]): FixTemplate[] {
 	const located = pages.map((page) => ({ page, ...directoryOf(page.url) }));
 	const hosts = new Set(located.map((entry) => entry.host));
 	const label = (host: string, pattern: string) => (hosts.size > 1 ? `${host}${pattern}` : pattern);
@@ -124,15 +158,11 @@ function groupByTemplate(pages: readonly FixPage[]): FixTemplate[] {
 		groups.set(id, group);
 	}
 
-	const byPriority = (a: FixPage, b: FixPage) =>
-		Number(b.priority.length > 0) - Number(a.priority.length > 0) || a.url.localeCompare(b.url);
-	return [...groups.values()]
-		.flatMap((group) =>
-			group.pages.length > 1
-				? [{ pattern: group.pattern, pages: group.pages.sort(byPriority) }]
-				: [{ pattern: group.paths[0] as string, pages: group.pages }],
-		)
-		.sort((a, b) => b.pages.length - a.pages.length || a.pattern.localeCompare(b.pattern));
+	return [...groups.values()].flatMap((group) =>
+		group.pages.length > 1
+			? [{ pattern: group.pattern, pages: group.pages.sort(byPriority) }]
+			: [{ pattern: group.paths[0] as string, pages: group.pages }],
+	);
 }
 
 function worst(pages: readonly FixPage[], fallback: FixStatus): FixStatus {
@@ -152,6 +182,7 @@ export function rankFixes(input: FixInput, scorecard: Scorecard = CURRENT_SCOREC
 		byCheck.set(result.checkId, [...(byCheck.get(result.checkId) ?? []), result]);
 	}
 	const capped = new Set(scoreAudit(input, scorecard).cap?.checks ?? []);
+	const templateOf = new Map(input.pages.flatMap((page) => (page.templateUrl ? [[page.url, page.templateUrl]] : [])));
 	const order = new Map(scorecard.checks.map((entry, index) => [entry.id, index]));
 
 	const fixes: Fix[] = [];
@@ -166,7 +197,7 @@ export function rankFixes(input: FixInput, scorecard: Scorecard = CURRENT_SCOREC
 		const affected =
 			pageRows.length > 0 ? pageLevel(pageRows, pagesById) : siteLevel(siteRow as (typeof rows)[number], input);
 		const status = worst(affected.pages, (siteRow?.status ?? "warn") as FixStatus);
-		fixes.push(toFix(entry, status, affected, capped.has(entry.id)));
+		fixes.push(toFix(entry, status, affected, capped.has(entry.id), templateOf));
 	}
 
 	return fixes.sort(
@@ -180,7 +211,13 @@ export function rankFixes(input: FixInput, scorecard: Scorecard = CURRENT_SCOREC
 	);
 }
 
-function toFix(entry: CatalogCheck, status: FixStatus, affected: Affected, capsScore: boolean): Fix {
+function toFix(
+	entry: CatalogCheck,
+	status: FixStatus,
+	affected: Affected,
+	capsScore: boolean,
+	templateOf: ReadonlyMap<string, string>,
+): Fix {
 	const optional = !isScored(entry);
 	return {
 		checkId: entry.id,
@@ -194,6 +231,6 @@ function toFix(entry: CatalogCheck, status: FixStatus, affected: Affected, capsS
 		affectedShare: affected.share,
 		rank: optional ? 0 : (entry.weight * affected.share) / EFFORT_COST[entry.effort],
 		capsScore,
-		templates: groupByTemplate(affected.pages),
+		templates: groupByTemplate(affected.pages, templateOf),
 	};
 }

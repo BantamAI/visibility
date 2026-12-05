@@ -43,6 +43,7 @@ import {
 	type FoundUrl,
 	FRONTIER_PER_PAGE,
 	linksOn,
+	siteWideInput,
 	updateCrawlProgress,
 } from "./crawl";
 import { crawlUrl } from "./crawl-scope";
@@ -66,6 +67,7 @@ import {
 	QUICK_CITED_PAGES,
 	QUICK_SAMPLED_PAGES,
 } from "./quick";
+import { siteWideResults } from "./site-wide";
 import { walkSitemaps } from "./sitemaps";
 
 export interface AuditRunOptions {
@@ -337,10 +339,12 @@ async function startFullAudit(slice: Slice, fetchUntil: number): Promise<SiteAud
 	const cap = audit.pagesPlanned * FRONTIER_PER_PAGE;
 	const sitemap = run.blockedReason ? { urls: [] } : await walkSitemaps(fetcher, site.robots, site.origin, cap);
 
+	const listed = new Set(sitemap.urls.flatMap((url) => crawlUrl(url, site.origin) ?? []));
 	const sampled: FoundUrl[] = run.pages.map((page, index) => ({
 		url: page.url,
 		foundVia: "sample",
 		depth: index === 0 ? 0 : 1,
+		inSitemap: listed.has(crawlUrl(page.url, site.origin) ?? page.url),
 	}));
 	const found: FoundUrl[] = [
 		...sitemap.urls.flatMap((url) => {
@@ -375,7 +379,8 @@ async function finishFullAudit(
 	requestsUsed: number,
 	blocked: string | null,
 ): Promise<SiteAuditOutcome> {
-	const score = await completeSiteAudit(auditId, { requestsUsed, blockedReason: blocked, pages: [], results: [] });
+	const results = siteWideResults(await siteWideInput(auditId));
+	const score = await completeSiteAudit(auditId, { requestsUsed, blockedReason: blocked, pages: [], results });
 	return score ? "complete" : "cancelled";
 }
 
@@ -404,9 +409,7 @@ async function runFullAudit(slice: Slice): Promise<SiteAuditOutcome> {
 	const started = (await crawlOrigin(slice.audit.id)) !== null;
 	const seconds = started ? (slice.options.sliceSeconds ?? FULL_AUDIT_SLICE_SECONDS) : FULL_AUDIT_SLICE_SECONDS;
 	const fetchUntil = Date.now() + seconds * 1000;
-	const outcome = started ? await continueFullAudit(slice, fetchUntil) : await startFullAudit(slice, fetchUntil);
-	if (outcome === "continuing") await releaseSiteAudit(slice.audit.id);
-	return outcome;
+	return started ? continueFullAudit(slice, fetchUntil) : startFullAudit(slice, fetchUntil);
 }
 
 /**
@@ -421,29 +424,36 @@ export async function runSiteAudit(auditId: string, options: AuditRunOptions = {
 
 	const controller = new AbortController();
 	const progress = { requests: audit.requestsUsed };
-	let polling = false;
-	const poll = setInterval(async () => {
-		if (polling) return;
-		polling = true;
-		try {
-			if (!(await reportAuditProgress(auditId, progress.requests))) controller.abort();
-		} catch (error) {
-			console.error(`[site-audit] Couldn't check audit ${auditId} for a cancel:`, error);
-		} finally {
-			polling = false;
-		}
+	let polling: Promise<void> | null = null;
+	const poll = setInterval(() => {
+		polling ??= reportAuditProgress(auditId, progress.requests)
+			.then((running) => {
+				if (!running) controller.abort();
+			})
+			.catch((error) => console.error(`[site-audit] Couldn't check audit ${auditId} for a cancel:`, error))
+			.finally(() => {
+				polling = null;
+			});
 	}, options.cancelPollMs ?? CANCEL_POLL_MS);
+	const stopPolling = async () => {
+		clearInterval(poll);
+		await polling;
+	};
 
+	let outcome: SiteAuditOutcome;
 	try {
 		const slice = { audit, signal: controller.signal, progress, options };
-		return audit.flow === "full" ? await runFullAudit(slice) : await runQuickAudit(slice);
+		outcome = audit.flow === "full" ? await runFullAudit(slice) : await runQuickAudit(slice);
 	} catch (error) {
+		await stopPolling();
 		if (controller.signal.aborted) return "cancelled";
 		const message = error instanceof Error ? error.message : String(error);
 		const failed = await failSiteAudit(auditId, message);
 		if (error instanceof SiteUnreachableError) return failed ? "failed" : "cancelled";
 		throw error;
-	} finally {
-		clearInterval(poll);
 	}
+	// A progress report still in flight would take the lease back after the release, and the next job couldn't claim the audit.
+	await stopPolling();
+	if (outcome === "continuing") await releaseSiteAudit(auditId);
+	return outcome;
 }
