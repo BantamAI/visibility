@@ -62,6 +62,28 @@ Notes:
 - `checks/schema-types.ts` lists the schema.org subtypes of LocalBusiness and Organization. Regenerate it when schema.org adds a business type that home-services sites use.
 - Fixtures in `checks/__fixtures__/` are real home-services pages with names, phone numbers, addresses, reviewers, staff and domains replaced.
 
+## Local business checks
+
+`local-business/` runs five site-wide checks in both flows, each stored once per audit. They read the audited pages plus the contact and about pages upstream fetched from the homepage's links.
+
+| Check | Fails | Warns |
+|---|---|---|
+| `local-business-markup` (G2) | No LocalBusiness markup (an Organization alone included), or the fullest node has no `name` or no PostalAddress with a `streetAddress` | The plain `LocalBusiness` type; a `telephone` without `+1`; no opening hours, `url` or `geo`; `geo` with fewer than 5 decimal places |
+| `nap-consistency` (G2) | The site's name, street address or phone differs from the Business Profile's or the record's | The name only contains the other; the same street address with a different suite or unit; the site shows a number on record but not the Business Profile's; or doesn't show a name, address or phone at all |
+| `gbp-website` (G2) | The Business Profile lists no website, or another site | It lists an address that redirects to the audited site |
+| `service-page-coverage` (I, parked) | No service on record has a page | Some don't |
+| `facts-on-site` (I, parked) | A stated fact contradicts the record | A fact on record isn't stated on any audited page |
+
+Notes:
+
+- The Business Profile is read once per audit from Google Places by the subject's confirmed Place ID (Place Details Enterprise, $0.02, recorded as a `site_audit_vendor` event and on the audit's cost). Google allows nothing from it but the Place ID to be stored, so its name, address, phone and website are compared while the audit holds them and never written into a result. Results keep the Place ID, what the site itself shows and a verdict per comparison in `evidence.local`; a view that shows Google's values next to them has to read them live by that Place ID and attribute them to Google. Without a confirmed Place ID, with an obsolete one, or without `GOOGLE_PLACES_API_KEY`, `nap-consistency` compares the site with the record alone and `gbp-website` is unchecked.
+- The record is the subject's name, the contact's phone and address and any other phones in its facts (`docs/local/fact-accuracy.md`).
+- The site's name and address come from its own LocalBusiness markup (the most specific type, homepage first), or else Organization markup. Without marked-up values, the homepage text is searched for the name, and the homepage, contact and about page text for the street number and name. Its phones come from markup, `tel:` links on any audited page, and US numbers written on the homepage, contact and about pages.
+- Phones are compared in E.164. Addresses are compared after normalizing case, punctuation, USPS street suffixes and directionals: the street number and name must agree, and the ZIP code, or the city when either side has no ZIP code. A listing that shows no street address, as service-area businesses often don't, isn't compared on address. Names are compared without case, punctuation, "the" or legal suffixes such as LLC and Inc.
+- A service has a page when an audited page's URL, title or H1, a same-site link's URL or text, or a sitemap URL names the service or one of its jobs. Word endings are folded, so "plumber" finds `/plumbing/`. The homepage and blog, news, tag, category and review URLs don't count. In a quick audit only the homepage's links and the sitemap stand in for a full crawl.
+- `facts-on-site` asks Claude Sonnet 5.5 (low effort, prompt version `sf-1`) to list the hours, 24-hour service, licensing, insurance and prices the homepage, contact and about pages and other audited pages state, up to 40,000 characters of their text. It uses fact-accuracy's claim schema and `checkClaim`, so a fact on the site is judged exactly as the same fact in an AI answer is. Listed passages the pages don't contain are dropped, and the page text is marked as data, not instructions. Each mismatch lists up to five AI answers from the last 180 days that got the same kind of fact wrong, with `sameAsSite` when they say what the site says and `citesSite` when they cite the audited site: those are the wrong answers the site can explain. The call's cost is recorded like the content judge's: at most about $0.03, when the pages fill the 40,000 characters. Without `ANTHROPIC_API_KEY`, or with no hours, licensing, insurance or prices on record, it's unchecked.
+- `service-page-coverage` and `facts-on-site` stay parked (see Parked checks): they report, but weigh nothing.
+
 ## Core Web Vitals
 
 `core-web-vitals` (G2) reads real-user field data from the Chrome UX Report API (`packages/service/src/providers/crux/`), so it needs `CRUX_API_KEY`, a Google Cloud key with that API enabled. The API is free. Lab tests such as Lighthouse aren't used.
