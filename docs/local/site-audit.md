@@ -62,6 +62,18 @@ Notes:
 - `checks/schema-types.ts` lists the schema.org subtypes of LocalBusiness and Organization. Regenerate it when schema.org adds a business type that home-services sites use.
 - Fixtures in `checks/__fixtures__/` are real home-services pages with names, phone numbers, addresses, reviewers, staff and domains replaced.
 
+## Core Web Vitals
+
+`core-web-vitals` (G2) reads real-user field data from the Chrome UX Report API (`packages/service/src/providers/crux/`), so it needs `CRUX_API_KEY`, a Google Cloud key with that API enabled. The API is free. Lab tests such as Lighthouse aren't used.
+
+- It rates the 75th percentile of LCP, INP and CLS against Google's thresholds: good at LCP ≤ 2.5 s, INP ≤ 200 ms and CLS ≤ 0.1, poor above 4 s, 500 ms and 0.25. All good passes, any poor fails, anything else warns. A metric CrUX has too little data for is left out and named in the evidence.
+- It asks for phone visits first, and for every device together when CrUX has no phone record.
+- A quick audit stores one site result from the origin's record. A full audit also reads each priority page's URL record and stores a result per priority page; a page with no record of its own takes the origin's, as PageSpeed Insights does.
+- No record at all is unchecked, not a failure: small sites often have too few Chrome visits. So is a CrUX error, and every audit when `CRUX_API_KEY` isn't set.
+- Each result stores the record it read (origin or URL, form factor, the three values and the 28-day window) in `evidence.fieldData`. The queries are recorded as one `site_audit_vendor` usage event per audit at $0, so CrUX quota use shows beside the audit's other spend.
+- Google allows 150 queries a minute per Cloud project. Every query goes through `paceAcrossWorkers`, which holds a Postgres advisory lock so only one runs at a time across all workers and each starts at least 60/140 of a second after the last, keeping the audits to 140 a minute and leaving room for a few queries by hand.
+- The fixtures in `providers/crux/__fixtures__/` follow the response shape in Google's API docs, with placeholder origins.
+
 ## Helpful-content judge
 
 `helpful-content` and `content-organization` are judged by Claude Sonnet 5.5 (`helpful-content/judge.ts`), one structured-output call per page covering all five rubric groups. For each group it gives pass, warn or fail and a short reason; for a warn or fail it names the self-assessment question the page falls short on and quotes up to three passages, each under 25 words. Quotes the page doesn't contain are dropped, so a verdict never shows text that isn't on the page. `helpful-content` takes the worst of its four groups; `content-organization` takes the organization group.
