@@ -64,6 +64,9 @@ function fakeProvider(checks: Record<string, PlaceIdCheck> = {}) {
 		async geocode(address) {
 			return { data: { lat: 35.78, lng: -78.64, formattedAddress: address, placeId: null }, sku: "geocoding" };
 		},
+		async businessProfile() {
+			throw new Error("not used");
+		},
 	};
 	return { provider, searches };
 }

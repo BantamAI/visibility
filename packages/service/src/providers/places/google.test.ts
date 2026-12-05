@@ -122,6 +122,41 @@ describe("mapsCid", () => {
 	});
 });
 
+describe("businessProfile", () => {
+	it("reads the listing's name, E.164 phone, address parts and website", async () => {
+		const { impl, sent } = fakeFetch(200, fixture("place-details-business-profile.json"));
+		const result = await googlePlacesProvider("key", impl).businessProfile("ChIJj61dQgK6j4AR4GeTYWZsKWw");
+
+		expect(result).toEqual({
+			data: {
+				placeId: "ChIJj61dQgK6j4AR4GeTYWZsKWw",
+				name: "Googleplex",
+				phone: "+16502530000",
+				address: {
+					formatted: "1600 Amphitheatre Pkwy, Mountain View, CA 94043, USA",
+					streetNumber: "1600",
+					route: "Amphitheatre Parkway",
+					subpremise: null,
+					locality: "Mountain View",
+					region: "CA",
+					postalCode: "94043",
+					country: "US",
+				},
+				website: "https://about.google/locations/?region=north-america",
+			},
+			sku: "place_details_enterprise",
+		});
+		expect(header(sent[0], "X-Goog-FieldMask")?.split(",")).toEqual(
+			expect.arrayContaining(["displayName", "addressComponents", "internationalPhoneNumber", "websiteUri"]),
+		);
+	});
+
+	it("returns nothing for a Place ID Google no longer knows", async () => {
+		const { impl } = fakeFetch(404, fixture("place-details-not-found.json"));
+		expect((await googlePlacesProvider("key", impl).businessProfile("ChIJgone")).data).toBeNull();
+	});
+});
+
 describe("geocode", () => {
 	it("returns the first result's coordinates", async () => {
 		const { impl } = fakeFetch(200, fixture("geocode.json"));

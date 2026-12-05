@@ -3,7 +3,9 @@ import type { PlacesProvider } from "./types";
 
 export { candidateFrom, googlePlacesProvider, PLACES_SKU_COST_USD, PlacesApiError } from "./google";
 export type {
+	BusinessProfile,
 	GeocodedAddress,
+	PlaceAddress,
 	PlaceCandidate,
 	PlaceIdCheck,
 	PlacesProvider,
