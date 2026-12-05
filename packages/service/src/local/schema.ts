@@ -1199,6 +1199,50 @@ export interface SiteAuditEvidence {
 	verdicts?: SiteAuditVerdict[];
 	/** The CrUX record a Core Web Vitals result read. */
 	fieldData?: SiteAuditFieldData;
+	/** What a local business check compared. */
+	local?: SiteAuditLocalEvidence;
+}
+
+export type SiteAuditLocalVerdict = "match" | "close" | "unit-differs" | "mismatch" | "missing";
+
+export interface SiteAuditLocalComparison {
+	part: "name" | "address" | "phone" | "website";
+	against: "business-profile" | "record";
+	verdict: SiteAuditLocalVerdict;
+}
+
+/**
+ * Only the site's own values and the verdicts are kept. Google's Business Profile values may not be
+ * stored, so a view that shows them reads them live from Places by `placeId`, with attribution.
+ */
+export interface SiteAuditLocalEvidence {
+	placeId?: string;
+	site?: { name: string | null; phones: string[]; address: string | null };
+	comparisons?: SiteAuditLocalComparison[];
+	/** Each of the subject's services and the audited or linked pages found for it. */
+	services?: { service: string; pages: string[] }[];
+	facts?: SiteAuditSiteFact[];
+	/** Kinds of fact on record that no audited page states. */
+	factsNotStated?: string[];
+}
+
+/** A fact the site states about the business, checked against the subject's record as AI answers are. */
+export interface SiteAuditSiteFact {
+	kind: string;
+	page: string;
+	passage: string;
+	claimed: string;
+	onRecord: string | null;
+	verdict: "match" | "mismatch" | "unverified";
+	/** AI answers that got the same fact wrong; `sameAsSite` when they say what the site says. */
+	answers?: {
+		runId: string;
+		model: string;
+		askedAt: string;
+		claimed: string;
+		sameAsSite: boolean;
+		citesSite: boolean;
+	}[];
 }
 
 export interface SiteAuditFieldData {
