@@ -18,7 +18,7 @@ export const RUN_SITE_AUDIT_QUEUE_OPTIONS = {
  */
 export const QUICK_AUDIT_BUDGET = { requests: 75, pages: 15, fetchSeconds: 120 } as const;
 
-/** Long past the queue's expiry, so an audit still unsettled lost its job. */
+/** Long past a job's expiry, so an audit no job has touched for this long lost its job. */
 export const STALE_AUDIT_MINUTES = 60;
 
 /** How often a running audit looks for a cancel. */
@@ -26,3 +26,29 @@ export const CANCEL_POLL_MS = 2000;
 
 export const SITE_AUDIT_LLM_EVENT = "site_audit_llm";
 export const SITE_AUDIT_VENDOR_EVENT = "site_audit_vendor";
+
+/** A full audit budgets three requests a page, as upstream's quick budget does for its sample. */
+export const FULL_AUDIT_REQUESTS_PER_PAGE = 3;
+
+/** Pages a full audit crawls when the subject sets no limit, and the range staff may set. */
+export const PAGE_LIMIT = { default: 500, min: 50, max: 2000 } as const;
+
+/**
+ * A full audit runs as a chain of jobs, each fetching for at most this long, so a lost worker
+ * costs one slice and no job holds a worker for the whole crawl.
+ */
+export const FULL_AUDIT_SLICE_SECONDS = 10 * 60;
+
+/** How long a job holds an audit without reporting progress. */
+export const AUDIT_LEASE_SECONDS = 60;
+
+/**
+ * Each job in a full audit's chain. A worker that dies stops the job's heartbeat, and the retry
+ * takes the audit up where it left off.
+ */
+export const FULL_SITE_AUDIT_JOB_OPTIONS = {
+	retryLimit: 3,
+	retryDelay: 60,
+	heartbeatSeconds: 60,
+	expireInSeconds: 30 * 60,
+} as const;

@@ -1,22 +1,22 @@
-import { createHash } from "node:crypto";
 import { db } from "@workspace/lib/db/db";
 import {
+	type AuditProgress,
 	type CheckResult,
 	DEFAULT_USER_AGENT,
 	Fetcher,
 	gatherSite,
 	isOk,
-	isResponse,
 	type PageArtifacts,
 	reachChecks,
 	readChecks,
 	resolveHosts,
+	type SiteArtifacts,
 	understandChecks,
 } from "@workspace/site-audit";
 import { eq } from "drizzle-orm";
 import { type CruxProvider, configuredCruxProvider } from "../../providers/crux";
 import { configuredPlacesProvider, type PlacesProvider } from "../../providers/places";
-import { type SiteAuditStatus, subjectServices } from "../schema";
+import { type SiteAudit, type SiteAuditStatus, siteAudits, subjectServices } from "../schema";
 import {
 	type AuditPageRun,
 	type AuditResultRun,
@@ -24,13 +24,28 @@ import {
 	claimSiteAudit,
 	completeSiteAudit,
 	failSiteAudit,
+	lockRunningAudit,
 	recordAuditSpend,
+	releaseSiteAudit,
 	reportAuditProgress,
+	storeAuditPages,
 } from "./audits";
 import { type AuditFlow, catalogCheck } from "./catalog";
 import { googlePageChecks } from "./checks";
-import { CANCEL_POLL_MS, QUICK_AUDIT_BUDGET } from "./constants";
+import { CANCEL_POLL_MS, FULL_AUDIT_SLICE_SECONDS, QUICK_AUDIT_BUDGET } from "./constants";
 import { coreWebVitalsResults } from "./core-web-vitals";
+import {
+	auditedPage,
+	CrawlFrontier,
+	crawlOrigin,
+	crawlPages,
+	crawlRobots,
+	type FoundUrl,
+	FRONTIER_PER_PAGE,
+	linksOn,
+	updateCrawlProgress,
+} from "./crawl";
+import { crawlUrl } from "./crawl-scope";
 import { judgeRubricPages, type RubricPage } from "./helpful-content/audit";
 import { anthropicJudgeCall, type JudgeCall } from "./helpful-content/judge";
 import type { SubjectServiceNames } from "./helpful-content/rubric-pages";
@@ -42,7 +57,16 @@ import {
 	localBusinessResults,
 } from "./local-business";
 import { splitMetadata } from "./metadata";
-import { blockedReason, type CitedUrl, citedPriorityPages, loadCitedUrls, QUICK_SAMPLED_PAGES } from "./quick";
+import {
+	blockedReason,
+	type CitedUrl,
+	citedPriorityPages,
+	FULL_CITED_PAGES,
+	loadCitedUrls,
+	QUICK_CITED_PAGES,
+	QUICK_SAMPLED_PAGES,
+} from "./quick";
+import { walkSitemaps } from "./sitemaps";
 
 export interface AuditRunOptions {
 	/** Lets tests reach a local server. Never set this for a subject's site. */
@@ -58,6 +82,8 @@ export interface AuditRunOptions {
 	places?: PlacesProvider | null;
 	/** Reads the facts the site states; by default Claude, or none when no Anthropic key is configured. */
 	readFacts?: FactsReaderCall | null;
+	/** How long each job that crawls a full audit's pages fetches for. */
+	sliceSeconds?: number;
 }
 
 interface RubricContext {
@@ -96,15 +122,15 @@ function catalogResults(upstream: CheckResult[], metadata: CheckResult[]): Audit
 		}));
 }
 
-/** Fetched HTML pages, with the homepage marked, as the content rubric chooses from them. */
-function rubricCandidates(audited: PageArtifacts[]): RubricPage[] {
+/** Fetched HTML pages, with why each is a priority page, as the content rubric chooses from them. */
+function rubricCandidates(audited: PageArtifacts[], pages: AuditPageRun[]): RubricPage[] {
 	return audited.flatMap((page, index) => {
 		if (!isOk(page.html) || !page.parsed) return [];
 		const h1 = page.parsed.headings.find((heading) => heading.level === 1)?.text ?? "";
 		return [
 			{
 				url: page.url,
-				priority: index === 0 ? ["homepage" as const] : [],
+				priority: pages[index]?.priority ?? [],
 				title: page.parsed.title,
 				h1,
 				html: page.html.body,
@@ -142,20 +168,12 @@ async function auditWebsite(
 	signal: AbortSignal,
 	progress: { requests: number },
 	options: AuditRunOptions,
-): Promise<AuditRun> {
+): Promise<{ run: AuditRun; site: SiteArtifacts; fetcher: Fetcher }> {
 	const fetchedAt = new Map<string, Date>();
-	const fetcher = new Fetcher({
-		requestLimit: budget.requests,
-		fetchUntil: budget.fetchUntil,
-		delayMs: options.delayMs ?? 1000,
-		userAgent: DEFAULT_USER_AGENT,
-		signal,
-		allowPrivateNetwork: options.allowPrivateNetwork,
-		onProgress: (event) => {
-			if (event.type !== "fetch") return;
-			progress.requests = event.requestsUsed;
-			if (!fetchedAt.has(event.url)) fetchedAt.set(event.url, new Date());
-		},
+	const fetcher = auditFetcher(budget, signal, options, (event) => {
+		if (event.type !== "fetch") return;
+		progress.requests = event.requestsUsed;
+		if (!fetchedAt.has(event.url)) fetchedAt.set(event.url, new Date());
 	});
 
 	// Only HTTPS is fetched, so an http:// address is audited as its HTTPS site.
@@ -171,6 +189,7 @@ async function auditWebsite(
 		cited,
 		host.finalOrigin,
 		resolved.map((entry) => entry.host),
+		rubric.flow === "full" ? FULL_CITED_PAGES : QUICK_CITED_PAGES,
 	);
 	const site = await gatherSite({
 		fetcher,
@@ -186,22 +205,15 @@ async function auditWebsite(
 
 	const audited = site.pages.filter((page, index) => site.pages.findIndex((other) => other.url === page.url) === index);
 	const pageResults = await googlePageChecks(site, audited, fetcher);
-	const pages: AuditPageRun[] = audited.map((page, index) => {
-		const html = isResponse(page.html) ? page.html : undefined;
-		return {
-			url: page.url,
-			finalUrl: html?.url ?? null,
-			httpStatus: html?.status ?? null,
-			// gatherSite always puts the homepage first.
-			priority: index === 0 ? ["homepage"] : citedUrls.has(page.url) ? ["cited"] : [],
-			contentHash: html ? createHash("sha256").update(html.bytes).digest("hex") : null,
-			fetchedAt: html ? (fetchedAt.get(page.html.requestedUrl) ?? new Date()) : null,
-		};
-	});
+	const pages: AuditPageRun[] = audited.map((page, index) => ({
+		...auditedPage(page, fetchedAt.get(page.html.requestedUrl) ?? new Date()),
+		// gatherSite always puts the homepage first.
+		priority: index === 0 ? ["homepage"] : citedUrls.has(page.url) ? ["cited"] : [],
+	}));
 
 	const [rubricResults, vitalsResults, localResults] = await Promise.all([
 		rubric.call
-			? judgeRubricPages(rubricCandidates(audited), {
+			? judgeRubricPages(rubricCandidates(audited, pages), {
 					flow: rubric.flow,
 					services: rubric.services,
 					call: rubric.call,
@@ -226,17 +238,38 @@ async function auditWebsite(
 	]);
 
 	return {
-		requestsUsed: fetcher.used,
-		blockedReason: blockedReason(site, fetcher.stopped(site.origin), fetcher.robotsToken),
-		pages,
-		results: [
-			...catalogResults(upstream, splitMetadata(site)),
-			...pageResults,
-			...rubricResults,
-			...vitalsResults,
-			...localResults,
-		],
+		run: {
+			requestsUsed: fetcher.used,
+			blockedReason: blockedReason(site, fetcher.stopped(site.origin), fetcher.robotsToken),
+			pages,
+			results: [
+				...catalogResults(upstream, splitMetadata(site)),
+				...pageResults,
+				...rubricResults,
+				...vitalsResults,
+				...localResults,
+			],
+		},
+		site,
+		fetcher,
 	};
+}
+
+function auditFetcher(
+	budget: { requests: number; fetchUntil?: number },
+	signal: AbortSignal,
+	options: AuditRunOptions,
+	onProgress: (event: AuditProgress) => void,
+): Fetcher {
+	return new Fetcher({
+		requestLimit: budget.requests,
+		fetchUntil: budget.fetchUntil,
+		delayMs: options.delayMs ?? 1000,
+		userAgent: DEFAULT_USER_AGENT,
+		signal,
+		allowPrivateNetwork: options.allowPrivateNetwork,
+		onProgress,
+	});
 }
 
 function vendors(options: AuditRunOptions) {
@@ -253,17 +286,141 @@ function vendors(options: AuditRunOptions) {
 	};
 }
 
+export type SiteAuditOutcome = SiteAuditStatus | "continuing";
+
+interface Slice {
+	audit: SiteAudit;
+	signal: AbortSignal;
+	progress: { requests: number };
+	options: AuditRunOptions;
+}
+
+/** Everything a quick audit does, for the site's homepage, a sample of its pages and the ones engines cite. */
+async function auditSite(slice: Slice, fetchUntil: number | undefined) {
+	const { audit, signal, progress, options } = slice;
+	const services = await db
+		.select({ name: subjectServices.name, jobs: subjectServices.jobs })
+		.from(subjectServices)
+		.where(eq(subjectServices.subjectId, audit.subjectId));
+	const { call, crux, places, readFacts } = vendors(options);
+	const [record, cited] = await Promise.all([
+		loadLocalRecord(audit.subjectId, services),
+		loadCitedUrls(audit.subjectId, audit.website),
+	]);
+	return auditWebsite(
+		audit.website,
+		{ requests: audit.requestsLimit - audit.requestsUsed, pages: audit.pagesPlanned, fetchUntil },
+		cited,
+		{ auditId: audit.id, flow: audit.flow, services, call },
+		{ auditId: audit.id, flow: audit.flow, crux },
+		{ auditId: audit.id, subjectId: audit.subjectId, record, places, readFacts },
+		signal,
+		progress,
+		options,
+	);
+}
+
+async function runQuickAudit(slice: Slice): Promise<SiteAuditOutcome> {
+	const { run } = await auditSite(slice, Date.now() + QUICK_AUDIT_BUDGET.fetchSeconds * 1000);
+	const score = await completeSiteAudit(slice.audit.id, run);
+	return score ? "complete" : "cancelled";
+}
+
 /**
- * Runs a queued audit to the end: fetches the site, stores its results and score. A cancel stops
- * it within `cancelPollMs` and stores nothing. A site that can't be reached fails the audit without
- * throwing; anything unexpected fails it and is rethrown.
+ * A full audit's first job: audits the site as a quick audit does, then records every URL its
+ * sitemaps list and its sampled pages link to, for the crawl. Stores both in one transaction, so
+ * a job lost before then starts the audit over.
  */
-export async function runSiteAudit(auditId: string, options: AuditRunOptions = {}): Promise<SiteAuditStatus | null> {
+async function startFullAudit(slice: Slice, fetchUntil: number): Promise<SiteAuditOutcome> {
+	const { audit } = slice;
+	const { run, site, fetcher } = await auditSite(slice, fetchUntil);
+	const cap = audit.pagesPlanned * FRONTIER_PER_PAGE;
+	const sitemap = run.blockedReason ? { urls: [] } : await walkSitemaps(fetcher, site.robots, site.origin, cap);
+
+	const sampled: FoundUrl[] = run.pages.map((page, index) => ({
+		url: page.url,
+		foundVia: "sample",
+		depth: index === 0 ? 0 : 1,
+	}));
+	const found: FoundUrl[] = [
+		...sitemap.urls.flatMap((url) => {
+			const page = crawlUrl(url, site.origin);
+			return page ? [{ url: page, foundVia: "sitemap" as const, depth: 1 }] : [];
+		}),
+		...site.pages.flatMap((page, index) => linksOn(page.parsed, site.origin, index === 0 ? 0 : 1)),
+	];
+
+	const stored = await db.transaction(async (tx) => {
+		const locked = await lockRunningAudit(tx, audit.id);
+		if (!locked) return false;
+		const pageIds = await storeAuditPages(tx, locked, { pages: run.pages, results: run.results });
+		const frontier = new CrawlFrontier(audit);
+		await frontier.add(tx, sampled, pageIds);
+		await frontier.add(tx, found);
+		await updateCrawlProgress(tx, audit.id, audit.requestsUsed + fetcher.used);
+		await tx
+			.update(siteAudits)
+			.set({ blocked: run.blockedReason !== null, blockedReason: run.blockedReason })
+			.where(eq(siteAudits.id, audit.id));
+		return true;
+	});
+	if (!stored) return "cancelled";
+	// A site that keeps the audit out keeps the crawl out too.
+	if (run.blockedReason) return finishFullAudit(audit.id, audit.requestsUsed + fetcher.used, run.blockedReason);
+	return "continuing";
+}
+
+async function finishFullAudit(
+	auditId: string,
+	requestsUsed: number,
+	blocked: string | null,
+): Promise<SiteAuditOutcome> {
+	const score = await completeSiteAudit(auditId, { requestsUsed, blockedReason: blocked, pages: [], results: [] });
+	return score ? "complete" : "cancelled";
+}
+
+/** A later job in a full audit's chain: crawls on from the pending URLs until the job's time is up. */
+async function continueFullAudit(slice: Slice, fetchUntil: number): Promise<SiteAuditOutcome> {
+	const { audit, signal, progress, options } = slice;
+	const origin = await crawlOrigin(audit.id);
+	if (!origin) throw new Error(`Full audit ${audit.id} has no crawl to take up.`);
+	const requestsBefore = audit.requestsUsed;
+	const fetcher = auditFetcher(
+		{ requests: Math.max(1, audit.requestsLimit - requestsBefore), fetchUntil },
+		signal,
+		options,
+		(event) => {
+			if (event.type === "fetch") progress.requests = requestsBefore + event.requestsUsed;
+		},
+	);
+	const site = await crawlRobots(fetcher, origin);
+	const outcome = await crawlPages({ frontier: await CrawlFrontier.load(audit), site, fetcher, requestsBefore });
+	if (outcome === "stopped") return "cancelled";
+	if (outcome === "paused") return "continuing";
+	return finishFullAudit(audit.id, requestsBefore + fetcher.used, audit.blockedReason);
+}
+
+async function runFullAudit(slice: Slice): Promise<SiteAuditOutcome> {
+	const started = (await crawlOrigin(slice.audit.id)) !== null;
+	const seconds = started ? (slice.options.sliceSeconds ?? FULL_AUDIT_SLICE_SECONDS) : FULL_AUDIT_SLICE_SECONDS;
+	const fetchUntil = Date.now() + seconds * 1000;
+	const outcome = started ? await continueFullAudit(slice, fetchUntil) : await startFullAudit(slice, fetchUntil);
+	if (outcome === "continuing") await releaseSiteAudit(slice.audit.id);
+	return outcome;
+}
+
+/**
+ * Runs a queued audit: a quick audit to the end, a full audit for one job's share of its crawl.
+ * "continuing" means the full audit needs another job, which the caller sends. A cancel stops it
+ * within `cancelPollMs`; a quick audit then stores nothing. A site that can't be reached fails
+ * the audit without throwing; anything unexpected fails it and is rethrown.
+ */
+export async function runSiteAudit(auditId: string, options: AuditRunOptions = {}): Promise<SiteAuditOutcome | null> {
 	const audit = await claimSiteAudit(auditId);
 	if (!audit) return null;
 
 	const controller = new AbortController();
-	const progress = { requests: 0 };
+	const progress = { requests: audit.requestsUsed };
 	let polling = false;
 	const poll = setInterval(async () => {
 		if (polling) return;
@@ -278,32 +435,8 @@ export async function runSiteAudit(auditId: string, options: AuditRunOptions = {
 	}, options.cancelPollMs ?? CANCEL_POLL_MS);
 
 	try {
-		const services = await db
-			.select({ name: subjectServices.name, jobs: subjectServices.jobs })
-			.from(subjectServices)
-			.where(eq(subjectServices.subjectId, audit.subjectId));
-		const { call, crux, places, readFacts } = vendors(options);
-		const [record, cited] = await Promise.all([
-			loadLocalRecord(audit.subjectId, services),
-			loadCitedUrls(audit.subjectId, audit.website),
-		]);
-		const run = await auditWebsite(
-			audit.website,
-			{
-				requests: audit.requestsLimit,
-				pages: audit.pagesPlanned,
-				fetchUntil: audit.flow === "quick" ? Date.now() + QUICK_AUDIT_BUDGET.fetchSeconds * 1000 : undefined,
-			},
-			cited,
-			{ auditId, flow: audit.flow, services, call },
-			{ auditId, flow: audit.flow, crux },
-			{ auditId, subjectId: audit.subjectId, record, places, readFacts },
-			controller.signal,
-			progress,
-			options,
-		);
-		const score = await completeSiteAudit(auditId, run);
-		return score ? "complete" : "cancelled";
+		const slice = { audit, signal: controller.signal, progress, options };
+		return audit.flow === "full" ? await runFullAudit(slice) : await runQuickAudit(slice);
 	} catch (error) {
 		if (controller.signal.aborted) return "cancelled";
 		const message = error instanceof Error ? error.message : String(error);
