@@ -46,6 +46,7 @@ export {
 	type RunSiteAuditData,
 	SITE_AUDIT_LLM_EVENT,
 	SITE_AUDIT_VENDOR_EVENT,
+	START_SCHEDULED_AUDITS_QUEUE,
 } from "./constants";
 export { type CrawlSummary, crawlSummary } from "./crawl";
 export {
@@ -66,6 +67,7 @@ export {
 	type SourceProblem,
 } from "./review";
 export { type AuditRunOptions, runSiteAudit, type SiteAuditOutcome } from "./run";
+export { type ScheduledAudit, startScheduledFullAudit, subjectsWithMonthlyAudits } from "./schedule";
 export {
 	type AuditedPage,
 	CAPPED_SCORE,

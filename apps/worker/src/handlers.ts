@@ -25,7 +25,11 @@ import {
 import { RESOLVE_NAMED_BUSINESSES_QUEUE } from "@workspace/service/local/named-businesses";
 import { REFRESH_PLACE_IDS_QUEUE } from "@workspace/service/local/places";
 import { BRAND_MODE_RUNS } from "@workspace/service/local/run-planner/constants";
-import { RUN_SITE_AUDIT_QUEUE, type RunSiteAuditData } from "@workspace/service/local/site-audit";
+import {
+	RUN_SITE_AUDIT_QUEUE,
+	type RunSiteAuditData,
+	START_SCHEDULED_AUDITS_QUEUE,
+} from "@workspace/service/local/site-audit";
 import { withAgency, withSubject } from "@workspace/service/local/tenancy";
 import { CHECK_VENDOR_SPEND_QUEUE } from "@workspace/service/local/vendor-spend";
 import { eq } from "drizzle-orm";
@@ -52,7 +56,7 @@ import {
 } from "./jobs/reprocess";
 import { type RollupCatchUpData, rollupCatchUpJob } from "./jobs/rollup-catch-up";
 import { type ScheduleMaintenanceData, scheduleMaintenanceJob } from "./jobs/schedule-maintenance";
-import { runSiteAuditJob } from "./jobs/site-audits";
+import { runSiteAuditJob, startScheduledAuditsJob } from "./jobs/site-audits";
 import { type SuggestPromptsData, type SuggestPromptsResult, suggestPromptsJob } from "./jobs/suggest-prompts";
 import { type SyncAuth0MembershipsData, syncAuth0MembershipsJob } from "./jobs/sync-auth0-memberships";
 import { checkVendorSpendJob } from "./jobs/vendor-spend";
@@ -225,6 +229,13 @@ export async function registerHandlers(boss: PgBoss): Promise<void> {
 		withSentry(RUN_SITE_AUDIT_QUEUE, asSubject(brandOf, runSiteAuditJob)),
 	);
 	console.log(`Registered handler: ${RUN_SITE_AUDIT_QUEUE}`);
+
+	await boss.work(
+		START_SCHEDULED_AUDITS_QUEUE,
+		{ localConcurrency: 1 },
+		withSentry(START_SCHEDULED_AUDITS_QUEUE, asAgency(START_SCHEDULED_AUDITS_QUEUE, startScheduledAuditsJob)),
+	);
+	console.log(`Registered handler: ${START_SCHEDULED_AUDITS_QUEUE}`);
 
 	await boss.work(
 		CHECK_VENDOR_SPEND_QUEUE,
