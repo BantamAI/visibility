@@ -48,7 +48,7 @@ function FixTemplates({ templates }: { templates: Fix["templates"] }) {
 	);
 }
 
-function FixRow({ fix, position }: { fix: Fix; position: number | null }) {
+function FixRow({ fix, position, isNew }: { fix: Fix; position: number | null; isNew: boolean }) {
 	return (
 		<Collapsible className="rounded-md border">
 			<CollapsibleTrigger className="group flex w-full cursor-pointer items-center gap-3 px-3 py-2.5 text-left hover:bg-muted/50">
@@ -60,6 +60,7 @@ function FixRow({ fix, position }: { fix: Fix; position: number | null }) {
 						<TierBadge tier={fix.tier} optional={fix.optional} />
 						<Badge variant="outline">{EFFORT_LABELS[fix.effort]}</Badge>
 						{fix.capsScore && <Badge variant="destructive">Holds Score at 40</Badge>}
+						{isNew && <Badge variant="secondary">New Since Last Audit</Badge>}
 					</span>
 				</span>
 				<span className="text-right text-xs text-muted-foreground">
@@ -80,7 +81,7 @@ function FixRow({ fix, position }: { fix: Fix; position: number | null }) {
 }
 
 /** Scored fixes in rank order, then optional ones, which don't move the score. */
-export function FixList({ fixes }: { fixes: readonly Fix[] }) {
+export function FixList({ fixes, newChecks }: { fixes: readonly Fix[]; newChecks: ReadonlySet<string> }) {
 	const scored = fixes.filter((fix) => !fix.optional);
 	const optional = fixes.filter((fix) => fix.optional);
 	if (fixes.length === 0) {
@@ -96,7 +97,9 @@ export function FixList({ fixes }: { fixes: readonly Fix[] }) {
 				{scored.length === 0 ? (
 					<p className="text-sm text-muted-foreground">No scored fixes.</p>
 				) : (
-					scored.map((fix, index) => <FixRow key={fix.checkId} fix={fix} position={index + 1} />)
+					scored.map((fix, index) => (
+						<FixRow key={fix.checkId} fix={fix} position={index + 1} isNew={newChecks.has(fix.checkId)} />
+					))
 				)}
 			</div>
 			{optional.length > 0 && (
@@ -107,7 +110,7 @@ export function FixList({ fixes }: { fixes: readonly Fix[] }) {
 						yet.
 					</p>
 					{optional.map((fix) => (
-						<FixRow key={fix.checkId} fix={fix} position={null} />
+						<FixRow key={fix.checkId} fix={fix} position={null} isNew={newChecks.has(fix.checkId)} />
 					))}
 				</div>
 			)}

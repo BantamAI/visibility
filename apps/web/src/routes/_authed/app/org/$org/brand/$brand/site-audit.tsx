@@ -12,6 +12,7 @@ import { Tooltip, TooltipContent, TooltipTrigger } from "@workspace/ui/component
 import { useEffect, useState } from "react";
 import { InfoTip, pct } from "@/components/local-metrics/shared";
 import { PageHeader } from "@/components/page-header";
+import { AuditChanges, ScoreChange } from "@/components/site-audit/changes";
 import { FixList } from "@/components/site-audit/fix-list";
 import { PageGrid } from "@/components/site-audit/page-grid";
 import { ResultDetail } from "@/components/site-audit/result-detail";
@@ -23,8 +24,10 @@ import { useWriteErrorMessage } from "@/lib/write-errors";
 import {
 	cancelSiteAuditFn,
 	getLatestSiteAuditFn,
+	getSiteAuditComparisonFn,
 	getSiteAuditViewFn,
 	type LatestSiteAudit,
+	type SiteAuditComparison,
 	startQuickAuditFn,
 } from "@/server/site-audit";
 
@@ -143,7 +146,7 @@ function TierTable({ audit }: { audit: LatestSiteAudit }) {
 	);
 }
 
-function AuditScore({ audit }: { audit: LatestSiteAudit }) {
+function AuditScore({ audit, comparison }: { audit: LatestSiteAudit; comparison: SiteAuditComparison | null }) {
 	const checked = audit.checkedShare ?? 0;
 	return (
 		<div className="space-y-4">
@@ -154,6 +157,7 @@ function AuditScore({ audit }: { audit: LatestSiteAudit }) {
 						{audit.score === null ? "No Score" : audit.score}
 						{audit.score !== null && <span className="text-lg font-normal text-muted-foreground">/100</span>}
 					</p>
+					{comparison && <ScoreChange comparison={comparison} />}
 				</div>
 				<Stat
 					label="Weight Checked"
@@ -248,10 +252,12 @@ function AuditCard({
 	brandId,
 	audit,
 	loading,
+	comparison,
 }: {
 	brandId: string;
 	audit: LatestSiteAudit | null | undefined;
 	loading: boolean;
+	comparison: SiteAuditComparison | null;
 }) {
 	const queryClient = useQueryClient();
 	const writeError = useWriteErrorMessage();
@@ -305,7 +311,7 @@ function AuditCard({
 								<AlertDescription>{audit.error ?? "Something went wrong while auditing the site."}</AlertDescription>
 							</Alert>
 						)}
-						{audit.status === "complete" && <AuditScore audit={audit} />}
+						{audit.status === "complete" && <AuditScore audit={audit} comparison={comparison} />}
 					</>
 				)}
 			</CardContent>
@@ -313,7 +319,15 @@ function AuditCard({
 	);
 }
 
-function AuditFindings({ brandId, auditId }: { brandId: string; auditId: string }) {
+function AuditFindings({
+	brandId,
+	auditId,
+	comparison,
+}: {
+	brandId: string;
+	auditId: string;
+	comparison: SiteAuditComparison | null;
+}) {
 	const view = useQuery({
 		queryKey: ["site-audit-view", auditId],
 		queryFn: () => getSiteAuditViewFn({ data: { brandId, auditId } }),
@@ -331,7 +345,7 @@ function AuditFindings({ brandId, auditId }: { brandId: string; auditId: string 
 						<TabsTrigger value="site">Site-Wide Checks ({siteResults.length})</TabsTrigger>
 					</TabsList>
 					<TabsContent value="fixes" className="pt-4">
-						<FixList fixes={fixes} />
+						<FixList fixes={fixes} newChecks={new Set(comparison?.diff?.new.map((check) => check.id))} />
 					</TabsContent>
 					<TabsContent value="pages" className="pt-4">
 						<PageGrid brandId={brandId} auditId={auditId} view={view.data} />
@@ -357,11 +371,19 @@ function SiteAuditPage() {
 		refetchInterval: (query) => (isActive(query.state.data) ? 3000 : false),
 	});
 	const audit = latest.data;
+	const completeId = audit?.status === "complete" ? audit.id : null;
+	const comparison = useQuery({
+		queryKey: ["site-audit-comparison", completeId],
+		queryFn: () => getSiteAuditComparisonFn({ data: { brandId, auditId: completeId as string } }),
+		enabled: completeId !== null,
+	});
+	const changes = completeId ? (comparison.data ?? null) : null;
 	return (
 		<PageHeader title="Site Audit" subtitle="How ready this business's website is for Google Search and AI answers.">
 			<div className="space-y-4">
-				<AuditCard brandId={brandId} audit={audit} loading={latest.isLoading} />
-				{audit?.status === "complete" && <AuditFindings brandId={brandId} auditId={audit.id} />}
+				<AuditCard brandId={brandId} audit={audit} loading={latest.isLoading} comparison={changes} />
+				{changes && <AuditChanges comparison={changes} />}
+				{completeId && <AuditFindings brandId={brandId} auditId={completeId} comparison={changes} />}
 			</div>
 		</PageHeader>
 	);

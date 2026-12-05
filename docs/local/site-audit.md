@@ -34,6 +34,8 @@ The result names the flow and scorecard version, gives the share of the flow's t
 
 `siteAuditView` in `view.ts` gives the page a complete audit's pages, the page-by-check grid, the site-wide results and the ranked fixes; `siteAuditPageView` gives one page's results with their evidence when staff open it. Both read only stored rows under the current catalog, as the score and fix list do, so a result for a check the catalog no longer has is left out. Results are sorted failures first, then by tier. The Run Full Audit button stays disabled until the full crawl exists.
 
+`compareWithPreviousAudit` in `compare.ts` sets a complete audit against the subject's last complete audit of the same flow. Each check on each page, or on the whole site, is fixed (a warning or failure that now passes), new (a pass that now warns or fails) or still open. A result counts only when both audits checked that page: a quick audit's sample can change between runs, so the rest are counted as not compared rather than called fixed. Audits under different catalog versions aren't compared, since their checks may differ, and the score change is given only when both scores came from the same scorecard version.
+
 ## Quick audit
 
 Staff start a quick audit from a subject's Site Audit page. The worker runs it on the `run-site-audit` queue, one queued or running audit per subject, and the page polls until it settles. While it runs, the worker writes `requests_used` each time it looks for a cancel, so the page shows requests made against the budget. Fetching ends first, so the bar can sit still while the content judge and local checks finish.

@@ -4,6 +4,7 @@ import {
 	CAPPED_SCORE,
 	cancelSiteAudit,
 	catalogCheck,
+	compareWithPreviousAudit,
 	latestSiteAudit,
 	NoWebsiteError,
 	RUN_SITE_AUDIT_QUEUE,
@@ -100,3 +101,17 @@ export const getSiteAuditPageFn = createServerFn({ method: "GET" })
 		await requireBrandSession(data.brandId);
 		return withSubject(data.brandId, () => siteAuditPageView(data.auditId, data.pageId));
 	});
+
+export const getSiteAuditComparisonFn = createServerFn({ method: "GET" })
+	.validator(z.object({ brandId: z.string(), auditId: z.string().uuid() }))
+	.handler(async ({ data }) => {
+		await requireBrandSession(data.brandId);
+		const comparison = await withSubject(data.brandId, () => compareWithPreviousAudit(data.auditId));
+		if (!comparison) return null;
+		return {
+			...comparison,
+			previous: { ...comparison.previous, completedAt: comparison.previous.completedAt.toISOString() },
+		};
+	});
+
+export type SiteAuditComparison = NonNullable<Awaited<ReturnType<typeof getSiteAuditComparisonFn>>>;
