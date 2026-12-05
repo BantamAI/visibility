@@ -11,8 +11,8 @@ export const RUN_SITE_AUDIT_QUEUE_OPTIONS = {
 	expireInSeconds: 15 * 60,
 } as const;
 
-/** The homepage plus upstream's sample of up to 9 pages, within upstream's request budget. */
-export const QUICK_AUDIT_BUDGET = { requests: 75, pages: 10 } as const;
+/** Upstream's request budget; at most 15 pages, of which up to 5 are pages engines cite. */
+export const QUICK_AUDIT_BUDGET = { requests: 75, pages: 15 } as const;
 
 /** Long past the queue's expiry, so an audit still unsettled lost its job. */
 export const STALE_AUDIT_MINUTES = 60;

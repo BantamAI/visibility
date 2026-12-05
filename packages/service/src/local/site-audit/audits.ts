@@ -138,7 +138,8 @@ export interface AuditResultRun {
 
 export interface AuditRun {
 	requestsUsed: number;
-	blocked: boolean;
+	/** Why the site kept the audit out, or null when it didn't. */
+	blockedReason: string | null;
 	pages: AuditPageRun[];
 	results: AuditResultRun[];
 }
@@ -172,7 +173,7 @@ export async function completeSiteAudit(
 
 		const score = scoreAudit({
 			flow: audit.flow,
-			blocked: run.blocked,
+			blocked: run.blockedReason !== null,
 			pages: run.pages.map((page) => ({ id: page.url, priority: page.priority })),
 			results: run.results.map((result) => ({
 				checkId: result.checkId,
@@ -206,7 +207,8 @@ export async function completeSiteAudit(
 				completedAt: now,
 				requestsUsed: run.requestsUsed,
 				pagesAudited: run.pages.filter((page) => page.httpStatus !== null).length,
-				blocked: run.blocked,
+				blocked: run.blockedReason !== null,
+				blockedReason: run.blockedReason,
 				...scoreColumns(score),
 			})
 			.where(eq(siteAudits.id, auditId));
