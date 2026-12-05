@@ -55,37 +55,48 @@ function group(changes: readonly (ResultChange & { checkId: string })[]): CheckC
 		);
 }
 
+type Outcome = "fixed" | "new" | "open" | "uncompared" | "unchanged";
+
+/** A status that says whether the check passed; unchecked results say nothing. */
+const known = (status: CheckStatus) => PROBLEM.has(status) || CLEAR.has(status);
+
+function outcome(before: CheckStatus | undefined, after: CheckStatus): Outcome {
+	const wasProblem = before !== undefined && PROBLEM.has(before);
+	const isProblem = PROBLEM.has(after);
+	if (before === undefined || !known(before) || !known(after))
+		return wasProblem || isProblem ? "uncompared" : "unchanged";
+	if (wasProblem) return isProblem ? "open" : "fixed";
+	return isProblem ? "new" : "unchanged";
+}
+
 /**
  * Compares two audits' results check by check and page by page. A result counts only when both
  * audits checked the same page, since a quick audit's sample can differ from one run to the next.
  */
 export function diffResults(before: readonly ComparedResult[], after: readonly ComparedResult[]): ResultsDiff {
 	const previous = new Map(before.map((result) => [keyOf(result), result]));
-	const fixed: (ResultChange & { checkId: string })[] = [];
-	const added: (ResultChange & { checkId: string })[] = [];
-	const open: (ResultChange & { checkId: string })[] = [];
-	let uncompared = 0;
-	const seen = new Set<string>();
+	const found: Record<"fixed" | "new" | "open", (ResultChange & { checkId: string })[]> = {
+		fixed: [],
+		new: [],
+		open: [],
+	};
+	const seen = new Set(after.map(keyOf));
+	let uncompared = before.filter((result) => !seen.has(keyOf(result)) && PROBLEM.has(result.status)).length;
 
 	for (const result of after) {
-		const key = keyOf(result);
-		seen.add(key);
-		const prior = previous.get(key);
-		const wasProblem = prior !== undefined && PROBLEM.has(prior.status);
-		const isProblem = PROBLEM.has(result.status);
-		if (!prior || !(wasProblem || CLEAR.has(prior.status)) || !(isProblem || CLEAR.has(result.status))) {
-			if (wasProblem || isProblem) uncompared++;
-			continue;
+		const prior = previous.get(keyOf(result))?.status;
+		const kind = outcome(prior, result.status);
+		if (kind === "uncompared") uncompared++;
+		if (kind === "fixed" || kind === "new" || kind === "open") {
+			found[kind].push({
+				checkId: result.checkId,
+				pageUrl: result.pageUrl,
+				before: prior as CheckStatus,
+				after: result.status,
+			});
 		}
-		const change = { checkId: result.checkId, pageUrl: result.pageUrl, before: prior.status, after: result.status };
-		if (wasProblem && isProblem) open.push(change);
-		else if (wasProblem) fixed.push(change);
-		else if (isProblem) added.push(change);
 	}
-	for (const result of before) {
-		if (!seen.has(keyOf(result)) && PROBLEM.has(result.status)) uncompared++;
-	}
-	return { fixed: group(fixed), new: group(added), open: group(open), uncompared };
+	return { fixed: group(found.fixed), new: group(found.new), open: group(found.open), uncompared };
 }
 
 export interface AuditComparison {
