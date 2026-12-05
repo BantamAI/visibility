@@ -87,6 +87,7 @@ const pageColumns = {
 	finalUrl: siteAuditPages.finalUrl,
 	httpStatus: siteAuditPages.httpStatus,
 	priority: siteAuditPages.priority,
+	templateUrl: siteAuditPages.templateUrl,
 };
 
 /** What a complete audit found, for the Site Audit page; null when the audit hasn't completed. */
