@@ -21,6 +21,15 @@ The site readiness score (ADR-34) rests on one catalog, `packages/service/src/lo
 
 The result names the flow and scorecard version, gives the share of the flow's total weight that has results, the earned, checked and total weight per tier, and, when the cap applies, which of the three reasons triggered it and which checks caused it. Show the checked share beside the score: a quick audit that couldn't check half its weight can still score 100.
 
+## Fix list
+
+`rankFixes` in `fixes.ts` turns an audit's failing and warning results into fixes; `siteAuditFixes` reads a complete audit's stored rows and ranks them. Like the score, it reads only stored results under the current catalog.
+
+- Each check with a warning or failure in the audit's flow is one fix, ranked by weight × share of pages affected ÷ effort, where S, M and L cost 1, 2 and 4. The share weighs priority pages double and warnings half, as the score does. A site-wide result that names audited pages is on those pages; one that names none, such as robots.txt, is on the whole site.
+- Unchecked results aren't fixes, even in a blocked audit: the fix there is letting the audit in, which the page shows from `blocked_reason`.
+- A fix's pages are grouped by the directory they share, such as `/services/*`, since pages under one directory usually share a template. Top-level pages stand alone. Each fix carries its catalog fix text, effort and sources, and `capsScore` when it's one of the checks holding the score at 40.
+- Optional (O) and parked checks come after every scored fix, marked `optional`, with a rank of 0.
+
 ## Quick audit
 
 Staff start a quick audit from a subject's Site Audit page. The worker runs it on the `run-site-audit` queue, one queued or running audit per subject, and the page polls until it settles.
