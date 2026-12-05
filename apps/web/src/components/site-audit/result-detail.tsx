@@ -1,0 +1,180 @@
+import type { SiteAuditEvidence } from "@workspace/service/local/schema";
+import type { AuditResultView } from "@workspace/service/local/site-audit";
+import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@workspace/ui/components/collapsible";
+import { CodeText, pathOf, SourceList, StatusBadge, StatusIcon, TierBadge } from "./shared";
+
+const MAX_PAGES = 10;
+
+function PageList({ pages }: { pages: readonly string[] }) {
+	const shown = pages.slice(0, MAX_PAGES);
+	return (
+		<ul className="space-y-0.5 text-sm">
+			{shown.map((url) => (
+				<li key={url} className="truncate">
+					<a href={url} target="_blank" rel="noreferrer" className="underline underline-offset-2" title={url}>
+						{pathOf(url)}
+					</a>
+				</li>
+			))}
+			{pages.length > shown.length && <li className="text-muted-foreground">and {pages.length - shown.length} more</li>}
+		</ul>
+	);
+}
+
+function Verdicts({ verdicts }: { verdicts: NonNullable<SiteAuditEvidence["verdicts"]> }) {
+	return (
+		<ul className="space-y-3">
+			{verdicts.map((verdict) => (
+				<li key={verdict.group} className="space-y-1 text-sm">
+					<div className="flex items-center gap-2">
+						<StatusBadge status={verdict.label} />
+						<span className="font-medium">{verdict.group}</span>
+					</div>
+					{verdict.question && <p className="text-muted-foreground">{verdict.question}</p>}
+					<p>{verdict.reason}</p>
+					{verdict.quotes.map((quote) => (
+						<blockquote key={quote} className="border-l-2 pl-3 text-muted-foreground italic">
+							{quote}
+						</blockquote>
+					))}
+				</li>
+			))}
+		</ul>
+	);
+}
+
+const formatMs = (ms: number | null) => (ms === null ? "–" : ms >= 1000 ? `${(ms / 1000).toFixed(1)} s` : `${ms} ms`);
+
+function FieldData({ data }: { data: NonNullable<SiteAuditEvidence["fieldData"]> }) {
+	return (
+		<div className="space-y-1 text-sm">
+			<div className="grid grid-cols-3 gap-2">
+				<div>
+					<p className="text-xs text-muted-foreground">LCP</p>
+					<p className="tabular-nums">{formatMs(data.lcpMs)}</p>
+				</div>
+				<div>
+					<p className="text-xs text-muted-foreground">INP</p>
+					<p className="tabular-nums">{formatMs(data.inpMs)}</p>
+				</div>
+				<div>
+					<p className="text-xs text-muted-foreground">CLS</p>
+					<p className="tabular-nums">{data.cls === null ? "–" : data.cls.toFixed(2)}</p>
+				</div>
+			</div>
+			<p className="text-xs text-muted-foreground">
+				Chrome UX Report, {data.scope === "origin" ? "whole site" : "this page"},{" "}
+				{data.formFactor === "PHONE" ? "phones" : "all devices"}, {data.firstDate} to {data.lastDate}.
+			</p>
+		</div>
+	);
+}
+
+const LOCAL_VERDICTS: Record<string, string> = {
+	match: "Matches",
+	close: "Close",
+	"unit-differs": "Unit Differs",
+	mismatch: "Doesn't Match",
+	missing: "Missing",
+};
+
+const LOCAL_PARTS: Record<string, string> = { name: "Name", address: "Address", phone: "Phone", website: "Website" };
+
+function LocalEvidence({ local }: { local: NonNullable<SiteAuditEvidence["local"]> }) {
+	return (
+		<div className="space-y-3 text-sm">
+			{local.comparisons && local.comparisons.length > 0 && (
+				<ul className="space-y-0.5">
+					{local.comparisons.map((comparison) => (
+						<li key={`${comparison.part}-${comparison.against}`}>
+							{LOCAL_PARTS[comparison.part]} against the{" "}
+							{comparison.against === "business-profile" ? "Business Profile" : "subject's record"}:{" "}
+							<span className="font-medium">{LOCAL_VERDICTS[comparison.verdict]}</span>
+						</li>
+					))}
+				</ul>
+			)}
+			{local.services && local.services.length > 0 && (
+				<ul className="space-y-1">
+					{local.services.map((entry) => (
+						<li key={entry.service}>
+							<span className="font-medium">{entry.service}</span>:{" "}
+							{entry.pages.length === 0 ? (
+								<span className="text-muted-foreground">no page found</span>
+							) : (
+								entry.pages.map(pathOf).join(", ")
+							)}
+						</li>
+					))}
+				</ul>
+			)}
+			{local.facts && local.facts.length > 0 && (
+				<ul className="space-y-2">
+					{local.facts.map((fact) => (
+						<li key={`${fact.kind}-${fact.page}-${fact.claimed}`} className="space-y-0.5">
+							<p>
+								<span className="font-medium">{fact.kind}</span>: the site says “{fact.claimed}”
+								{fact.onRecord !== null && <>, the record says “{fact.onRecord}”</>} (
+								{fact.verdict === "match" ? "matches" : fact.verdict === "mismatch" ? "doesn't match" : "unverified"})
+							</p>
+							<p className="text-xs text-muted-foreground">
+								On {pathOf(fact.page)}: “{fact.passage}”
+							</p>
+						</li>
+					))}
+				</ul>
+			)}
+			{local.factsNotStated && local.factsNotStated.length > 0 && (
+				<p>
+					On record but not stated on the site: <span className="font-medium">{local.factsNotStated.join(", ")}</span>
+				</p>
+			)}
+		</div>
+	);
+}
+
+export function Evidence({ evidence }: { evidence: SiteAuditEvidence }) {
+	return (
+		<div className="space-y-3">
+			{evidence.text && (
+				<p className="text-sm whitespace-pre-line">
+					<CodeText text={evidence.text} />
+				</p>
+			)}
+			{evidence.pages && evidence.pages.length > 0 && <PageList pages={evidence.pages} />}
+			{evidence.verdicts && evidence.verdicts.length > 0 && <Verdicts verdicts={evidence.verdicts} />}
+			{evidence.fieldData && <FieldData data={evidence.fieldData} />}
+			{evidence.local && <LocalEvidence local={evidence.local} />}
+			{evidence.judge && (
+				<p className="text-xs text-muted-foreground">
+					Judged by {evidence.judge.model}, rubric prompt {evidence.judge.promptVersion}.
+				</p>
+			)}
+		</div>
+	);
+}
+
+/** One check's result, collapsed to its title and status until opened. */
+export function ResultDetail({ result, defaultOpen = false }: { result: AuditResultView; defaultOpen?: boolean }) {
+	return (
+		<Collapsible defaultOpen={defaultOpen} className="rounded-md border">
+			<CollapsibleTrigger className="flex w-full cursor-pointer items-center gap-2 px-3 py-2 text-left text-sm hover:bg-muted/50">
+				<StatusIcon status={result.status} />
+				<span className="flex-1 font-medium">{result.title}</span>
+				<TierBadge tier={result.tier} optional={result.optional} />
+			</CollapsibleTrigger>
+			<CollapsibleContent className="space-y-3 border-t px-3 py-3">
+				<Evidence evidence={result.evidence} />
+				{result.fix && (result.status === "fail" || result.status === "warn") && (
+					<div className="space-y-1">
+						<p className="text-xs font-medium text-muted-foreground">How to Fix</p>
+						<p className="text-sm">
+							<CodeText text={result.fix} />
+						</p>
+					</div>
+				)}
+				<SourceList sources={result.sources} />
+			</CollapsibleContent>
+		</Collapsible>
+	);
+}
