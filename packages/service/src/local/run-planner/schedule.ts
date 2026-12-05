@@ -1,12 +1,28 @@
 import { db } from "@workspace/lib/db/db";
 import { brands, prompts } from "@workspace/lib/db/schema";
 import { getProvider, type ModelConfig, selectTargetsForBrand } from "@workspace/lib/providers";
-import { and, asc, eq } from "drizzle-orm";
+import { and, asc, desc, eq } from "drizzle-orm";
 import { degradedRoutes } from "../location-canaries/health";
 import { routeKey } from "../location-canaries/weeks";
-import { type RunSchedule, samplePoints, subjectRunSchedules, subjectServiceAreas, subjectServices } from "../schema";
+import {
+	type RunSchedule,
+	samplePoints,
+	siteAuditSettings,
+	siteAudits,
+	subjectRunSchedules,
+	subjectServiceAreas,
+	subjectServices,
+} from "../schema";
+import { FULL_AUDIT_COST_ESTIMATE_USD } from "../site-audit/constants";
 import { MAX_INTERVAL_DAYS, MAX_REPEATS } from "./constants";
-import { budgetRefusal, type PlannerPoint, planRuns, type RunCadence, type RunPlan } from "./plan";
+import {
+	budgetRefusal,
+	type PlannedSiteAudit,
+	type PlannerPoint,
+	planRuns,
+	type RunCadence,
+	type RunPlan,
+} from "./plan";
 
 export type RunScheduleSettings = RunCadence & {
 	enabled: boolean;
@@ -64,10 +80,30 @@ export async function getRunSchedule(subjectId: string): Promise<RunScheduleSett
 	return settingsFrom(row);
 }
 
+/** A full audit is budgeted at the flow's cost target, or at what the subject's last one cost when that was more. */
+async function monthlySiteAudit(subjectId: string): Promise<PlannedSiteAudit> {
+	const [last] = await db
+		.select({ costUsd: siteAudits.costUsd })
+		.from(siteAudits)
+		.where(and(eq(siteAudits.subjectId, subjectId), eq(siteAudits.flow, "full"), eq(siteAudits.status, "complete")))
+		.orderBy(desc(siteAudits.completedAt))
+		.limit(1);
+	return { costPerMonthUsd: Math.max(FULL_AUDIT_COST_ESTIMATE_USD, last?.costUsd ?? 0) };
+}
+
+async function scheduledSiteAudit(subjectId: string): Promise<PlannedSiteAudit | null> {
+	const [settings] = await db
+		.select({ monthly: siteAuditSettings.monthlyFullAudit })
+		.from(siteAuditSettings)
+		.where(eq(siteAuditSettings.subjectId, subjectId));
+	return settings?.monthly ? monthlySiteAudit(subjectId) : null;
+}
+
 /**
  * The plan these settings would run for the subject, with why it can't be enabled, if it
  * can't. `adding` prices prompts before they're saved. Routes the canaries mark degraded
- * are paused.
+ * are paused. The monthly full site audit, when it's on, counts against the same budget;
+ * `siteAudit` prices it before it's turned on.
  */
 export async function previewRunPlan(
 	subjectId: string,
@@ -75,10 +111,11 @@ export async function previewRunPlan(
 	scrapeTargets: readonly ModelConfig[],
 	adding: readonly { id: string; tags: readonly string[] }[] = [],
 	now = new Date(),
+	siteAudit?: PlannedSiteAudit,
 ): Promise<{ plan: RunPlan; refusal: string | null; points: PlannerPoint[] }> {
 	const [brand] = await db.select({ enabledModels: brands.enabledModels }).from(brands).where(eq(brands.id, subjectId));
 	if (!brand) throw new RunScheduleError("No such subject");
-	const [subjectPrompts, points, areas, [service], degraded] = await Promise.all([
+	const [subjectPrompts, points, areas, [service], degraded, audit] = await Promise.all([
 		db
 			.select({ id: prompts.id, tags: prompts.tags })
 			.from(prompts)
@@ -105,6 +142,7 @@ export async function previewRunPlan(
 			.orderBy(asc(subjectServices.createdAt), asc(subjectServices.name))
 			.limit(1),
 		degradedRoutes(now),
+		siteAudit ?? scheduledSiteAudit(subjectId),
 	]);
 	const plan = planRuns({
 		targets: selectTargetsForBrand([...scrapeTargets], brand.enabledModels),
@@ -115,8 +153,25 @@ export async function previewRunPlan(
 		isDegraded: (route) => degraded.has(routeKey(route.config)),
 		areas,
 		canaryService: service?.name ?? null,
+		siteAudit: audit,
 	});
 	return { plan, refusal: budgetRefusal(plan, settings.monthlyBudgetUsd), points };
+}
+
+/**
+ * Why a monthly full site audit doesn't fit the subject's budget, or null when it does. The
+ * run schedule's located runs count only while it's enabled.
+ */
+export async function siteAuditBudgetRefusal(
+	subjectId: string,
+	scrapeTargets: readonly ModelConfig[],
+	now = new Date(),
+): Promise<string | null> {
+	const schedule = await getRunSchedule(subjectId);
+	const siteAudit = await monthlySiteAudit(subjectId);
+	if (schedule.enabled) return (await previewRunPlan(subjectId, schedule, scrapeTargets, [], now, siteAudit)).refusal;
+	const plan = planRuns({ targets: [], prompts: [], points: [], cadence: schedule, getProvider, siteAudit });
+	return budgetRefusal(plan, schedule.monthlyBudgetUsd);
 }
 
 /** Refuses to leave the schedule enabled when its plan doesn't fit the budget. */

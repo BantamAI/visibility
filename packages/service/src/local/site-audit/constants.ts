@@ -1,4 +1,11 @@
 export const RUN_SITE_AUDIT_QUEUE = "run-site-audit";
+export const START_SCHEDULED_AUDITS_QUEUE = "start-scheduled-site-audits";
+
+/** Days between monthly full audits, counted from the last full audit of either trigger. */
+export const FULL_AUDIT_INTERVAL_DAYS = 30;
+
+/** How long a monthly audit that failed or was cancelled waits before it's tried again. */
+export const SCHEDULED_AUDIT_RETRY_HOURS = 24;
 
 export interface RunSiteAuditData {
 	brandId: string;
@@ -29,6 +36,9 @@ export const SITE_AUDIT_VENDOR_EVENT = "site_audit_vendor";
 
 /** A full audit budgets three requests a page, as upstream's quick budget does for its sample. */
 export const FULL_AUDIT_REQUESTS_PER_PAGE = 3;
+
+/** The full flow's LLM cost target, which a monthly audit is budgeted at until one costs more. */
+export const FULL_AUDIT_COST_ESTIMATE_USD = 3;
 
 /** Pages a full audit crawls when the subject sets no limit, and the range staff may set. */
 export const PAGE_LIMIT = { default: 500, min: 50, max: 2000 } as const;

@@ -1,4 +1,5 @@
 import { createServerFn } from "@tanstack/react-start";
+import { parseScrapeTargets } from "@workspace/config/scrape-targets";
 import {
 	AuditInProgressError,
 	CAPPED_SCORE,
@@ -107,10 +108,12 @@ export const getSiteAuditSettingsFn = createServerFn({ method: "GET" })
 	});
 
 export const saveSiteAuditSettingsFn = createServerFn({ method: "POST" })
-	.validator(z.object({ brandId: z.string(), pageLimit: z.number().int() }))
-	.handler(async ({ data: { brandId, pageLimit } }) => {
+	.validator(z.object({ brandId: z.string(), pageLimit: z.number().int(), monthlyFullAudit: z.boolean() }))
+	.handler(async ({ data: { brandId, ...settings } }) => {
 		await requireBrandSession(brandId);
-		return withSubject(brandId, () => saveSiteAuditSettings(brandId, { pageLimit }));
+		return withSubject(brandId, () =>
+			saveSiteAuditSettings(brandId, settings, parseScrapeTargets(process.env.SCRAPE_TARGETS)),
+		);
 	});
 
 export const cancelSiteAuditFn = createServerFn({ method: "POST" })

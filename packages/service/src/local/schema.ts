@@ -1406,6 +1406,8 @@ export const siteAuditSettings = pgTable(
 			.notNull(),
 		/** Pages a full audit crawls at most. */
 		pageLimit: smallint("page_limit").notNull(),
+		/** Starts a full audit every month, within the run planner's budget. */
+		monthlyFullAudit: boolean("monthly_full_audit").default(false).notNull(),
 		updatedAt: timestamp("updated_at", { withTimezone: true })
 			.defaultNow()
 			.$onUpdate(() => new Date())

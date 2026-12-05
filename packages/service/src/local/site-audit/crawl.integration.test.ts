@@ -278,7 +278,7 @@ describe("full audits", () => {
 			...Object.fromEntries(areas.map((path) => [path, { body: page(`Plumber in ${path}`) }])),
 		}));
 		await setWebsite(A, site.origin);
-		await withSubject(A, () => saveSiteAuditSettings(A, { pageLimit: 50 }));
+		await withSubject(A, () => saveSiteAuditSettings(A, { pageLimit: 50, monthlyFullAudit: false }, []));
 		const queued = await requestFull(A);
 		expect(queued.pagesPlanned).toBe(50);
 
@@ -443,15 +443,16 @@ describe("full audits", () => {
 
 describe("site audit settings", () => {
 	it("defaults the page limit, keeps one the subject sets, and refuses one out of range", async () => {
-		expect(await withSubject(A, () => siteAuditSettings(A))).toEqual({ pageLimit: PAGE_LIMIT.default });
-		await withSubject(A, () => saveSiteAuditSettings(A, { pageLimit: 1200 }));
-		expect(await withSubject(A, () => siteAuditSettings(A))).toEqual({ pageLimit: 1200 });
-		expect(await withSubject(B, () => siteAuditSettings(B))).toEqual({ pageLimit: PAGE_LIMIT.default });
+		const defaults = { pageLimit: PAGE_LIMIT.default, monthlyFullAudit: false };
+		expect(await withSubject(A, () => siteAuditSettings(A))).toEqual(defaults);
+		await withSubject(A, () => saveSiteAuditSettings(A, { pageLimit: 1200, monthlyFullAudit: false }, []));
+		expect(await withSubject(A, () => siteAuditSettings(A))).toEqual({ pageLimit: 1200, monthlyFullAudit: false });
+		expect(await withSubject(B, () => siteAuditSettings(B))).toEqual(defaults);
 
 		for (const pageLimit of [PAGE_LIMIT.min - 1, PAGE_LIMIT.max + 1, 100.5]) {
-			await expect(withSubject(A, () => saveSiteAuditSettings(A, { pageLimit }))).rejects.toBeInstanceOf(
-				SiteAuditSettingsError,
-			);
+			await expect(
+				withSubject(A, () => saveSiteAuditSettings(A, { pageLimit, monthlyFullAudit: false }, [])),
+			).rejects.toBeInstanceOf(SiteAuditSettingsError);
 		}
 		const [row] = await owner.select().from(settingsTable).where(eq(settingsTable.subjectId, A));
 		expect(row?.pageLimit).toBe(1200);

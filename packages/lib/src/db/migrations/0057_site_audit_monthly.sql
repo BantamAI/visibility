@@ -1,0 +1,1 @@
+ALTER TABLE "site_audit_settings" ADD COLUMN "monthly_full_audit" boolean DEFAULT false NOT NULL;

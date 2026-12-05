@@ -5,6 +5,7 @@ export {
 	type PlanArea,
 	type PlannedCanary,
 	type PlannedSeries,
+	type PlannedSiteAudit,
 	type PlannerPoint,
 	planRuns,
 	type RunCadence,
@@ -20,5 +21,6 @@ export {
 	RunScheduleError,
 	type RunScheduleSettings,
 	saveRunSchedule,
+	siteAuditBudgetRefusal,
 	validateRunScheduleSettings,
 } from "./schedule";

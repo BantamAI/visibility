@@ -59,6 +59,12 @@ export interface PlanInput {
 	areas?: readonly PlanArea[];
 	/** The service the canaries' local-intent prompt asks for. Without one there are no canaries. */
 	canaryService?: string | null;
+	/** The subject's monthly full site audit, which spends from the same budget. */
+	siteAudit?: PlannedSiteAudit | null;
+}
+
+export interface PlannedSiteAudit {
+	costPerMonthUsd: number;
 }
 
 export interface PlannedSeries {
@@ -126,9 +132,10 @@ export interface RunPlan {
 	uncovered: UncoveredPoint[];
 	paused: PausedEngine[];
 	canaries: PlannedCanary[];
+	siteAudit: PlannedSiteAudit | null;
 	/** Series and canaries. */
 	runsPerMonth: number;
-	/** Of the runs that have a cost estimate. */
+	/** Of the runs that have a cost estimate, plus the site audit. */
 	costPerMonthUsd: number;
 	unpricedRunsPerMonth: number;
 }
@@ -344,20 +351,23 @@ export function planRuns(input: PlanInput): RunPlan {
 	const running = new Set([...series.map((s) => s.engine), ...paused.map((p) => p.engine)]);
 	const canaries = planCanaries(input, located, running);
 	const lines = [...series, ...canaries];
+	const siteAudit = input.siteAudit ?? null;
 	return {
 		series,
 		uncovered,
 		paused,
 		canaries,
+		siteAudit,
 		runsPerMonth: lines.reduce((sum, line) => sum + line.runsPerMonth, 0),
-		costPerMonthUsd: lines.reduce((sum, line) => sum + (line.costPerMonthUsd ?? 0), 0),
+		costPerMonthUsd:
+			lines.reduce((sum, line) => sum + (line.costPerMonthUsd ?? 0), 0) + (siteAudit?.costPerMonthUsd ?? 0),
 		unpricedRunsPerMonth: lines.reduce((sum, line) => sum + (line.costPerMonthUsd === null ? line.runsPerMonth : 0), 0),
 	};
 }
 
 /** Why the plan can't be enabled under this budget, or null when it fits. */
 export function budgetRefusal(plan: RunPlan, monthlyBudgetUsd: number | null): string | null {
-	if (monthlyBudgetUsd === null) return "Set a monthly budget before enabling the schedule.";
+	if (monthlyBudgetUsd === null) return "Set a monthly budget in the run plan first.";
 	if (plan.unpricedRunsPerMonth > 0) {
 		const unpriced = [...plan.series, ...plan.canaries].filter((line) => line.costPerMonthUsd === null);
 		const providers = [...new Set(unpriced.map((line) => line.config.provider))];
