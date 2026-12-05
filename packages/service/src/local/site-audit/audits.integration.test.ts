@@ -16,6 +16,7 @@ import {
 	recordAuditSpend,
 	requestQuickAudit,
 	rescoreSiteAudits,
+	siteAuditFixes,
 } from "./audits";
 import { CATALOG_VERSION, CHECK_CATALOG } from "./catalog";
 import { SITE_AUDIT_LLM_EVENT, SITE_AUDIT_VENDOR_EVENT, STALE_AUDIT_MINUTES } from "./constants";
@@ -215,6 +216,19 @@ describe("site audits", () => {
 		});
 		expect(done?.score).toBe(rescored.score);
 		expect(done?.checkedShare).toBeCloseTo(rescored.checkedShare);
+
+		const fixes = await withSubject(A, () => siteAuditFixes(queued.id));
+		const fixFor = (checkId: string) => fixes?.find((fix) => fix.checkId === checkId);
+		expect(fixFor("noindex")).toMatchObject({
+			status: "warn",
+			optional: false,
+			templates: [{ pattern: "/water-heaters", pages: [{ url: `${site.origin}/water-heaters`, status: "warn" }] }],
+		});
+		expect(fixFor("mobile-viewport")).toMatchObject({ status: "fail", affectedShare: 1 });
+		expect(fixFor("mobile-viewport")?.templates.flatMap((t) => t.pages)).toHaveLength(3);
+		const firstOptional = fixes?.findIndex((fix) => fix.optional) ?? -1;
+		expect(fixes?.slice(firstOptional).every((fix) => fix.optional)).toBe(true);
+		expect(await withSubject(B, () => siteAuditFixes(queued.id))).toBeNull();
 	});
 
 	it("judges the homepage and a service page against the content rubric, recording what it cost", async () => {

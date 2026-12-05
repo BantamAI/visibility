@@ -11,6 +11,7 @@ export {
 	recordAuditSpend,
 	requestQuickAudit,
 	rescoreSiteAudits,
+	siteAuditFixes,
 } from "./audits";
 export {
 	type AuditFlow,
@@ -33,6 +34,15 @@ export {
 	SITE_AUDIT_LLM_EVENT,
 	SITE_AUDIT_VENDOR_EVENT,
 } from "./constants";
+export {
+	EFFORT_COST,
+	type Fix,
+	type FixInput,
+	type FixPage,
+	type FixStatus,
+	type FixTemplate,
+	rankFixes,
+} from "./fixes";
 export { splitMetadata } from "./metadata";
 export {
 	type CatalogReview,

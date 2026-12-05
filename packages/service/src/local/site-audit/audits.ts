@@ -12,6 +12,7 @@ import {
 } from "../schema";
 import { CATALOG_VERSION } from "./catalog";
 import { QUICK_AUDIT_BUDGET, SITE_AUDIT_LLM_EVENT, SITE_AUDIT_VENDOR_EVENT, STALE_AUDIT_MINUTES } from "./constants";
+import { type Fix, rankFixes } from "./fixes";
 import {
 	CURRENT_SCORECARD,
 	type PriorityReason,
@@ -238,6 +239,32 @@ async function storedScoreInput(audit: Pick<SiteAudit, "id" | "flow" | "blocked"
 			.where(eq(siteAuditResults.auditId, audit.id)),
 	]);
 	return { flow: audit.flow, blocked: audit.blocked, pages, results };
+}
+
+/** The ranked fix list of a complete audit, under the current catalog; null when the audit hasn't completed. */
+export async function siteAuditFixes(auditId: string): Promise<Fix[] | null> {
+	const [audit] = await db
+		.select({ flow: siteAudits.flow, blocked: siteAudits.blocked, status: siteAudits.status })
+		.from(siteAudits)
+		.where(eq(siteAudits.id, auditId))
+		.limit(1);
+	if (audit?.status !== "complete") return null;
+	const [pages, results] = await Promise.all([
+		db
+			.select({ id: siteAuditPages.id, url: siteAuditPages.url, priority: siteAuditPages.priority })
+			.from(siteAuditPages)
+			.where(eq(siteAuditPages.auditId, auditId)),
+		db
+			.select({
+				checkId: siteAuditResults.checkId,
+				pageId: siteAuditResults.pageId,
+				status: siteAuditResults.status,
+				evidence: siteAuditResults.evidence,
+			})
+			.from(siteAuditResults)
+			.where(eq(siteAuditResults.auditId, auditId)),
+	]);
+	return rankFixes({ flow: audit.flow, blocked: audit.blocked, pages, results });
 }
 
 /**
