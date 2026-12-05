@@ -72,7 +72,7 @@ Notes:
 - No record at all is unchecked, not a failure: small sites often have too few Chrome visits. So is a CrUX error, and every audit when `CRUX_API_KEY` isn't set.
 - Each result stores the record it read (origin or URL, form factor, the three values and the 28-day window) in `evidence.fieldData`. The queries are recorded as one `site_audit_vendor` usage event per audit at $0, so CrUX quota use shows beside the audit's other spend.
 - Google allows 150 queries a minute per Cloud project. Every query goes through `paceAcrossWorkers`, which holds a Postgres advisory lock so only one runs at a time across all workers and each starts at least 60/140 of a second after the last, keeping the audits to 140 a minute and leaving room for a few queries by hand.
-- The fixtures in `providers/crux/__fixtures__/` follow the response shape in Google's API docs, with placeholder origins.
+- The fixtures in `providers/crux/__fixtures__/` are real CrUX API responses for public Google pages, except `quota-exceeded.json`, which follows Google's standard error shape.
 
 ## Helpful-content judge
 

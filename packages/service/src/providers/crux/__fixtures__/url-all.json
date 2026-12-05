@@ -1,0 +1,88 @@
+{
+	"record": {
+		"key": {
+			"url": "https://developer.chrome.com/docs/crux/api"
+		},
+		"metrics": {
+			"cumulative_layout_shift": {
+				"histogram": [
+					{
+						"start": "0.00",
+						"end": "0.10",
+						"density": 0.7259
+					},
+					{
+						"start": "0.10",
+						"end": "0.25",
+						"density": 0.1149
+					},
+					{
+						"start": "0.25",
+						"density": 0.1592
+					}
+				],
+				"percentiles": {
+					"p75": "0.13"
+				}
+			},
+			"interaction_to_next_paint": {
+				"histogram": [
+					{
+						"start": 0,
+						"end": 200,
+						"density": 0.9641
+					},
+					{
+						"start": 200,
+						"end": 500,
+						"density": 0.0258
+					},
+					{
+						"start": 500,
+						"density": 0.0101
+					}
+				],
+				"percentiles": {
+					"p75": 80
+				}
+			},
+			"largest_contentful_paint": {
+				"histogram": [
+					{
+						"start": 0,
+						"end": 2500,
+						"density": 0.6716
+					},
+					{
+						"start": 2500,
+						"end": 4000,
+						"density": 0.2226
+					},
+					{
+						"start": 4000,
+						"density": 0.1058
+					}
+				],
+				"percentiles": {
+					"p75": 2907
+				}
+			}
+		},
+		"collectionPeriod": {
+			"firstDate": {
+				"year": 2026,
+				"month": 11,
+				"day": 6
+			},
+			"lastDate": {
+				"year": 2026,
+				"month": 12,
+				"day": 3
+			}
+		}
+	},
+	"urlNormalizationDetails": {
+		"originalUrl": "https://developer.chrome.com/docs/crux/api?utm_source=audit",
+		"normalizedUrl": "https://developer.chrome.com/docs/crux/api"
+	}
+}

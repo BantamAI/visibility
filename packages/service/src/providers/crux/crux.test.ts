@@ -19,40 +19,51 @@ describe("queryRecord", () => {
 	it("reads p75 LCP, INP and CLS for an origin on phones", async () => {
 		const { impl, sent } = fakeFetch(200, fixture("origin-phone.json"));
 		const record = await cruxApiProvider("key", { fetchImpl: impl }).queryRecord(
-			{ origin: "https://www.oakcityplumbing.example" },
+			{ origin: "https://developer.chrome.com" },
 			"PHONE",
 		);
 
 		expect(record).toEqual({
 			scope: "origin",
-			key: "https://www.oakcityplumbing.example",
+			key: "https://developer.chrome.com",
 			formFactor: "PHONE",
-			lcpMs: 2187,
-			inpMs: 231,
-			cls: 0.04,
-			firstDate: "2026-11-03",
-			lastDate: "2026-11-30",
+			lcpMs: 3053,
+			inpMs: 264,
+			cls: 0.16,
+			firstDate: "2026-11-06",
+			lastDate: "2026-12-03",
 		});
 		expect(new URL(sent[0]?.url ?? "").searchParams.get("key")).toBe("key");
-		expect(sent[0]?.body).toMatchObject({ origin: "https://www.oakcityplumbing.example", formFactor: "PHONE" });
+		expect(sent[0]?.body).toMatchObject({ origin: "https://developer.chrome.com", formFactor: "PHONE" });
 	});
 
 	it("asks for every device by leaving the form factor out, and keeps CrUX's normalized URL", async () => {
-		const { impl, sent } = fakeFetch(200, fixture("url-all-no-inp.json"));
+		const { impl, sent } = fakeFetch(200, fixture("url-all.json"));
 		const record = await cruxApiProvider("key", { fetchImpl: impl }).queryRecord(
-			{ url: "https://www.oakcityplumbing.example/drain-cleaning?utm_source=gbp" },
+			{ url: "https://developer.chrome.com/docs/crux/api?utm_source=audit" },
 			"ALL",
 		);
 
 		expect(sent[0]?.body).not.toHaveProperty("formFactor");
 		expect(record).toMatchObject({
 			scope: "url",
-			key: "https://www.oakcityplumbing.example/drain-cleaning",
+			key: "https://developer.chrome.com/docs/crux/api",
 			formFactor: "ALL",
-			lcpMs: 3012,
-			inpMs: null,
-			cls: 0.31,
+			lcpMs: 2907,
+			inpMs: 80,
+			cls: 0.13,
 		});
+	});
+
+	it("leaves a metric null when the record lacks it", async () => {
+		const body = JSON.parse(fixture("url-all.json"));
+		delete body.record.metrics.interaction_to_next_paint;
+		const { impl } = fakeFetch(200, JSON.stringify(body));
+		const record = await cruxApiProvider("key", { fetchImpl: impl }).queryRecord(
+			{ url: "https://developer.chrome.com/docs/crux/api" },
+			"ALL",
+		);
+		expect(record).toMatchObject({ lcpMs: 2907, inpMs: null, cls: 0.13 });
 	});
 
 	it("returns null when CrUX has no record", async () => {
