@@ -409,9 +409,7 @@ async function runFullAudit(slice: Slice): Promise<SiteAuditOutcome> {
 	const started = (await crawlOrigin(slice.audit.id)) !== null;
 	const seconds = started ? (slice.options.sliceSeconds ?? FULL_AUDIT_SLICE_SECONDS) : FULL_AUDIT_SLICE_SECONDS;
 	const fetchUntil = Date.now() + seconds * 1000;
-	const outcome = started ? await continueFullAudit(slice, fetchUntil) : await startFullAudit(slice, fetchUntil);
-	if (outcome === "continuing") await releaseSiteAudit(slice.audit.id);
-	return outcome;
+	return started ? continueFullAudit(slice, fetchUntil) : startFullAudit(slice, fetchUntil);
 }
 
 /**
@@ -426,29 +424,36 @@ export async function runSiteAudit(auditId: string, options: AuditRunOptions = {
 
 	const controller = new AbortController();
 	const progress = { requests: audit.requestsUsed };
-	let polling = false;
-	const poll = setInterval(async () => {
-		if (polling) return;
-		polling = true;
-		try {
-			if (!(await reportAuditProgress(auditId, progress.requests))) controller.abort();
-		} catch (error) {
-			console.error(`[site-audit] Couldn't check audit ${auditId} for a cancel:`, error);
-		} finally {
-			polling = false;
-		}
+	let polling: Promise<void> | null = null;
+	const poll = setInterval(() => {
+		polling ??= reportAuditProgress(auditId, progress.requests)
+			.then((running) => {
+				if (!running) controller.abort();
+			})
+			.catch((error) => console.error(`[site-audit] Couldn't check audit ${auditId} for a cancel:`, error))
+			.finally(() => {
+				polling = null;
+			});
 	}, options.cancelPollMs ?? CANCEL_POLL_MS);
+	const stopPolling = async () => {
+		clearInterval(poll);
+		await polling;
+	};
 
+	let outcome: SiteAuditOutcome;
 	try {
 		const slice = { audit, signal: controller.signal, progress, options };
-		return audit.flow === "full" ? await runFullAudit(slice) : await runQuickAudit(slice);
+		outcome = audit.flow === "full" ? await runFullAudit(slice) : await runQuickAudit(slice);
 	} catch (error) {
+		await stopPolling();
 		if (controller.signal.aborted) return "cancelled";
 		const message = error instanceof Error ? error.message : String(error);
 		const failed = await failSiteAudit(auditId, message);
 		if (error instanceof SiteUnreachableError) return failed ? "failed" : "cancelled";
 		throw error;
-	} finally {
-		clearInterval(poll);
 	}
+	// A progress report still in flight would take the lease back after the release, and the next job couldn't claim the audit.
+	await stopPolling();
+	if (outcome === "continuing") await releaseSiteAudit(auditId);
+	return outcome;
 }
