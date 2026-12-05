@@ -1,5 +1,5 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, Link } from "@tanstack/react-router";
 import { Alert, AlertDescription, AlertTitle } from "@workspace/ui/components/alert";
 import { Badge } from "@workspace/ui/components/badge";
 import { Button } from "@workspace/ui/components/button";
@@ -8,7 +8,6 @@ import { Progress } from "@workspace/ui/components/progress";
 import { Skeleton } from "@workspace/ui/components/skeleton";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@workspace/ui/components/table";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@workspace/ui/components/tabs";
-import { Tooltip, TooltipContent, TooltipTrigger } from "@workspace/ui/components/tooltip";
 import { useEffect, useState } from "react";
 import { InfoTip, pct } from "@/components/local-metrics/shared";
 import { PageHeader } from "@/components/page-header";
@@ -28,7 +27,7 @@ import {
 	getSiteAuditViewFn,
 	type LatestSiteAudit,
 	type SiteAuditComparison,
-	startQuickAuditFn,
+	startSiteAuditFn,
 } from "@/server/site-audit";
 
 export const Route = createFileRoute("/_authed/app/org/$org/brand/$brand/site-audit")({
@@ -99,6 +98,19 @@ function AuditProgress({ audit }: { audit: LatestSiteAudit }) {
 		return <p className="text-sm text-muted-foreground">Waiting for a worker to start the audit.</p>;
 	}
 	const elapsed = audit.startedAt ? Math.max(0, Math.round((now - Date.parse(audit.startedAt)) / 1000)) : 0;
+	if (audit.flow === "full") {
+		const found = audit.crawl ? `, of ${audit.crawl.found.toLocaleString()} URLs found so far` : "";
+		return (
+			<div className="space-y-2">
+				<Progress value={Math.round((audit.pagesAudited / audit.pagesPlanned) * 100)} />
+				<p className="text-sm text-muted-foreground">
+					{audit.pagesAudited.toLocaleString()} of up to {audit.pagesPlanned.toLocaleString()} pages audited{found} ·
+					running for {formatSeconds(elapsed)}. The crawl waits at least a second between requests, so a large site
+					takes up to two hours.
+				</p>
+			</div>
+		);
+	}
 	return (
 		<div className="space-y-2">
 			<Progress value={Math.round((audit.requestsUsed / audit.requestsLimit) * 100)} />
@@ -107,6 +119,28 @@ function AuditProgress({ audit }: { audit: LatestSiteAudit }) {
 				are fetched first, then judged, so the last stretch makes no requests.
 			</p>
 		</div>
+	);
+}
+
+const SKIP_REASONS: Record<keyof NonNullable<LatestSiteAudit["crawl"]>["skipped"], string> = {
+	"non-html": "not web pages",
+	robots: "blocked for ChatSpyBot by robots.txt",
+	translation: "translations, left for last",
+	boilerplate: "legal or careers pages, left for last",
+	"page-limit": "past the page limit",
+	budget: "past the request budget",
+	"crawl-delay": "left when robots.txt asked for too long a delay",
+	"host-stopped": "left when the site stopped answering",
+};
+
+function CrawlSummary({ crawl }: { crawl: NonNullable<LatestSiteAudit["crawl"]> }) {
+	const skipped = Object.entries(crawl.skipped) as [keyof typeof SKIP_REASONS, number][];
+	return (
+		<p className="text-sm text-muted-foreground">
+			The crawl found {crawl.found.toLocaleString()} URLs on the site and audited {crawl.fetched.toLocaleString()}.
+			{skipped.length > 0 &&
+				` Skipped: ${skipped.map(([reason, urls]) => `${urls.toLocaleString()} ${SKIP_REASONS[reason]}`).join("; ")}.`}
+		</p>
 	);
 }
 
@@ -164,7 +198,11 @@ function AuditScore({ audit, comparison }: { audit: LatestSiteAudit; comparison:
 					value={pct(checked)}
 					info="The share of the scorecard's weight that has results. Checks that couldn't run, such as local checks without a Business Profile or Core Web Vitals without field data, don't count toward the score."
 				/>
-				<Stat label="Pages Audited" value={String(audit.pagesAudited)} />
+				<Stat
+					label="Pages Audited"
+					value={String(audit.pagesAudited)}
+					info={audit.flow === "full" ? `Up to the page limit of ${audit.pagesPlanned}.` : undefined}
+				/>
 				<Stat label="Requests" value={String(audit.requestsUsed)} />
 				<Stat label="Cost" value={`$${audit.costUsd.toFixed(2)}`} />
 			</div>
@@ -172,6 +210,7 @@ function AuditScore({ audit, comparison }: { audit: LatestSiteAudit; comparison:
 				{FLOW_LABELS[audit.flow]}, scorecard version {audit.scoredVersion ?? audit.catalogVersion}. Scores from
 				different scorecard versions aren&apos;t comparable.
 			</p>
+			{audit.crawl && <CrawlSummary crawl={audit.crawl} />}
 			{audit.blocked && (
 				<Alert variant="destructive">
 					<AlertTitle>The Site Blocked the Audit</AlertTitle>
@@ -218,7 +257,7 @@ function RunButtons({
 }: {
 	audit: LatestSiteAudit | null | undefined;
 	loading: boolean;
-	onStart: () => void;
+	onStart: (flow: LatestSiteAudit["flow"]) => void;
 	onCancel: (auditId: string) => void;
 	pending: boolean;
 }) {
@@ -231,17 +270,15 @@ function RunButtons({
 	}
 	return (
 		<div className="flex gap-2">
-			<Tooltip>
-				<TooltipTrigger render={<span />}>
-					<Button variant="outline" disabled>
-						Run Full Audit
-					</Button>
-				</TooltipTrigger>
-				<TooltipContent className="max-w-xs text-sm">
-					Full audits crawl the whole site for clients. They aren&apos;t available yet.
-				</TooltipContent>
-			</Tooltip>
-			<Button className="cursor-pointer" disabled={pending || loading} onClick={onStart}>
+			<Button
+				variant="outline"
+				className="cursor-pointer"
+				disabled={pending || loading}
+				onClick={() => onStart("full")}
+			>
+				Run Full Audit
+			</Button>
+			<Button className="cursor-pointer" disabled={pending || loading} onClick={() => onStart("quick")}>
 				Run Quick Audit
 			</Button>
 		</div>
@@ -259,11 +296,12 @@ function AuditCard({
 	loading: boolean;
 	comparison: SiteAuditComparison | null;
 }) {
+	const params = Route.useParams();
 	const queryClient = useQueryClient();
 	const writeError = useWriteErrorMessage();
 	const refresh = () => queryClient.invalidateQueries({ queryKey: auditKey(brandId) });
 	const start = useMutation({
-		mutationFn: () => startQuickAuditFn({ data: { brandId } }),
+		mutationFn: (flow: LatestSiteAudit["flow"]) => startSiteAuditFn({ data: { brandId, flow } }),
 		onSuccess: refresh,
 	});
 	const cancel = useMutation({
@@ -278,13 +316,17 @@ function AuditCard({
 				<CardTitle className="text-sm font-medium">Latest Audit</CardTitle>
 				<CardDescription>
 					A quick audit checks the homepage, a sample of pages and the pages AI answers cite against Google&apos;s
-					requirements and recommendations, in a few minutes.
+					requirements and recommendations, in a few minutes. A full audit also crawls the rest of the site, up to the{" "}
+					<Link to="/app/org/$org/brand/$brand/settings/site-audit" params={params} className="underline">
+						page limit
+					</Link>
+					.
 				</CardDescription>
 				<CardAction>
 					<RunButtons
 						audit={audit}
 						loading={loading}
-						onStart={() => start.mutate()}
+						onStart={(flow) => start.mutate(flow)}
 						onCancel={(auditId) => cancel.mutate(auditId)}
 						pending={start.isPending || cancel.isPending}
 					/>

@@ -339,3 +339,32 @@ export async function crawlPages(run: {
 		}
 	}
 }
+
+export interface CrawlSummary {
+	found: number;
+	fetched: number;
+	pending: number;
+	skipped: Partial<Record<CrawlSkipReason, number>>;
+}
+
+/** What a full audit's crawl found and what became of it; null for an audit that hasn't crawled. */
+export async function crawlSummary(auditId: string): Promise<CrawlSummary | null> {
+	const rows = await db
+		.select({
+			state: siteAuditCrawlUrls.state,
+			reason: siteAuditCrawlUrls.skipReason,
+			urls: sql<number>`count(*)::int`,
+		})
+		.from(siteAuditCrawlUrls)
+		.where(eq(siteAuditCrawlUrls.auditId, auditId))
+		.groupBy(siteAuditCrawlUrls.state, siteAuditCrawlUrls.skipReason);
+	if (rows.length === 0) return null;
+	const summary: CrawlSummary = { found: 0, fetched: 0, pending: 0, skipped: {} };
+	for (const row of rows) {
+		summary.found += row.urls;
+		if (row.state === "fetched") summary.fetched += row.urls;
+		else if (row.state === "pending") summary.pending += row.urls;
+		else if (row.reason) summary.skipped[row.reason] = row.urls;
+	}
+	return summary;
+}

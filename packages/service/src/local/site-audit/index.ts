@@ -47,6 +47,7 @@ export {
 	SITE_AUDIT_LLM_EVENT,
 	SITE_AUDIT_VENDOR_EVENT,
 } from "./constants";
+export { type CrawlSummary, crawlSummary } from "./crawl";
 export {
 	EFFORT_COST,
 	type Fix,
