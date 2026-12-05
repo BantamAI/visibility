@@ -5,7 +5,7 @@ import { brands, organization, usageEvents } from "@workspace/lib/db/schema";
 import { createOwnerDb } from "@workspace/lib/test/integration/owner-db";
 import { eq, inArray } from "drizzle-orm";
 import { afterAll, afterEach, beforeAll, describe, expect, it } from "vitest";
-import { siteAuditPages, siteAuditResults, siteAudits } from "../schema";
+import { siteAuditPages, siteAuditResults, siteAudits, subjectServices } from "../schema";
 import { withSubject } from "../tenancy";
 import {
 	AuditInProgressError,
@@ -17,7 +17,9 @@ import {
 } from "./audits";
 import { CATALOG_VERSION, CHECK_CATALOG } from "./catalog";
 import { SITE_AUDIT_LLM_EVENT, STALE_AUDIT_MINUTES } from "./constants";
-import { runSiteAudit } from "./run";
+import type { JudgeCall, JudgeOutput } from "./helpful-content/judge";
+import { RUBRIC_GROUP_IDS } from "./helpful-content/rubric";
+import { type AuditRunOptions, runSiteAudit } from "./run";
 import { CURRENT_SCORECARD, scoreAudit } from "./score";
 
 const ORG = "site-audit-test-org";
@@ -79,7 +81,7 @@ async function serveSite(delayMs = 0): Promise<Site> {
 	return site;
 }
 
-const local = { allowPrivateNetwork: true, delayMs: 0, cancelPollMs: 20 };
+const local: AuditRunOptions = { allowPrivateNetwork: true, delayMs: 0, cancelPollMs: 20, judge: null };
 
 async function setWebsite(subjectId: string, website: string) {
 	await owner.update(brands).set({ website }).where(eq(brands.id, subjectId));
@@ -102,6 +104,7 @@ beforeAll(async () => {
 afterEach(async () => {
 	await Promise.all(sites.splice(0).map((site) => site.close()));
 	await owner.delete(siteAudits).where(inArray(siteAudits.subjectId, [A, B]));
+	await owner.delete(usageEvents).where(eq(usageEvents.organizationId, ORG));
 });
 
 afterAll(async () => {
@@ -172,6 +175,65 @@ describe("site audits", () => {
 		});
 		expect(done?.score).toBe(rescored.score);
 		expect(done?.checkedShare).toBeCloseTo(rescored.checkedShare);
+	});
+
+	it("judges the homepage and a service page against the content rubric, recording what it cost", async () => {
+		const site = await serveSite();
+		await setWebsite(A, site.origin);
+		await owner.insert(subjectServices).values({ subjectId: A, name: "Drain Cleaning" });
+		const judged: string[] = [];
+		const judge: JudgeCall = async ({ page }) => {
+			judged.push(page.split("\n")[0] ?? "");
+			const output = Object.fromEntries(
+				RUBRIC_GROUP_IDS.map((id) => [
+					id,
+					{
+						reason: "Reason.",
+						label: id === "expertise" ? "warn" : "pass",
+						question: id === "expertise" ? 2 : null,
+						quotes: [],
+					},
+				]),
+			) as unknown as JudgeOutput;
+			return {
+				output,
+				usage: { inputTokens: 5000, outputTokens: 1000, cacheWriteTokens: 0, cacheReadTokens: 0 },
+				stopReason: "end_turn",
+			};
+		};
+		const queued = await request(A);
+
+		try {
+			expect(await withSubject(A, () => runSiteAudit(queued.id, { ...local, judge }))).toBe("complete");
+		} finally {
+			await owner.delete(subjectServices).where(eq(subjectServices.subjectId, A));
+		}
+
+		expect(judged.sort()).toEqual([`URL: ${site.origin}/`, `URL: ${site.origin}/drain-cleaning`]);
+		const pages = await owner.select().from(siteAuditPages).where(eq(siteAuditPages.auditId, queued.id));
+		const pathOf = new Map(pages.map((p) => [p.id, new URL(p.url).pathname]));
+		const results = await owner.select().from(siteAuditResults).where(eq(siteAuditResults.auditId, queued.id));
+		const judgedResults = results
+			.filter((r) => r.checkId === "helpful-content" || r.checkId === "content-organization")
+			.map((r) => [pathOf.get(r.pageId ?? ""), r.checkId, r.status])
+			.sort();
+		expect(judgedResults).toEqual([
+			["/", "content-organization", "pass"],
+			["/", "helpful-content", "warn"],
+			["/drain-cleaning", "content-organization", "pass"],
+			["/drain-cleaning", "helpful-content", "warn"],
+		]);
+		expect(results.find((r) => r.checkId === "helpful-content")?.evidence.judge).toMatchObject({
+			model: "claude-sonnet-5-5",
+			pageCostUsd: 0.02,
+		});
+
+		const done = await audit(queued.id);
+		expect(done?.costUsd).toBeCloseTo(0.04);
+		const events = await owner.select().from(usageEvents).where(eq(usageEvents.brandId, A));
+		expect(events.filter((e) => e.eventType === SITE_AUDIT_LLM_EVENT && e.model === "claude-sonnet-5-5")).toHaveLength(
+			2,
+		);
 	});
 
 	it("runs one audit per subject at a time, and another subject's audit doesn't count", async () => {

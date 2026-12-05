@@ -19,7 +19,7 @@ const usage = { inputTokens: 4000, outputTokens: 800, cacheWriteTokens: 0, cache
 const passing = (): JudgeOutput =>
 	Object.fromEntries(
 		RUBRIC_GROUP_IDS.map((id) => [id, { reason: "Fine.", label: "pass", question: null, quotes: [] }]),
-	) as JudgeOutput;
+	) as unknown as JudgeOutput;
 
 function fakeCall(response: Partial<JudgeResponse>) {
 	const requests: Parameters<JudgeCall>[0][] = [];

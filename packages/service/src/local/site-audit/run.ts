@@ -1,16 +1,20 @@
 import { createHash } from "node:crypto";
+import { db } from "@workspace/lib/db/db";
 import {
 	type CheckResult,
 	DEFAULT_USER_AGENT,
 	Fetcher,
 	gatherSite,
+	isOk,
 	isResponse,
+	type PageArtifacts,
 	reachChecks,
 	readChecks,
 	resolveHosts,
 	understandChecks,
 } from "@workspace/site-audit";
-import type { SiteAuditStatus } from "../schema";
+import { eq } from "drizzle-orm";
+import { type SiteAuditStatus, subjectServices } from "../schema";
 import {
 	type AuditPageRun,
 	type AuditResultRun,
@@ -19,10 +23,14 @@ import {
 	completeSiteAudit,
 	failSiteAudit,
 	isAuditRunning,
+	recordAuditSpend,
 } from "./audits";
-import { catalogCheck } from "./catalog";
+import { type AuditFlow, catalogCheck } from "./catalog";
 import { googlePageChecks } from "./checks";
 import { CANCEL_POLL_MS } from "./constants";
+import { judgeRubricPages, type RubricPage } from "./helpful-content/audit";
+import { anthropicJudgeCall, type JudgeCall } from "./helpful-content/judge";
+import type { SubjectServiceNames } from "./helpful-content/rubric-pages";
 import { splitMetadata } from "./metadata";
 
 export interface AuditRunOptions {
@@ -31,6 +39,15 @@ export interface AuditRunOptions {
 	/** Minimum gap between requests to the site; upstream's 1 second when unset. */
 	delayMs?: number;
 	cancelPollMs?: number;
+	/** The content judge; by default Claude, or none when no Anthropic key is configured. Tests pass their own. */
+	judge?: JudgeCall | null;
+}
+
+interface RubricContext {
+	auditId: string;
+	flow: AuditFlow;
+	services: SubjectServiceNames[];
+	call: JudgeCall | null;
 }
 
 class SiteUnreachableError extends Error {}
@@ -48,9 +65,27 @@ function catalogResults(upstream: CheckResult[], metadata: CheckResult[]): Audit
 		}));
 }
 
+/** Fetched HTML pages, with the homepage marked, as the content rubric chooses from them. */
+function rubricCandidates(audited: PageArtifacts[]): RubricPage[] {
+	return audited.flatMap((page, index) => {
+		if (!isOk(page.html) || !page.parsed) return [];
+		const h1 = page.parsed.headings.find((heading) => heading.level === 1)?.text ?? "";
+		return [
+			{
+				url: page.url,
+				priority: index === 0 ? ["homepage" as const] : [],
+				title: page.parsed.title,
+				h1,
+				html: page.html.body,
+			},
+		];
+	});
+}
+
 async function auditWebsite(
 	website: string,
 	budget: { requests: number; pages: number },
+	rubric: RubricContext,
 	signal: AbortSignal,
 	options: AuditRunOptions,
 ): Promise<AuditRun> {
@@ -88,6 +123,16 @@ async function auditWebsite(
 
 	const audited = site.pages.filter((page, index) => site.pages.findIndex((other) => other.url === page.url) === index);
 	const pageResults = await googlePageChecks(site, audited, fetcher);
+	const rubricResults = rubric.call
+		? await judgeRubricPages(rubricCandidates(audited), {
+				flow: rubric.flow,
+				services: rubric.services,
+				call: rubric.call,
+				signal,
+				recordSpend: ({ model, costUsd }) =>
+					recordAuditSpend(rubric.auditId, { kind: "llm", provider: "anthropic-api", model, costUsd }),
+			})
+		: [];
 	const pages: AuditPageRun[] = audited.map((page, index) => {
 		const html = isResponse(page.html) ? page.html : undefined;
 		return {
@@ -105,7 +150,7 @@ async function auditWebsite(
 		requestsUsed: fetcher.used,
 		blocked: fetcher.stopped(site.origin) || site.robots?.isAllowed(`${site.origin}/`, fetcher.robotsToken) === false,
 		pages,
-		results: [...catalogResults(upstream, splitMetadata(site)), ...pageResults],
+		results: [...catalogResults(upstream, splitMetadata(site)), ...pageResults, ...rubricResults],
 	};
 }
 
@@ -133,9 +178,15 @@ export async function runSiteAudit(auditId: string, options: AuditRunOptions = {
 	}, options.cancelPollMs ?? CANCEL_POLL_MS);
 
 	try {
+		const services = await db
+			.select({ name: subjectServices.name, jobs: subjectServices.jobs })
+			.from(subjectServices)
+			.where(eq(subjectServices.subjectId, audit.subjectId));
+		const call = options.judge === undefined ? anthropicJudgeCall() : options.judge;
 		const run = await auditWebsite(
 			audit.website,
 			{ requests: audit.requestsLimit, pages: audit.pagesPlanned },
+			{ auditId, flow: audit.flow, services, call },
 			controller.signal,
 			options,
 		);

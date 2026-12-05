@@ -1179,10 +1179,24 @@ export const siteAuditPages = pgTable(
 
 export type SiteAuditPage = typeof siteAuditPages.$inferSelect;
 
+/** One rubric group's verdict on a page, from the LLM judge. */
+export interface SiteAuditVerdict {
+	group: string;
+	label: "pass" | "warn" | "fail";
+	/** The self-assessment question the page falls short on; null for a pass. */
+	question: string | null;
+	/** Up to three passages from the page, each under 25 words. */
+	quotes: string[];
+	reason: string;
+}
+
 export interface SiteAuditEvidence {
 	text: string;
 	/** Pages the result names, when it names any. */
 	pages?: string[];
+	/** The model and prompt behind an LLM-judged result, and what judging the page cost. */
+	judge?: { model: string; promptVersion: string; pageCostUsd: number };
+	verdicts?: SiteAuditVerdict[];
 }
 
 /** One check's result in an audit: for one page, or for the whole site when `page_id` is null. */

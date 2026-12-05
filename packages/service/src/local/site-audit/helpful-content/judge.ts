@@ -24,9 +24,9 @@ export const HELPFUL_CONTENT_JUDGE: JudgeConfig = { model: "claude-sonnet-5-5", 
 const JUDGE_EFFORT = "medium";
 const JUDGE_MAX_TOKENS = 16_000;
 
-export const MAX_QUOTES = 3;
+const MAX_QUOTES = 3;
 /** Quotes are kept under 25 words. */
-export const MAX_QUOTE_WORDS = 24;
+const MAX_QUOTE_WORDS = 24;
 
 /** USD per million tokens. Cache writes are the 5-minute kind. */
 const PRICES: Record<string, { input: number; output: number; cacheWrite: number; cacheRead: number }> = {
@@ -59,7 +59,7 @@ const verdictSchema = z.object({
 	quotes: z.array(z.string()),
 });
 
-export const judgeOutputSchema = z.object(
+const judgeOutputSchema = z.object(
 	Object.fromEntries(RUBRIC_GROUP_IDS.map((id) => [id, verdictSchema])) as Record<RubricGroupId, typeof verdictSchema>,
 );
 export type JudgeOutput = z.infer<typeof judgeOutputSchema>;
@@ -128,7 +128,7 @@ function describeGroup(group: RubricGroup): string {
 	return [`## ${group.title} (key "${group.id}")`, ...questions, ...signs].join("\n");
 }
 
-export function judgeSystemPrompt(): string {
+function judgeSystemPrompt(): string {
 	return [
 		"You review one page from the website of a local home-services business (a plumber, roofer, HVAC company and so on), the way a careful reader would, against Google's self-assessment questions for helpful, reliable, people-first content. Your verdicts tell the business what to fix, so judge the page as it is, not as it could be.",
 		"",
@@ -157,7 +157,7 @@ export function judgeSystemPrompt(): string {
 	].join("\n");
 }
 
-export function judgePageMessage(url: string, page: PageText): string {
+function judgePageMessage(url: string, page: PageText): string {
 	return [
 		`URL: ${url}`,
 		`Title: ${page.title || "(none)"}`,
