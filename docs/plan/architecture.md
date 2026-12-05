@@ -53,7 +53,7 @@ The local layer extends Elmo's pipeline rather than replacing it: raw answers st
 
 ## ADR-34: Site readiness score
 
-**Status:** Proposed, 2026-12-02.
+**Status:** Accepted, 2026-12-05, with the weights and cap below as signed off. Proposed 2026-12-02.
 
 **Context.** The site audit answers a different question from visibility tracking: not how often engines name a subject, but whether its website gives Google and other answer engines what their own documentation asks for. Prospects and clients want that as one number they can track. ADR-32 rejects a blended score for visibility because the weights hide which engine moved and why. Google's guide to generative AI features says they run on core Search, so ordinary SEO practice applies, and that llms.txt, Markdown copies, special markup and chunking aren't needed.
 

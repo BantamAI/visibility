@@ -122,9 +122,9 @@ Labels: `epic`, `area:audit`. Body:
 Labels: `docs`, `area:audit`, `size:S`, `tag:Pilot`. Milestone L5. Depends on: E53-S56.
 
 Acceptance criteria:
-- [ ] ADR-34 status changed to Accepted, with the weights as signed off.
-- [ ] `docs/local/site-audit.md` lists every check with its tier, weight, flows, sources and last-verified date, generated from the catalog so the two can't drift.
-- [ ] A short methodology section the report pages can link to: tiers, weights, the G1 cap, flows, and why llms.txt and Markdown don't score.
+- [x] ADR-34 status changed to Accepted, with the weights as signed off.
+- [x] `docs/local/site-audit.md` lists every check with its tier, weight, flows, sources and last-verified date, generated from the catalog so the two can't drift.
+- [x] A short methodology section the report pages can link to: tiers, weights, the G1 cap, flows, and why llms.txt and Markdown don't score.
 
 ### E53-S56 Check catalog with tiers, weights and sources
 Labels: `story`, `area:audit`, `size:M`, `tag:Pilot`. Milestone L5.
@@ -296,9 +296,9 @@ Code pointers: `apps/web/src/routes/_authed/app/org/$org/brand/$brand/` (new `si
 Labels: `story`, `area:audit`, `area:report`, `size:S`, `tag:Pilot`. Milestone L5. Depends on: E53-S48 and E53-S8.
 
 Acceptance criteria:
-- [ ] The prospect report gets a Site Readiness section: score, flow, top 5 fixes, link to the methodology.
-- [ ] The client report shows the score trend (same catalog version only) and fixes completed.
-- [ ] The score is never placed beside or combined with mention rates in a way that reads as one metric (ADR-32, ADR-34).
+- [x] The prospect report gets a Site Readiness section: score, flow, top 5 fixes, link to the methodology.
+- [x] The client report shows the score trend (same catalog version only) and fixes completed.
+- [x] The score is never placed beside or combined with mention rates in a way that reads as one metric (ADR-32, ADR-34).
 
 Code pointers: `packages/service/src/local/report-pages/report.ts`, `apps/web/src/components/local-report/local-report.tsx`, `apps/web/src/routes/share/$token.tsx`.
 
