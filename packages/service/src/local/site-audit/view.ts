@@ -2,7 +2,7 @@ import { db } from "@workspace/lib/db/db";
 import type { CheckStatus } from "@workspace/site-audit";
 import { and, eq } from "drizzle-orm";
 import { type SiteAuditEvidence, siteAuditPages, siteAuditResults, siteAudits } from "../schema";
-import { CHECK_CATALOG, type CatalogCheck, type CheckTier, catalogCheck, isScored } from "./catalog";
+import { type CatalogCheck, CHECK_CATALOG, type CheckTier, catalogCheck, isScored } from "./catalog";
 import { type Fix, rankFixes } from "./fixes";
 import type { PriorityReason } from "./score";
 import type { CheckSource } from "./sources";
