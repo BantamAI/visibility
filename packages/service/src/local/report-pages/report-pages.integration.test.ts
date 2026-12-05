@@ -199,8 +199,8 @@ async function siteAudit(completedAt: string, statuses: Record<string, [home: St
 					fetchedAt: new Date(completedAt),
 				})),
 				results: Object.entries(statuses).flatMap(([checkId, [onHome, onServices]]) => [
-					{ checkId, pageUrl: home, status: onHome, evidence: {}, fix: null },
-					{ checkId, pageUrl: services, status: onServices, evidence: {}, fix: null },
+					{ checkId, pageUrl: home, status: onHome, evidence: { text: "" }, fix: null },
+					{ checkId, pageUrl: services, status: onServices, evidence: { text: "" }, fix: null },
 				]),
 			},
 			new Date(completedAt),
