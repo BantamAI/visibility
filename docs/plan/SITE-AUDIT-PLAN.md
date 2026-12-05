@@ -212,8 +212,8 @@ Code pointers: `packages/service/src/providers/places/google.ts`, `packages/serv
 Labels: `story`, `area:audit`, `size:M`, `tag:v1`. Milestone L5. Depends on: E53-S40.
 
 Acceptance criteria:
-- [ ] `duplicate-content` (exact by hash, near-duplicate by shingled similarity), `internal-links` and `sitemap-coverage`.
-- [ ] Results grouped by template where pages share a layout, so one fix covers many pages.
+- [x] `duplicate-content` (exact by hash, near-duplicate by shingled similarity), `internal-links` and `sitemap-coverage`.
+- [x] Results grouped by template where pages share a layout, so one fix covers many pages.
 
 ### E53-S43 Doorway and scaled-content risk
 Labels: `story`, `area:audit`, `area:local`, `size:M`, `tag:v1`. Milestone L5. Depends on: E53-S42.
