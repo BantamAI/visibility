@@ -43,6 +43,7 @@ import {
 	type FoundUrl,
 	FRONTIER_PER_PAGE,
 	linksOn,
+	siteWideInput,
 	updateCrawlProgress,
 } from "./crawl";
 import { crawlUrl } from "./crawl-scope";
@@ -66,6 +67,7 @@ import {
 	QUICK_CITED_PAGES,
 	QUICK_SAMPLED_PAGES,
 } from "./quick";
+import { siteWideResults } from "./site-wide";
 import { walkSitemaps } from "./sitemaps";
 
 export interface AuditRunOptions {
@@ -337,10 +339,12 @@ async function startFullAudit(slice: Slice, fetchUntil: number): Promise<SiteAud
 	const cap = audit.pagesPlanned * FRONTIER_PER_PAGE;
 	const sitemap = run.blockedReason ? { urls: [] } : await walkSitemaps(fetcher, site.robots, site.origin, cap);
 
+	const listed = new Set(sitemap.urls.flatMap((url) => crawlUrl(url, site.origin) ?? []));
 	const sampled: FoundUrl[] = run.pages.map((page, index) => ({
 		url: page.url,
 		foundVia: "sample",
 		depth: index === 0 ? 0 : 1,
+		inSitemap: listed.has(crawlUrl(page.url, site.origin) ?? page.url),
 	}));
 	const found: FoundUrl[] = [
 		...sitemap.urls.flatMap((url) => {
@@ -375,7 +379,8 @@ async function finishFullAudit(
 	requestsUsed: number,
 	blocked: string | null,
 ): Promise<SiteAuditOutcome> {
-	const score = await completeSiteAudit(auditId, { requestsUsed, blockedReason: blocked, pages: [], results: [] });
+	const results = siteWideResults(await siteWideInput(auditId));
+	const score = await completeSiteAudit(auditId, { requestsUsed, blockedReason: blocked, pages: [], results });
 	return score ? "complete" : "cancelled";
 }
 

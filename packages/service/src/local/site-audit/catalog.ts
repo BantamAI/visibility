@@ -1,7 +1,7 @@
 import { type CheckSource, SOURCES } from "./sources";
 
 /** Bump on any change to a check's tier, weight, scope, flows or logic, so scores from different versions are never mixed. */
-export const CATALOG_VERSION = 5;
+export const CATALOG_VERSION = 6;
 
 export type CheckTier = "G1" | "G2" | "E" | "I" | "O";
 export type CheckScope = "site" | "page";

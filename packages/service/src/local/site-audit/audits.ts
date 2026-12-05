@@ -20,6 +20,7 @@ import {
 	STALE_AUDIT_MINUTES,
 } from "./constants";
 import { type Fix, rankFixes } from "./fixes";
+import type { PageSignals } from "./page-signals";
 import {
 	CURRENT_SCORECARD,
 	type PriorityReason,
@@ -30,6 +31,7 @@ import {
 	scoreAudit,
 } from "./score";
 import { siteAuditSettings } from "./settings";
+import { assignTemplates } from "./site-wide";
 
 export type Tx = Parameters<Parameters<typeof db.transaction>[0]>[0];
 
@@ -216,6 +218,8 @@ export interface AuditPageRun {
 	priority: PriorityReason[];
 	contentHash: string | null;
 	fetchedAt: Date | null;
+	/** Null when the page didn't answer with HTML. */
+	signals?: PageSignals | null;
 }
 
 export interface AuditResultRun {
@@ -258,7 +262,14 @@ export async function storeAuditPages(
 	if (batch.pages.length > 0) {
 		const pages = await tx
 			.insert(siteAuditPages)
-			.values(batch.pages.map((page) => ({ ...page, subjectId: audit.subjectId, auditId: audit.id })))
+			.values(
+				batch.pages.map(({ signals, ...page }) => ({
+					...page,
+					...signals,
+					subjectId: audit.subjectId,
+					auditId: audit.id,
+				})),
+			)
 			.returning({ id: siteAuditPages.id, url: siteAuditPages.url });
 		for (const page of pages) pageIds.set(page.url, page.id);
 	}
@@ -287,6 +298,27 @@ export async function lockRunningAudit(
 	return audit ?? null;
 }
 
+/** Records which of an audit's pages share a template, once all its pages are stored. */
+async function storeTemplates(tx: Tx, auditId: string): Promise<void> {
+	const pages = await tx
+		.select({
+			id: siteAuditPages.id,
+			url: sql<string>`COALESCE(${siteAuditPages.finalUrl}, ${siteAuditPages.url})`,
+			layoutSignature: siteAuditPages.layoutSignature,
+		})
+		.from(siteAuditPages)
+		.where(eq(siteAuditPages.auditId, auditId));
+	// Named by where each page ended up, so a template is never named after a redirect.
+	const templates = assignTemplates(pages);
+	if (templates.size === 0) return;
+	const ids = [...templates.keys()];
+	const urls = ids.map((id) => templates.get(id) as string);
+	await tx.execute(sql`
+		UPDATE ${siteAuditPages} SET template_url = t.url
+		FROM unnest(${sql.param(ids)}::uuid[], ${sql.param(urls)}::text[]) AS t(id, url)
+		WHERE ${siteAuditPages.id} = t.id AND ${siteAuditPages.auditId} = ${auditId}`);
+}
+
 /**
  * Stores what a running audit found, then scores every page and result it has stored, in one
  * transaction. A full audit stores its pages as it crawls, so it completes with only what's left.
@@ -301,6 +333,7 @@ export async function completeSiteAudit(
 		const audit = await lockRunningAudit(tx, auditId);
 		if (!audit) return null;
 		await storeAuditPages(tx, audit, run);
+		await storeTemplates(tx, auditId);
 
 		const blocked = run.blockedReason !== null;
 		const input = await storedScoreInput({ ...audit, blocked }, tx);
@@ -354,7 +387,12 @@ export async function siteAuditFixes(auditId: string): Promise<Fix[] | null> {
 	if (audit?.status !== "complete") return null;
 	const [pages, results] = await Promise.all([
 		db
-			.select({ id: siteAuditPages.id, url: siteAuditPages.url, priority: siteAuditPages.priority })
+			.select({
+				id: siteAuditPages.id,
+				url: siteAuditPages.url,
+				priority: siteAuditPages.priority,
+				templateUrl: siteAuditPages.templateUrl,
+			})
 			.from(siteAuditPages)
 			.where(eq(siteAuditPages.auditId, auditId)),
 		db

@@ -123,7 +123,7 @@ function readJsonLd(document: Document): JsonLdBlock[] {
 }
 
 /** Canonicals Google reads: `rel="canonical"` links in the head and in the HTTP Link header. */
-function readCanonicals(document: Document, base: string, linkHeader: string | undefined): string[] {
+export function readCanonicals(document: Document, base: string, linkHeader: string | undefined): string[] {
 	const fromHtml = [...document.querySelectorAll("head link[href]")]
 		.filter((link) => /(^|\s)canonical(\s|$)/i.test(link.getAttribute("rel") ?? ""))
 		.map((link) => link.getAttribute("href"));

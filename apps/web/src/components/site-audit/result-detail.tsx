@@ -21,6 +21,56 @@ function PageList({ pages }: { pages: readonly string[] }) {
 	);
 }
 
+const MAX_GROUPS = 10;
+
+function DuplicateGroups({ groups }: { groups: NonNullable<SiteAuditEvidence["duplicates"]> }) {
+	const shown = groups.slice(0, MAX_GROUPS);
+	return (
+		<ul className="space-y-2 text-sm">
+			{shown.map((group) => (
+				<li key={group.pages.join(" ")} className="space-y-0.5">
+					<p className="text-xs text-muted-foreground">
+						{group.kind === "exact"
+							? `${group.pages.length} pages with the same main text`
+							: `${group.pages.length} pages sharing at least ${Math.round(group.similarity * 100)}% of their main text`}
+					</p>
+					<PageList pages={group.pages} />
+				</li>
+			))}
+			{groups.length > shown.length && (
+				<li className="text-muted-foreground">and {groups.length - shown.length} more groups</li>
+			)}
+		</ul>
+	);
+}
+
+function PageIssues({ issues }: { issues: NonNullable<SiteAuditEvidence["issues"]> }) {
+	const shown = issues.slice(0, MAX_PAGES);
+	return (
+		<ul className="space-y-0.5 text-sm">
+			{shown.map((entry) => (
+				<li key={`${entry.page} ${entry.issue}`} className="flex flex-wrap gap-x-2">
+					<a
+						href={entry.page}
+						target="_blank"
+						rel="noreferrer"
+						className="truncate underline underline-offset-2"
+						title={entry.page}
+					>
+						{pathOf(entry.page)}
+					</a>
+					<span className="text-muted-foreground">
+						<CodeText text={entry.issue} />
+					</span>
+				</li>
+			))}
+			{issues.length > shown.length && (
+				<li className="text-muted-foreground">and {issues.length - shown.length} more</li>
+			)}
+		</ul>
+	);
+}
+
 function Verdicts({ verdicts }: { verdicts: NonNullable<SiteAuditEvidence["verdicts"]> }) {
 	return (
 		<ul className="space-y-3">
@@ -141,7 +191,13 @@ export function Evidence({ evidence }: { evidence: SiteAuditEvidence }) {
 					<CodeText text={evidence.text} />
 				</p>
 			)}
-			{evidence.pages && evidence.pages.length > 0 && <PageList pages={evidence.pages} />}
+			{evidence.duplicates && evidence.duplicates.length > 0 ? (
+				<DuplicateGroups groups={evidence.duplicates} />
+			) : evidence.issues && evidence.issues.length > 0 ? (
+				<PageIssues issues={evidence.issues} />
+			) : (
+				evidence.pages && evidence.pages.length > 0 && <PageList pages={evidence.pages} />
+			)}
 			{evidence.verdicts && evidence.verdicts.length > 0 && <Verdicts verdicts={evidence.verdicts} />}
 			{evidence.fieldData && <FieldData data={evidence.fieldData} />}
 			{evidence.local && <LocalEvidence local={evidence.local} />}

@@ -25,6 +25,7 @@ const owner = createOwnerDb();
 interface Route {
 	status?: number;
 	type?: string;
+	headers?: Record<string, string>;
 	body: string;
 }
 
@@ -56,7 +57,9 @@ async function serveSite(build: (origin: string) => Record<string, Route>, delay
 				res.writeHead(404, { "content-type": "text/html" }).end("<html><body>Not found</body></html>");
 				return;
 			}
-			res.writeHead(route.status ?? 200, { "content-type": route.type ?? "text/html; charset=utf-8" }).end(route.body);
+			res
+				.writeHead(route.status ?? 200, { "content-type": route.type ?? "text/html; charset=utf-8", ...route.headers })
+				.end(route.body);
 		}, delayMs);
 	});
 	await new Promise<void>((resolve) => server.listen(0, "127.0.0.1", resolve));
@@ -333,6 +336,93 @@ describe("full audits", () => {
 		expect(crawl.map((r) => r.path)).toEqual(["/robots.txt", "/a", "/b"]);
 		expect((crawl[2]?.at ?? 0) - (crawl[1]?.at ?? 0)).toBeGreaterThanOrEqual(950);
 		expect((await crawlRows(queued.id)).get("/c")).toMatchObject({ state: "skipped", skipReason: "robots" });
+	});
+
+	it("finds copied pages, sitemap pages nothing links to and sitemap URLs that shouldn't be listed, and groups pages by layout", async () => {
+		const steps = (topic: string) =>
+			Array.from({ length: 60 }, (_, i) => `Step ${i + 1} of ${topic}: we inspect the line with a camera first.`).join(
+				" ",
+			);
+		const nav = '<header><nav><a href="/">Home</a></nav></header>';
+		const service = (name: string) =>
+			`<!doctype html><html><head><title>${name}</title></head><body>${nav}<main><article class="service"><h1>${name}</h1><section class="intro"><p>${name} by licensed plumbers. ${steps(name)}</p></section><section class="faq"><h2>Questions</h2><ul><li>Cost?</li><li>Time?</li></ul></section></article></main></body></html>`;
+		const area = (town: string) =>
+			`<!doctype html><html><head><title>${town}</title></head><body>${nav}<main><div class="area-hero"><h1>Plumber in ${town}</h1></div><div class="area-body"><p>We serve ${town}. ${steps("a home visit")}</p><blockquote>Five stars</blockquote><table><tr><td>Open 24/7</td></tr></table></div></main></body></html>`;
+		const listed = [
+			"/",
+			"/services/drains",
+			"/services/heaters",
+			"/areas/cary",
+			"/areas/apex",
+			"/old-page",
+			"/hidden",
+			"/lonely",
+		];
+		const site = await serveSite((origin) => ({
+			"/robots.txt": { type: "text/plain", body: `User-agent: *\nAllow: /\nSitemap: ${origin}/sitemap.xml\n` },
+			"/sitemap.xml": { type: "application/xml", body: urlset(origin, listed) },
+			"/": {
+				body: page("Raleigh Plumbing", [
+					"/services/drains",
+					"/services/heaters",
+					"/areas/cary",
+					"/areas/apex",
+					"/hidden",
+					"/print/drains",
+				]),
+			},
+			"/services/drains": { body: service("Drain Cleaning") },
+			"/print/drains": {
+				body: `<!doctype html><html><body>${nav}<main><h1>Drain Cleaning</h1><div><p>Drain Cleaning by licensed plumbers. ${steps("Drain Cleaning")}</p></div><h2>Questions</h2><ol><li>Cost?</li><li>Time?</li></ol></main></body></html>`,
+			},
+			"/services/heaters": { body: service("Water Heaters") },
+			"/old-page": { status: 301, headers: { location: "/services/heaters" }, body: "" },
+			"/areas/cary": { body: area("Cary") },
+			"/areas/apex": { body: area("Apex") },
+			"/hidden": { body: page("Hidden", ["/"]).replace("<head>", '<head><meta name="robots" content="noindex">') },
+			"/lonely": { body: page("Lonely", ["/"]) },
+		}));
+		await setWebsite(A, site.origin);
+		const queued = await requestFull(A);
+		expect((await runChain(A, queued.id)).at(-1)).toBe("complete");
+
+		const rows = await crawlRows(queued.id);
+		expect(listed.every((path) => rows.get(path)?.inSitemap)).toBe(true);
+		expect(rows.get("/print/drains")?.inSitemap).toBe(false);
+
+		const results = await owner.select().from(siteAuditResults).where(eq(siteAuditResults.auditId, queued.id));
+		const site_ = (checkId: string) => results.find((r) => r.checkId === checkId && r.pageId === null);
+		const paths = (urls: readonly string[] | undefined) => (urls ?? []).map((u) => new URL(u).pathname);
+
+		const duplicates = site_("duplicate-content");
+		expect(duplicates?.status).toBe("fail");
+		expect(duplicates?.evidence.duplicates?.map((group) => [group.kind, paths(group.pages)])).toEqual([
+			["exact", ["/print/drains", "/services/drains"]],
+			["near", ["/areas/apex", "/areas/cary"]],
+		]);
+
+		const links = site_("internal-links");
+		expect(links?.status).toBe("fail");
+		expect(paths(links?.evidence.pages)).toEqual(["/lonely"]);
+
+		const sitemap = site_("sitemap-coverage");
+		expect(sitemap?.status).toBe("fail");
+		expect(sitemap?.evidence.issues?.map((issue) => [new URL(issue.page).pathname, issue.issue])).toEqual(
+			expect.arrayContaining([
+				["/old-page", `Redirects to ${site.origin}/services/heaters`],
+				["/hidden", "Is marked noindex"],
+			]),
+		);
+		expect(sitemap?.evidence.issues).toHaveLength(2);
+
+		const pages = await owner.select().from(siteAuditPages).where(eq(siteAuditPages.auditId, queued.id));
+		const template = (path: string) => pages.find((p) => new URL(p.url).pathname === path)?.templateUrl;
+		expect(template("/services/drains")).toBe(`${site.origin}/services/drains`);
+		expect(template("/services/heaters")).toBe(`${site.origin}/services/drains`);
+		expect(template("/areas/cary")).toBe(`${site.origin}/areas/apex`);
+		expect(template("/areas/apex")).toBe(`${site.origin}/areas/apex`);
+		expect(template("/print/drains")).toBeNull();
+		expect(pages.some((p) => p.contentHash && p.links === null)).toBe(false);
 	});
 
 	it("frees the subject's slot when a full audit's jobs stop, however long it has run", async () => {
