@@ -5,12 +5,18 @@ import {
 	cancelSiteAudit,
 	catalogCheck,
 	compareWithPreviousAudit,
+	crawlSummary,
+	FULL_SITE_AUDIT_JOB_OPTIONS,
 	latestSiteAudit,
 	NoWebsiteError,
+	PAGE_LIMIT,
 	RUN_SITE_AUDIT_QUEUE,
 	RUN_SITE_AUDIT_QUEUE_OPTIONS,
+	requestFullAudit,
 	requestQuickAudit,
+	saveSiteAuditSettings,
 	siteAuditPageView,
+	siteAuditSettings,
 	siteAuditView,
 	TIER_WEIGHT,
 } from "@workspace/service/local/site-audit";
@@ -23,8 +29,12 @@ export const getLatestSiteAuditFn = createServerFn({ method: "GET" })
 	.validator(z.object({ brandId: z.string() }))
 	.handler(async ({ data }) => {
 		await requireBrandSession(data.brandId);
-		const audit = await withSubject(data.brandId, () => latestSiteAudit(data.brandId));
-		if (!audit) return null;
+		const latest = await withSubject(data.brandId, async () => {
+			const audit = await latestSiteAudit(data.brandId);
+			return audit && { audit, crawl: audit.flow === "full" ? await crawlSummary(audit.id) : null };
+		});
+		if (!latest) return null;
+		const { audit, crawl } = latest;
 		return {
 			id: audit.id,
 			flow: audit.flow,
@@ -45,6 +55,8 @@ export const getLatestSiteAuditFn = createServerFn({ method: "GET" })
 			blockedReason: audit.blockedReason,
 			error: audit.error,
 			pagesAudited: audit.pagesAudited,
+			pagesPlanned: audit.pagesPlanned,
+			crawl,
 			requestsUsed: audit.requestsUsed,
 			requestsLimit: audit.requestsLimit,
 			costUsd: audit.costUsd,
@@ -56,14 +68,19 @@ export const getLatestSiteAuditFn = createServerFn({ method: "GET" })
 
 export type LatestSiteAudit = NonNullable<Awaited<ReturnType<typeof getLatestSiteAuditFn>>>;
 
-export const startQuickAuditFn = createServerFn({ method: "POST" })
-	.validator(z.object({ brandId: z.string() }))
-	.handler(async ({ data: { brandId } }): Promise<{ error: string | null }> => {
+const FLOWS = {
+	quick: { request: requestQuickAudit, job: RUN_SITE_AUDIT_QUEUE_OPTIONS },
+	full: { request: requestFullAudit, job: FULL_SITE_AUDIT_JOB_OPTIONS },
+} satisfies Record<"quick" | "full", unknown>;
+
+export const startSiteAuditFn = createServerFn({ method: "POST" })
+	.validator(z.object({ brandId: z.string(), flow: z.enum(["quick", "full"]) }))
+	.handler(async ({ data: { brandId, flow } }): Promise<{ error: string | null }> => {
 		const session = await requireBrandSession(brandId);
 		let auditId: string;
 		try {
 			const audit = await withSubject(brandId, () =>
-				requestQuickAudit(brandId, { trigger: "manual", requestedBy: session.user.email }),
+				FLOWS[flow].request(brandId, { trigger: "manual", requestedBy: session.user.email }),
 			);
 			auditId = audit.id;
 		} catch (error) {
@@ -72,13 +89,28 @@ export const startQuickAuditFn = createServerFn({ method: "POST" })
 		}
 		try {
 			const boss = await getBoss();
-			await boss.send(RUN_SITE_AUDIT_QUEUE, { brandId, auditId }, RUN_SITE_AUDIT_QUEUE_OPTIONS);
+			await boss.send(RUN_SITE_AUDIT_QUEUE, { brandId, auditId }, FLOWS[flow].job);
 		} catch (error) {
 			// Without its job the audit would hold the subject's one active slot until it went stale.
 			await withSubject(brandId, () => cancelSiteAudit(auditId));
 			throw error;
 		}
 		return { error: null };
+	});
+
+export const getSiteAuditSettingsFn = createServerFn({ method: "GET" })
+	.validator(z.object({ brandId: z.string() }))
+	.handler(async ({ data }) => {
+		await requireBrandSession(data.brandId);
+		const settings = await withSubject(data.brandId, () => siteAuditSettings(data.brandId));
+		return { ...settings, limits: PAGE_LIMIT };
+	});
+
+export const saveSiteAuditSettingsFn = createServerFn({ method: "POST" })
+	.validator(z.object({ brandId: z.string(), pageLimit: z.number().int() }))
+	.handler(async ({ data: { brandId, pageLimit } }) => {
+		await requireBrandSession(brandId);
+		return withSubject(brandId, () => saveSiteAuditSettings(brandId, { pageLimit }));
 	});
 
 export const cancelSiteAuditFn = createServerFn({ method: "POST" })

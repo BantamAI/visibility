@@ -6,6 +6,8 @@ import { and, desc, eq, inArray, sql } from "drizzle-orm";
 /** The quick flow's pages: the homepage and upstream's sample of up to 9, plus up to 5 pages engines cite. */
 export const QUICK_SAMPLED_PAGES = 10;
 export const QUICK_CITED_PAGES = 5;
+/** A full audit fetches every cited page it can before crawling, as the content rubric judges them first. */
+export const FULL_CITED_PAGES = 24;
 
 /** More than enough distinct URLs to fill the cited slots once tracking parameters and slashes are folded together. */
 const CITED_URL_ROWS = 50;
@@ -66,7 +68,12 @@ function onOrigin(cited: string, origin: string, siteHosts: ReadonlySet<string>)
  * moves to the origin the audit settled on, without tracking parameters or a fragment. URLs that
  * differ only by those or a trailing slash count as one page.
  */
-export function citedPages(cited: readonly CitedUrl[], origin: string, hosts: readonly string[]): string[] {
+export function citedPages(
+	cited: readonly CitedUrl[],
+	origin: string,
+	hosts: readonly string[],
+	limit = QUICK_CITED_PAGES,
+): string[] {
 	const siteHosts = new Set([new URL(origin).hostname, ...hosts].map(bareHost));
 	const pages = new Map<string, { url: string; citations: number }>();
 	for (const entry of cited) {
@@ -79,7 +86,7 @@ export function citedPages(cited: readonly CitedUrl[], origin: string, hosts: re
 	}
 	return [...pages.values()]
 		.sort((a, b) => b.citations - a.citations)
-		.slice(0, QUICK_CITED_PAGES)
+		.slice(0, limit)
 		.map((page) => page.url);
 }
 
@@ -98,8 +105,9 @@ export function citedPriorityPages(
 	cited: readonly CitedUrl[],
 	origin: string,
 	hosts: readonly string[],
+	limit = QUICK_CITED_PAGES,
 ): { urls: string[]; count: number } {
-	const pages = citedPages(cited, origin, hosts);
+	const pages = citedPages(cited, origin, hosts, limit);
 	const twin = wwwTwin(origin);
 	const twinPages = pages.map((page) => `${twin}${page.slice(origin.length)}`);
 	return { urls: [...pages, ...twinPages], count: pages.length };

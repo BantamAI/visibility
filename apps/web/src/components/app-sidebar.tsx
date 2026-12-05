@@ -172,6 +172,11 @@ function brandGroups(organization: OrganizationSummary, brand: BrandWithPrompts)
 					link: { to: "/app/org/$org/brand/$brand/settings/run-plan", params },
 					icon: IconCalendarDollar,
 				},
+				{
+					title: "Site Audit",
+					link: { to: "/app/org/$org/brand/$brand/settings/site-audit", params },
+					icon: IconSitemap,
+				},
 				{ title: "LLMs", link: { to: "/app/org/$org/brand/$brand/settings/llms", params }, icon: IconCpu },
 			],
 		});

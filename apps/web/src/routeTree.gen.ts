@@ -113,6 +113,7 @@ import { Route as AuthedAppOrgOrgBrandBrandSettingsPlaceIdsRouteImport } from '.
 import { Route as AuthedAppOrgOrgBrandBrandSettingsPromptsRouteImport } from './routes/_authed/app/org/$org/brand/$brand/settings/prompts'
 import { Route as AuthedAppOrgOrgBrandBrandSettingsRunPlanRouteImport } from './routes/_authed/app/org/$org/brand/$brand/settings/run-plan'
 import { Route as AuthedAppOrgOrgBrandBrandSettingsServiceAreasRouteImport } from './routes/_authed/app/org/$org/brand/$brand/settings/service-areas'
+import { Route as AuthedAppOrgOrgBrandBrandSettingsSiteAuditRouteImport } from './routes/_authed/app/org/$org/brand/$brand/settings/site-audit'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -691,6 +692,12 @@ const AuthedAppOrgOrgBrandBrandSettingsServiceAreasRoute =
     path: '/settings/service-areas',
     getParentRoute: () => AuthedAppOrgOrgBrandBrandRoute,
   } as any)
+const AuthedAppOrgOrgBrandBrandSettingsSiteAuditRoute =
+  AuthedAppOrgOrgBrandBrandSettingsSiteAuditRouteImport.update({
+    id: '/settings/site-audit',
+    path: '/settings/site-audit',
+    getParentRoute: () => AuthedAppOrgOrgBrandBrandRoute,
+  } as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
@@ -794,6 +801,7 @@ export interface FileRoutesByFullPath {
   '/app/org/$org/brand/$brand/settings/prompts': typeof AuthedAppOrgOrgBrandBrandSettingsPromptsRoute
   '/app/org/$org/brand/$brand/settings/run-plan': typeof AuthedAppOrgOrgBrandBrandSettingsRunPlanRoute
   '/app/org/$org/brand/$brand/settings/service-areas': typeof AuthedAppOrgOrgBrandBrandSettingsServiceAreasRoute
+  '/app/org/$org/brand/$brand/settings/site-audit': typeof AuthedAppOrgOrgBrandBrandSettingsSiteAuditRoute
   '/app/org/$org/brand/$brand/prompts/': typeof AuthedAppOrgOrgBrandBrandPromptsIndexRoute
   '/app/org/$org/brand/$brand/settings/': typeof AuthedAppOrgOrgBrandBrandSettingsIndexRoute
 }
@@ -893,6 +901,7 @@ export interface FileRoutesByTo {
   '/app/org/$org/brand/$brand/settings/prompts': typeof AuthedAppOrgOrgBrandBrandSettingsPromptsRoute
   '/app/org/$org/brand/$brand/settings/run-plan': typeof AuthedAppOrgOrgBrandBrandSettingsRunPlanRoute
   '/app/org/$org/brand/$brand/settings/service-areas': typeof AuthedAppOrgOrgBrandBrandSettingsServiceAreasRoute
+  '/app/org/$org/brand/$brand/settings/site-audit': typeof AuthedAppOrgOrgBrandBrandSettingsSiteAuditRoute
   '/app/org/$org/brand/$brand/prompts': typeof AuthedAppOrgOrgBrandBrandPromptsIndexRoute
   '/app/org/$org/brand/$brand/settings': typeof AuthedAppOrgOrgBrandBrandSettingsIndexRoute
 }
@@ -1000,6 +1009,7 @@ export interface FileRoutesById {
   '/_authed/app/org/$org/brand/$brand/settings/prompts': typeof AuthedAppOrgOrgBrandBrandSettingsPromptsRoute
   '/_authed/app/org/$org/brand/$brand/settings/run-plan': typeof AuthedAppOrgOrgBrandBrandSettingsRunPlanRoute
   '/_authed/app/org/$org/brand/$brand/settings/service-areas': typeof AuthedAppOrgOrgBrandBrandSettingsServiceAreasRoute
+  '/_authed/app/org/$org/brand/$brand/settings/site-audit': typeof AuthedAppOrgOrgBrandBrandSettingsSiteAuditRoute
   '/_authed/app/org/$org/brand/$brand/prompts/': typeof AuthedAppOrgOrgBrandBrandPromptsIndexRoute
   '/_authed/app/org/$org/brand/$brand/settings/': typeof AuthedAppOrgOrgBrandBrandSettingsIndexRoute
 }
@@ -1107,6 +1117,7 @@ export interface FileRouteTypes {
     | '/app/org/$org/brand/$brand/settings/prompts'
     | '/app/org/$org/brand/$brand/settings/run-plan'
     | '/app/org/$org/brand/$brand/settings/service-areas'
+    | '/app/org/$org/brand/$brand/settings/site-audit'
     | '/app/org/$org/brand/$brand/prompts/'
     | '/app/org/$org/brand/$brand/settings/'
   fileRoutesByTo: FileRoutesByTo
@@ -1206,6 +1217,7 @@ export interface FileRouteTypes {
     | '/app/org/$org/brand/$brand/settings/prompts'
     | '/app/org/$org/brand/$brand/settings/run-plan'
     | '/app/org/$org/brand/$brand/settings/service-areas'
+    | '/app/org/$org/brand/$brand/settings/site-audit'
     | '/app/org/$org/brand/$brand/prompts'
     | '/app/org/$org/brand/$brand/settings'
   id:
@@ -1312,6 +1324,7 @@ export interface FileRouteTypes {
     | '/_authed/app/org/$org/brand/$brand/settings/prompts'
     | '/_authed/app/org/$org/brand/$brand/settings/run-plan'
     | '/_authed/app/org/$org/brand/$brand/settings/service-areas'
+    | '/_authed/app/org/$org/brand/$brand/settings/site-audit'
     | '/_authed/app/org/$org/brand/$brand/prompts/'
     | '/_authed/app/org/$org/brand/$brand/settings/'
   fileRoutesById: FileRoutesById
@@ -2088,6 +2101,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthedAppOrgOrgBrandBrandSettingsServiceAreasRouteImport
       parentRoute: typeof AuthedAppOrgOrgBrandBrandRoute
     }
+    '/_authed/app/org/$org/brand/$brand/settings/site-audit': {
+      id: '/_authed/app/org/$org/brand/$brand/settings/site-audit'
+      path: '/settings/site-audit'
+      fullPath: '/app/org/$org/brand/$brand/settings/site-audit'
+      preLoaderRoute: typeof AuthedAppOrgOrgBrandBrandSettingsSiteAuditRouteImport
+      parentRoute: typeof AuthedAppOrgOrgBrandBrandRoute
+    }
   }
 }
 
@@ -2164,6 +2184,7 @@ interface AuthedAppOrgOrgBrandBrandRouteChildren {
   AuthedAppOrgOrgBrandBrandSettingsPromptsRoute: typeof AuthedAppOrgOrgBrandBrandSettingsPromptsRoute
   AuthedAppOrgOrgBrandBrandSettingsRunPlanRoute: typeof AuthedAppOrgOrgBrandBrandSettingsRunPlanRoute
   AuthedAppOrgOrgBrandBrandSettingsServiceAreasRoute: typeof AuthedAppOrgOrgBrandBrandSettingsServiceAreasRoute
+  AuthedAppOrgOrgBrandBrandSettingsSiteAuditRoute: typeof AuthedAppOrgOrgBrandBrandSettingsSiteAuditRoute
   AuthedAppOrgOrgBrandBrandPromptsIndexRoute: typeof AuthedAppOrgOrgBrandBrandPromptsIndexRoute
   AuthedAppOrgOrgBrandBrandSettingsIndexRoute: typeof AuthedAppOrgOrgBrandBrandSettingsIndexRoute
 }
@@ -2220,6 +2241,8 @@ const AuthedAppOrgOrgBrandBrandRouteChildren: AuthedAppOrgOrgBrandBrandRouteChil
       AuthedAppOrgOrgBrandBrandSettingsRunPlanRoute,
     AuthedAppOrgOrgBrandBrandSettingsServiceAreasRoute:
       AuthedAppOrgOrgBrandBrandSettingsServiceAreasRoute,
+    AuthedAppOrgOrgBrandBrandSettingsSiteAuditRoute:
+      AuthedAppOrgOrgBrandBrandSettingsSiteAuditRoute,
     AuthedAppOrgOrgBrandBrandPromptsIndexRoute:
       AuthedAppOrgOrgBrandBrandPromptsIndexRoute,
     AuthedAppOrgOrgBrandBrandSettingsIndexRoute:

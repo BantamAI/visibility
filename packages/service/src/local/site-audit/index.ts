@@ -9,6 +9,7 @@ export {
 	latestSiteAudit,
 	NoWebsiteError,
 	recordAuditSpend,
+	requestFullAudit,
 	requestQuickAudit,
 	rescoreSiteAudits,
 	siteAuditFixes,
@@ -37,6 +38,8 @@ export {
 	type ResultsDiff,
 } from "./compare";
 export {
+	FULL_SITE_AUDIT_JOB_OPTIONS,
+	PAGE_LIMIT,
 	QUICK_AUDIT_BUDGET,
 	RUN_SITE_AUDIT_QUEUE,
 	RUN_SITE_AUDIT_QUEUE_OPTIONS,
@@ -44,6 +47,7 @@ export {
 	SITE_AUDIT_LLM_EVENT,
 	SITE_AUDIT_VENDOR_EVENT,
 } from "./constants";
+export { type CrawlSummary, crawlSummary } from "./crawl";
 export {
 	EFFORT_COST,
 	type Fix,
@@ -61,7 +65,7 @@ export {
 	SOURCE_STALE_DAYS,
 	type SourceProblem,
 } from "./review";
-export { type AuditRunOptions, runSiteAudit } from "./run";
+export { type AuditRunOptions, runSiteAudit, type SiteAuditOutcome } from "./run";
 export {
 	type AuditedPage,
 	CAPPED_SCORE,
@@ -76,6 +80,12 @@ export {
 	scoreAudit,
 	type TierSubtotal,
 } from "./score";
+export {
+	type SiteAuditSettings,
+	SiteAuditSettingsError,
+	saveSiteAuditSettings,
+	siteAuditSettings,
+} from "./settings";
 export { type CheckSource, SOURCES, type SourcePublisher } from "./sources";
 export {
 	type AuditCheck,

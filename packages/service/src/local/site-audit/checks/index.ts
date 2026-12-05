@@ -15,6 +15,9 @@ import { type CatalogCheck, catalogCheck } from "../catalog";
 import { type PageMarkup, Quoter, readMarkup } from "./markup";
 import { structuredDataIssues } from "./structured-data";
 
+/** What the page checks read about the site as a whole. */
+export type PageCheckSite = Pick<SiteArtifacts, "origin" | "robotsFetch" | "robots">;
+
 const PAGE_CHECK_IDS = [
 	"googlebot-robots",
 	"http-ok",
@@ -95,7 +98,7 @@ type GoogleRobots =
 	| { state: "unknown" };
 
 /** robots.txt as Google reads it: a missing file allows everything, and a server error stops crawling while it lasts. */
-function googleRobots(site: SiteArtifacts): GoogleRobots {
+function googleRobots(site: PageCheckSite): GoogleRobots {
 	const fetched = site.robotsFetch;
 	if (fetched.kind === "skipped") return { state: "unknown" };
 	if (fetched.kind === "error") {
@@ -119,7 +122,7 @@ function googlebotAllowed(robots: GoogleRobots, url: string, origin: string): bo
 	return sameOrigin(url, origin) ? robots.robots.isAllowed(url, GOOGLEBOT) !== false : undefined;
 }
 
-function googlebotCheck(page: Page, site: SiteArtifacts, robots: GoogleRobots): Outcome {
+function googlebotCheck(page: Page, site: PageCheckSite, robots: GoogleRobots): Outcome {
 	if (robots.state === "unknown") return { status: "not_checked", text: "robots.txt wasn't fetched." };
 	if (robots.state === "unavailable") return { status: "warn", text: robots.text };
 	// Google reads the robots.txt of the URL a redirect ends at.
@@ -220,7 +223,7 @@ function imageAltCheck(page: Page): Outcome {
 	};
 }
 
-function structuredDataCheck(page: Page, site: SiteArtifacts): Outcome {
+function structuredDataCheck(page: Page, site: PageCheckSite): Outcome {
 	if (!page.markup || !page.parsed) return notFetched(page);
 	const { jsonLd, hasMicrodata } = page.markup;
 	if (jsonLd.length === 0) {
@@ -270,7 +273,7 @@ function targetProblems(
 	target: CanonicalTarget & { response: FetchedResponse },
 	canonical: string,
 	pageUrl: string,
-	site: SiteArtifacts,
+	site: PageCheckSite,
 	robots: GoogleRobots,
 ): { failures: string[]; warnings: string[] } {
 	const { response } = target;
@@ -293,7 +296,7 @@ function targetProblems(
 function canonicalCheck(
 	page: Page,
 	target: CanonicalTarget | undefined,
-	site: SiteArtifacts,
+	site: PageCheckSite,
 	robots: GoogleRobots,
 ): Outcome {
 	if (!page.markup || !page.response) return notFetched(page);
@@ -372,7 +375,7 @@ async function fetchCanonicalTargets(pages: Page[], fetcher: CanonicalFetcher): 
  * fetched with the audit's fetcher, so they count against its request budget.
  */
 export async function googlePageChecks(
-	site: SiteArtifacts,
+	site: PageCheckSite,
 	pages: PageArtifacts[],
 	fetcher: CanonicalFetcher,
 ): Promise<AuditResultRun[]> {

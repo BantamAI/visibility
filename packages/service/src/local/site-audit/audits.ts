@@ -1,7 +1,7 @@
 import { db } from "@workspace/lib/db/db";
 import { brands, usageEvents } from "@workspace/lib/db/schema";
 import { isUniqueViolation } from "@workspace/lib/db/unique-names";
-import { and, asc, desc, eq, inArray, lt, sql } from "drizzle-orm";
+import { and, asc, desc, eq, inArray, isNull, lt, or, sql } from "drizzle-orm";
 import {
 	type SiteAudit,
 	type SiteAuditEvidence,
@@ -11,7 +11,14 @@ import {
 	siteAudits,
 } from "../schema";
 import { CATALOG_VERSION } from "./catalog";
-import { QUICK_AUDIT_BUDGET, SITE_AUDIT_LLM_EVENT, SITE_AUDIT_VENDOR_EVENT, STALE_AUDIT_MINUTES } from "./constants";
+import {
+	AUDIT_LEASE_SECONDS,
+	FULL_AUDIT_REQUESTS_PER_PAGE,
+	QUICK_AUDIT_BUDGET,
+	SITE_AUDIT_LLM_EVENT,
+	SITE_AUDIT_VENDOR_EVENT,
+	STALE_AUDIT_MINUTES,
+} from "./constants";
 import { type Fix, rankFixes } from "./fixes";
 import {
 	CURRENT_SCORECARD,
@@ -22,6 +29,9 @@ import {
 	type StoredResult,
 	scoreAudit,
 } from "./score";
+import { siteAuditSettings } from "./settings";
+
+export type Tx = Parameters<Parameters<typeof db.transaction>[0]>[0];
 
 export class AuditInProgressError extends Error {
 	override name = "AuditInProgressError";
@@ -37,13 +47,10 @@ export class NoWebsiteError extends Error {
 	}
 }
 
-/**
- * Queues a quick audit of the subject's website. The caller sends the job; until it runs, the audit
- * holds the subject's one active slot, and one whose job never arrives is failed as stale.
- */
-export async function requestQuickAudit(
+async function queueAudit(
 	subjectId: string,
 	request: { trigger: SiteAuditTrigger; requestedBy?: string },
+	plan: { flow: SiteAudit["flow"]; requestsLimit: number; pagesPlanned: number },
 ): Promise<SiteAudit> {
 	await failStaleAudits();
 	const [brand] = await db.select({ website: brands.website }).from(brands).where(eq(brands.id, subjectId)).limit(1);
@@ -54,13 +61,11 @@ export async function requestQuickAudit(
 			.insert(siteAudits)
 			.values({
 				subjectId,
-				flow: "quick",
 				trigger: request.trigger,
 				requestedBy: request.requestedBy ?? null,
 				website,
 				catalogVersion: CATALOG_VERSION,
-				requestsLimit: QUICK_AUDIT_BUDGET.requests,
-				pagesPlanned: QUICK_AUDIT_BUDGET.pages,
+				...plan,
 			})
 			.returning();
 		return audit as SiteAudit;
@@ -68,6 +73,34 @@ export async function requestQuickAudit(
 		if (isUniqueViolation(error, "site_audits_one_active_idx")) throw new AuditInProgressError(subjectId);
 		throw error;
 	}
+}
+
+/**
+ * Queues a quick audit of the subject's website. The caller sends the job; until it runs, the audit
+ * holds the subject's one active slot, and one whose job never arrives is failed as stale.
+ */
+export function requestQuickAudit(
+	subjectId: string,
+	request: { trigger: SiteAuditTrigger; requestedBy?: string },
+): Promise<SiteAudit> {
+	return queueAudit(subjectId, request, {
+		flow: "quick",
+		requestsLimit: QUICK_AUDIT_BUDGET.requests,
+		pagesPlanned: QUICK_AUDIT_BUDGET.pages,
+	});
+}
+
+/** Queues a full audit, which crawls up to the subject's page limit; otherwise as `requestQuickAudit`. */
+export async function requestFullAudit(
+	subjectId: string,
+	request: { trigger: SiteAuditTrigger; requestedBy?: string },
+): Promise<SiteAudit> {
+	const { pageLimit } = await siteAuditSettings(subjectId);
+	return queueAudit(subjectId, request, {
+		flow: "full",
+		requestsLimit: pageLimit * FULL_AUDIT_REQUESTS_PER_PAGE,
+		pagesPlanned: pageLimit,
+	});
 }
 
 export async function latestSiteAudit(subjectId: string): Promise<SiteAudit | null> {
@@ -90,24 +123,62 @@ export async function cancelSiteAudit(auditId: string, now = new Date()): Promis
 	return cancelled.length > 0;
 }
 
-/** Starts a queued audit, or returns null when it was cancelled or already started. */
+const leaseFrom = (now: Date) => new Date(now.getTime() + AUDIT_LEASE_SECONDS * 1000);
+
+/**
+ * Starts a queued audit and leases it to the caller, or returns null when it was cancelled or
+ * another job holds it. A running full audit whose lease was released or ran out is taken up
+ * again where it left off.
+ */
 export async function claimSiteAudit(auditId: string, now = new Date()): Promise<SiteAudit | null> {
 	const [audit] = await db
 		.update(siteAudits)
-		.set({ status: "running", startedAt: now })
-		.where(and(eq(siteAudits.id, auditId), eq(siteAudits.status, "queued")))
+		.set({
+			status: "running",
+			startedAt: sql`COALESCE(${siteAudits.startedAt}, ${now})`,
+			heartbeatAt: now,
+			leasedUntil: leaseFrom(now),
+		})
+		.where(
+			and(
+				eq(siteAudits.id, auditId),
+				or(
+					eq(siteAudits.status, "queued"),
+					and(
+						eq(siteAudits.status, "running"),
+						eq(siteAudits.flow, "full"),
+						or(isNull(siteAudits.leasedUntil), lt(siteAudits.leasedUntil, now)),
+					),
+				),
+			),
+		)
 		.returning();
 	return audit ?? null;
 }
 
-/** Records how many requests a running audit has made so far; false once it's no longer running. */
-export async function reportAuditProgress(auditId: string, requestsUsed: number): Promise<boolean> {
+/**
+ * Records how many requests a running audit has made so far, and extends the caller's lease;
+ * false once it's no longer running.
+ */
+export async function reportAuditProgress(auditId: string, requestsUsed: number, now = new Date()): Promise<boolean> {
 	const running = await db
 		.update(siteAudits)
-		.set({ requestsUsed: sql`LEAST(${requestsUsed}, ${siteAudits.requestsLimit})` })
+		.set({
+			requestsUsed: sql`LEAST(${requestsUsed}, ${siteAudits.requestsLimit})`,
+			heartbeatAt: now,
+			leasedUntil: leaseFrom(now),
+		})
 		.where(and(eq(siteAudits.id, auditId), eq(siteAudits.status, "running")))
 		.returning({ id: siteAudits.id });
 	return running.length > 0;
+}
+
+/** Lets the next job in a full audit's chain take it up straight away. */
+export async function releaseSiteAudit(auditId: string, now = new Date()): Promise<void> {
+	await db
+		.update(siteAudits)
+		.set({ heartbeatAt: now, leasedUntil: null })
+		.where(and(eq(siteAudits.id, auditId), eq(siteAudits.status, "running")));
 }
 
 export async function failSiteAudit(auditId: string, error: string, now = new Date()): Promise<boolean> {
@@ -119,13 +190,21 @@ export async function failSiteAudit(auditId: string, error: string, now = new Da
 	return failed.length > 0;
 }
 
-/** Fails the audits whose jobs were lost, for every subject the scope reaches, so they stop holding the active slot. */
+/**
+ * Fails the audits whose jobs were lost, for every subject the scope reaches, so they stop holding
+ * the active slot. An audit is lost when no job has worked on it for a while, however long it has run.
+ */
 export async function failStaleAudits(now = new Date()): Promise<number> {
 	const cutoff = new Date(now.getTime() - STALE_AUDIT_MINUTES * 60 * 1000);
 	const failed = await db
 		.update(siteAudits)
 		.set({ status: "failed", error: "The audit's job was lost before it finished.", completedAt: now })
-		.where(and(inArray(siteAudits.status, ["queued", "running"]), lt(siteAudits.createdAt, cutoff)))
+		.where(
+			and(
+				inArray(siteAudits.status, ["queued", "running"]),
+				lt(sql`COALESCE(${siteAudits.heartbeatAt}, ${siteAudits.createdAt})`, cutoff),
+			),
+		)
 		.returning({ id: siteAudits.id });
 	return failed.length;
 }
@@ -167,8 +246,51 @@ function scoreColumns(score: ReadinessScore) {
 }
 
 /**
- * Stores what a running audit found and its score, in one transaction. Returns null, storing
- * nothing, when the audit was cancelled or settled while it ran.
+ * Stores audited pages and their results. A result names its page by URL, which must be one of
+ * `pages`; a site-wide result names none. Returns each stored page's id by URL.
+ */
+export async function storeAuditPages(
+	tx: Tx,
+	audit: { id: string; subjectId: string },
+	batch: { pages: readonly AuditPageRun[]; results: readonly AuditResultRun[] },
+): Promise<Map<string, string>> {
+	const pageIds = new Map<string, string>();
+	if (batch.pages.length > 0) {
+		const pages = await tx
+			.insert(siteAuditPages)
+			.values(batch.pages.map((page) => ({ ...page, subjectId: audit.subjectId, auditId: audit.id })))
+			.returning({ id: siteAuditPages.id, url: siteAuditPages.url });
+		for (const page of pages) pageIds.set(page.url, page.id);
+	}
+	if (batch.results.length > 0) {
+		await tx.insert(siteAuditResults).values(
+			batch.results.map(({ pageUrl, ...result }) => {
+				const pageId = pageUrl === null ? null : pageIds.get(pageUrl);
+				if (pageId === undefined) throw new Error(`A ${result.checkId} result names a page not audited: ${pageUrl}`);
+				return { ...result, pageId, subjectId: audit.subjectId, auditId: audit.id };
+			}),
+		);
+	}
+	return pageIds;
+}
+
+/** Locks a running audit for the rest of the transaction; null when it's no longer running. */
+export async function lockRunningAudit(
+	tx: Tx,
+	auditId: string,
+): Promise<Pick<SiteAudit, "id" | "subjectId" | "flow" | "blocked"> | null> {
+	const [audit] = await tx
+		.select({ id: siteAudits.id, subjectId: siteAudits.subjectId, flow: siteAudits.flow, blocked: siteAudits.blocked })
+		.from(siteAudits)
+		.where(and(eq(siteAudits.id, auditId), eq(siteAudits.status, "running")))
+		.for("update");
+	return audit ?? null;
+}
+
+/**
+ * Stores what a running audit found, then scores every page and result it has stored, in one
+ * transaction. A full audit stores its pages as it crawls, so it completes with only what's left.
+ * Returns null, storing nothing, when the audit was cancelled or settled while it ran.
  */
 export async function completeSiteAudit(
 	auditId: string,
@@ -176,51 +298,28 @@ export async function completeSiteAudit(
 	now = new Date(),
 ): Promise<ReadinessScore | null> {
 	return db.transaction(async (tx) => {
-		const [audit] = await tx
-			.select({ subjectId: siteAudits.subjectId, flow: siteAudits.flow })
-			.from(siteAudits)
-			.where(and(eq(siteAudits.id, auditId), eq(siteAudits.status, "running")))
-			.for("update");
+		const audit = await lockRunningAudit(tx, auditId);
 		if (!audit) return null;
+		await storeAuditPages(tx, audit, run);
 
-		const score = scoreAudit({
-			flow: audit.flow,
-			blocked: run.blockedReason !== null,
-			pages: run.pages.map((page) => ({ id: page.url, priority: page.priority })),
-			results: run.results.map((result) => ({
-				checkId: result.checkId,
-				pageId: result.pageUrl,
-				status: result.status,
-			})),
-		});
-
-		const pageIds = new Map<string, string>();
-		if (run.pages.length > 0) {
-			const pages = await tx
-				.insert(siteAuditPages)
-				.values(run.pages.map((page) => ({ ...page, subjectId: audit.subjectId, auditId })))
-				.returning({ id: siteAuditPages.id, url: siteAuditPages.url });
-			for (const page of pages) pageIds.set(page.url, page.id);
-		}
-		if (run.results.length > 0) {
-			await tx.insert(siteAuditResults).values(
-				run.results.map(({ pageUrl, ...result }) => {
-					const pageId = pageUrl === null ? null : pageIds.get(pageUrl);
-					if (pageId === undefined) throw new Error(`A ${result.checkId} result names a page not audited: ${pageUrl}`);
-					return { ...result, pageId, subjectId: audit.subjectId, auditId };
-				}),
-			);
-		}
+		const blocked = run.blockedReason !== null;
+		const input = await storedScoreInput({ ...audit, blocked }, tx);
+		const score = scoreAudit(input);
+		const [{ audited } = { audited: 0 }] = await tx
+			.select({ audited: sql<number>`count(*)::int` })
+			.from(siteAuditPages)
+			.where(and(eq(siteAuditPages.auditId, auditId), sql`${siteAuditPages.httpStatus} IS NOT NULL`));
 
 		await tx
 			.update(siteAudits)
 			.set({
 				status: "complete",
 				completedAt: now,
-				requestsUsed: run.requestsUsed,
-				pagesAudited: run.pages.filter((page) => page.httpStatus !== null).length,
-				blocked: run.blockedReason !== null,
+				requestsUsed: sql`LEAST(${run.requestsUsed}, ${siteAudits.requestsLimit})`,
+				pagesAudited: audited,
+				blocked,
 				blockedReason: run.blockedReason,
+				leasedUntil: null,
 				...scoreColumns(score),
 			})
 			.where(eq(siteAudits.id, auditId));
@@ -228,13 +327,16 @@ export async function completeSiteAudit(
 	});
 }
 
-async function storedScoreInput(audit: Pick<SiteAudit, "id" | "flow" | "blocked">): Promise<ScoreInput> {
+async function storedScoreInput(
+	audit: Pick<SiteAudit, "id" | "flow" | "blocked">,
+	tx: Tx | typeof db = db,
+): Promise<ScoreInput> {
 	const [pages, results] = await Promise.all([
-		db
+		tx
 			.select({ id: siteAuditPages.id, priority: siteAuditPages.priority })
 			.from(siteAuditPages)
 			.where(eq(siteAuditPages.auditId, audit.id)),
-		db
+		tx
 			.select({ checkId: siteAuditResults.checkId, pageId: siteAuditResults.pageId, status: siteAuditResults.status })
 			.from(siteAuditResults)
 			.where(eq(siteAuditResults.auditId, audit.id)),

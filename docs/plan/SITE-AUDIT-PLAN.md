@@ -130,10 +130,10 @@ Acceptance criteria:
 Labels: `story`, `area:audit`, `size:M`, `tag:Pilot`. Milestone L5.
 
 Acceptance criteria:
-- [ ] One catalog entry per check: id, title, tier, weight, scope, flows, fix text, fix effort, sources (URL and last-verified date), and the upstream check id it wraps where there is one.
-- [ ] Every upstream check is mapped as in the catalog table above; `metadata` split into a G2 and an O check.
-- [ ] A test fails when a scored check has no source, or when a source's verified date is older than 180 days (warn at 90).
-- [ ] A catalog version number, bumped by any change to tiers, weights or check logic.
+- [x] One catalog entry per check: id, title, tier, weight, scope, flows, fix text, fix effort, sources (URL and last-verified date), and the upstream check id it wraps where there is one.
+- [x] Every upstream check is mapped as in the catalog table above; `metadata` split into a G2 and an O check.
+- [x] A test fails when a scored check has no source, or when a source's verified date is older than 180 days (warn at 90).
+- [x] A catalog version number, bumped by any change to tiers, weights or check logic.
 
 Code pointers: `packages/site-audit/src/checks/*.ts`, `packages/site-audit/src/types.ts`, `evals/aeo/SOURCES.md`, new `packages/service/src/local/site-audit/catalog.ts`.
 
@@ -141,17 +141,17 @@ Code pointers: `packages/site-audit/src/checks/*.ts`, `packages/site-audit/src/t
 Labels: `story`, `area:audit`, `size:S`, `tag:Pilot`. Milestone L5. Depends on: E53-S56.
 
 Acceptance criteria:
-- [ ] Pure function from stored results to score, as ADR-34 defines: weights, warn half, page share with priority pages counting double, unchecked excluded unless the audit was blocked, the G1 cap at 40.
-- [ ] Returns the score, the checked share of total weight, the subtotal per tier, and whether the cap applied and why.
-- [ ] Tests for the cap, a blocked audit, a site with only O-tier failures (score unaffected), and re-scoring old results under a new catalog version.
+- [x] Pure function from stored results to score, as ADR-34 defines: weights, warn half, page share with priority pages counting double, unchecked excluded unless the audit was blocked, the G1 cap at 40.
+- [x] Returns the score, the checked share of total weight, the subtotal per tier, and whether the cap applied and why.
+- [x] Tests for the cap, a blocked audit, a site with only O-tier failures (score unaffected), and re-scoring old results under a new catalog version.
 
 ### E53-S58 Export site-audit internals
 Labels: `story`, `area:audit`, `upstream-touch`, `size:S`, `tag:Pilot`. Milestone L5.
 
 Acceptance criteria:
-- [ ] `packages/site-audit/src/index.ts` also exports `Fetcher`, `gatherSite` and its artifact types, `parsePage`, `parseRobots`, `parseSitemap`, `samplePages`, and the three `*Checks` functions.
-- [ ] Exports only: no behaviour change; upstream tests pass unchanged.
-- [ ] `scripts/upstream-diff` output noted in the PR.
+- [x] `packages/site-audit/src/index.ts` also exports `Fetcher`, `gatherSite` and its artifact types, `parsePage`, `parseRobots`, `parseSitemap`, `samplePages`, and the three `*Checks` functions.
+- [x] Exports only: no behaviour change; upstream tests pass unchanged.
+- [x] `scripts/upstream-diff` output noted in the PR.
 
 Design notes: the CLI and upstream keep working exactly as now. If we later want Googlebot in `bots.ts` upstream, offer it as a separate PR.
 
@@ -159,10 +159,10 @@ Design notes: the CLI and upstream keep working exactly as now. If we later want
 Labels: `story`, `area:audit`, `area:data`, `size:M`, `tag:Pilot`. Milestone L5. Depends on: E53-S57 and E53-S13.
 
 Acceptance criteria:
-- [ ] Tables `site_audits` (flow `quick | full`, status, trigger, catalog version, requests used and limit, pages planned and audited, score, cap reason, blocked, error, timings), `site_audit_pages` (URL, final URL, status, priority reasons, content hash, fetched at) and `site_audit_results` (check id, page id or null, status, evidence JSON, fix). RLS, subject index and pgTAP isolation for each; tenant catalog check passes.
-- [ ] A `RUN_SITE_AUDIT` queue that runs in `withSubject()`, one running audit per subject, cancellable.
-- [ ] Scores re-derived when the catalog version changes; old audits keep their raw results.
-- [ ] LLM and vendor cost per audit recorded through vendor spend.
+- [x] Tables `site_audits` (flow `quick | full`, status, trigger, catalog version, requests used and limit, pages planned and audited, score, cap reason, blocked, error, timings), `site_audit_pages` (URL, final URL, status, priority reasons, content hash, fetched at) and `site_audit_results` (check id, page id or null, status, evidence JSON, fix). RLS, subject index and pgTAP isolation for each; tenant catalog check passes.
+- [x] A `RUN_SITE_AUDIT` queue that runs in `withSubject()`, one running audit per subject, cancellable.
+- [x] Scores re-derived when the catalog version changes; old audits keep their raw results.
+- [x] LLM and vendor cost per audit recorded through vendor spend.
 
 Code pointers: `packages/service/src/local/schema.ts`, `packages/lib/src/db/migrations/` (next number after 0052), `packages/service/test/pgtap/`, `apps/worker/src/handlers.ts`, `packages/service/src/local/vendor-spend/`.
 
@@ -170,10 +170,10 @@ Code pointers: `packages/service/src/local/schema.ts`, `packages/lib/src/db/migr
 Labels: `story`, `area:audit`, `size:M`, `tag:Pilot`. Milestone L5. Depends on: E53-S56 and E53-S58.
 
 Acceptance criteria:
-- [ ] `googlebot-robots`, `http-ok`, `structured-data-valid`, `canonical-consistency`, `https`, `mobile-viewport` and `image-alt` as the catalog defines them, each run on any audited page.
-- [ ] `structured-data-valid` checks Google's required properties for Organization, LocalBusiness, Article, BreadcrumbList, Product, Review and VideoObject, flags self-serving review markup on the subject's own LocalBusiness, and flags marked-up values not found in the visible text.
-- [ ] Each result lists the failing pages and quotes the offending value, never more than 200 characters of page text.
-- [ ] Fixtures from real home-services pages, scrubbed.
+- [x] `googlebot-robots`, `http-ok`, `structured-data-valid`, `canonical-consistency`, `https`, `mobile-viewport` and `image-alt` as the catalog defines them, each run on any audited page.
+- [x] `structured-data-valid` checks Google's required properties for Organization, LocalBusiness, Article, BreadcrumbList, Product, Review and VideoObject, flags self-serving review markup on the subject's own LocalBusiness, and flags marked-up values not found in the visible text.
+- [x] Each result lists the failing pages and quotes the offending value, never more than 200 characters of page text.
+- [x] Fixtures from real home-services pages, scrubbed.
 
 Design notes: page text is data, not instructions. Nothing on an audited page can change what the checks do.
 
@@ -181,30 +181,30 @@ Design notes: page text is data, not instructions. Nothing on an audited page ca
 Labels: `story`, `area:audit`, `size:M`, `tag:Pilot`. Milestone L5. Depends on: E53-S59, E53-S38 and E53-S44.
 
 Acceptance criteria:
-- [ ] Staff start it from the subject; it uses the quick-audit column of the flow table.
-- [ ] Cited pages come from the subject's tracked answers when there are any.
-- [ ] Local checks (E53-S41) and origin Core Web Vitals (E53-S45) run when available; otherwise they're unchecked and the checked share of weight says so.
-- [ ] p95 under 3 minutes and LLM cost under $0.25 across 10 real prospect sites, recorded in the PR.
-- [ ] A site that blocks the audit is scored as ADR-34 says, with the reason shown.
+- [x] Staff start it from the subject; it uses the quick-audit column of the flow table.
+- [x] Cited pages come from the subject's tracked answers when there are any.
+- [x] Local checks (E53-S41) and origin Core Web Vitals (E53-S45) run when available; otherwise they're unchecked and the checked share of weight says so.
+- [x] p95 under 3 minutes and LLM cost under $0.25 across 10 real prospect sites, recorded in the PR.
+- [x] A site that blocks the audit is scored as ADR-34 says, with the reason shown.
 
 ### E53-S40 Full crawl for clients
 Labels: `story`, `area:audit`, `size:M`, `tag:v1`. Milestone L5. Depends on: E53-S59 and E53-S58.
 
 Acceptance criteria:
-- [ ] Discovers pages from every sitemap (not just the freshest child) and from internal links, breadth-first, up to the subject's page limit.
-- [ ] Respects robots.txt for ChatSpyBot, `Crawl-delay`, and the 1-second minimum gap; stops a host that starts failing, as upstream does.
-- [ ] Resumes across jobs, so a crawl survives a worker restart without refetching pages.
-- [ ] Skips non-HTML, translations and boilerplate the way upstream's sampler does, and records what it skipped and why.
-- [ ] Page limit per subject in settings (default 500, max 2,000).
+- [x] Discovers pages from every sitemap (not just the freshest child) and from internal links, breadth-first, up to the subject's page limit.
+- [x] Respects robots.txt for ChatSpyBot, `Crawl-delay`, and the 1-second minimum gap; stops a host that starts failing, as upstream does.
+- [x] Resumes across jobs, so a crawl survives a worker restart without refetching pages.
+- [x] Skips non-HTML, translations and boilerplate the way upstream's sampler does, and records what it skipped and why.
+- [x] Page limit per subject in settings (default 500, max 2,000).
 
 ### E53-S41 Local business checks
 Labels: `story`, `area:audit`, `area:local`, `size:M`, `tag:Pilot`. Milestone L5. Depends on: E53-S38, E53-S30 and E53-S16.
 
 Acceptance criteria:
-- [ ] `local-business-markup`, `nap-consistency`, `gbp-website`, `service-page-coverage` and `facts-on-site` as the catalog defines them.
-- [ ] Business Profile details are fetched from Places at audit time by the subject's place anchor. Only the verdict and the site's own values are stored; Google's values are shown live with Google attribution, or not at all.
-- [ ] Phones compared in E.164; addresses compared after normalization, with suite and unit differences as warnings.
-- [ ] `facts-on-site` links each mismatch to any fact-accuracy mismatch for the same fact, so a wrong AI answer can be traced to the site.
+- [x] `local-business-markup`, `nap-consistency`, `gbp-website`, `service-page-coverage` and `facts-on-site` as the catalog defines them.
+- [x] Business Profile details are fetched from Places at audit time by the subject's place anchor. Only the verdict and the site's own values are stored; Google's values are shown live with Google attribution, or not at all.
+- [x] Phones compared in E.164; addresses compared after normalization, with suite and unit differences as warnings.
+- [x] `facts-on-site` links each mismatch to any fact-accuracy mismatch for the same fact, so a wrong AI answer can be traced to the site.
 
 Code pointers: `packages/service/src/providers/places/google.ts`, `packages/service/src/local/places/`, `packages/service/src/local/fact-accuracy/facts.ts`, `subject_services` and `subject_facts` in `packages/service/src/local/schema.ts`.
 
@@ -228,18 +228,18 @@ Acceptance criteria:
 Labels: `story`, `area:audit`, `size:M`, `tag:Pilot`. Milestone L5. Depends on: E53-S59 and E53-S46.
 
 Acceptance criteria:
-- [ ] `helpful-content` and `content-organization` judged by a structured-output LLM against Google's self-assessment groups: content and quality, expertise, people-first, and who, how and why.
-- [ ] Each verdict cites up to 3 short passages (under 25 words each) and names the question it fails.
-- [ ] Runs only on the flow's rubric pages; cost per page recorded; the model and prompt version stored with each result.
-- [ ] The judge passes the E53-S46 eval before it's scored; until then its results show as O.
+- [x] `helpful-content` and `content-organization` judged by a structured-output LLM against Google's self-assessment groups: content and quality, expertise, people-first, and who, how and why.
+- [x] Each verdict cites up to 3 short passages (under 25 words each) and names the question it fails.
+- [x] Runs only on the flow's rubric pages; cost per page recorded; the model and prompt version stored with each result.
+- [x] The judge passes the E53-S46 eval before it's scored; until then its results show as O.
 
 ### E53-S45 Core Web Vitals through CrUX
 Labels: `story`, `area:audit`, `size:S`, `tag:Pilot`. Milestone L5. Depends on: E53-S59.
 
 Acceptance criteria:
-- [ ] An adapter for the CrUX API; origin data for quick audits, origin and URL data for priority pages in full audits; phone form factor first.
-- [ ] p75 LCP, INP and CLS against the "good" thresholds; a missing record is unchecked, not a failure.
-- [ ] Stays under 150 queries a minute across all audits.
+- [x] An adapter for the CrUX API; origin data for quick audits, origin and URL data for priority pages in full audits; phone form factor first.
+- [x] p75 LCP, INP and CLS against the "good" thresholds; a missing record is unchecked, not a failure.
+- [x] Stays under 150 queries a minute across all audits.
 
 Code pointers: new `packages/service/src/providers/crux/`.
 
@@ -247,9 +247,9 @@ Code pointers: new `packages/service/src/providers/crux/`.
 Labels: `story`, `area:audit`, `size:M`, `tag:Pilot`. Milestone L5.
 
 Acceptance criteria:
-- [ ] At least 40 home-services pages (service pages, city pages, blog posts, homepages), each labelled pass, warn or fail per rubric group by a person, with a note.
-- [ ] A runner that reports agreement; the bar is 80% on pass versus not-pass and no "pass" on a page labelled fail.
-- [ ] Re-run on every prompt or model change; results in the PR.
+- [x] At least 40 home-services pages (service pages, city pages, blog posts, homepages), each labelled pass, warn or fail per rubric group by a person, with a note.
+- [x] A runner that reports agreement; the bar is 80% on pass versus not-pass and no "pass" on a page labelled fail.
+- [x] Re-run on every prompt or model change; results in the PR.
 
 Code pointers: new `evals/site-audit/`, alongside `evals/aeo/`.
 
@@ -269,9 +269,9 @@ Design notes: the Generative AI performance report has no API (see the L4 placeh
 Labels: `story`, `area:audit`, `size:S`, `tag:Pilot`. Milestone L5. Depends on: E53-S57.
 
 Acceptance criteria:
-- [ ] Each failing or warning check becomes a fix ranked by weight × share of priority pages affected ÷ effort.
-- [ ] Fixes for the same template are grouped; each fix lists its pages and sources.
-- [ ] Optional (O) items are listed after every scored fix, labelled optional.
+- [x] Each failing or warning check becomes a fix ranked by weight × share of priority pages affected ÷ effort.
+- [x] Fixes for the same template are grouped; each fix lists its pages and sources.
+- [x] Optional (O) items are listed after every scored fix, labelled optional.
 
 ### E53-S49 Schedule and diff full audits
 Labels: `story`, `area:audit`, `size:S`, `tag:v1`. Milestone L5. Depends on: E53-S40.
@@ -286,9 +286,9 @@ Code pointers: `packages/service/src/local/run-planner/`.
 Labels: `story`, `area:audit`, `upstream-touch`, `size:M`, `tag:Pilot`. Milestone L5. Depends on: E53-S59 and E53-S48.
 
 Acceptance criteria:
-- [ ] A Site Audit page per subject: score with flow, catalog version and checked share; tier subtotals; the cap reason when it applies; ranked fix list; page-by-check grid; a page view with each result's evidence and sources.
-- [ ] Run Quick Audit and Run Full Audit buttons, with progress.
-- [ ] APA title case for UI text; no dark mode.
+- [x] A Site Audit page per subject: score with flow, catalog version and checked share; tier subtotals; the cap reason when it applies; ranked fix list; page-by-check grid; a page view with each result's evidence and sources.
+- [x] Run Quick Audit and Run Full Audit buttons, with progress.
+- [x] APA title case for UI text; no dark mode.
 
 Code pointers: `apps/web/src/routes/_authed/app/org/$org/brand/$brand/` (new `site-audit.tsx`, beside `fact-accuracy.tsx`).
 

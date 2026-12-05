@@ -1107,6 +1107,10 @@ export const siteAudits = pgTable(
 		createdAt: timestamp("created_at", { withTimezone: true }).defaultNow().notNull(),
 		startedAt: timestamp("started_at", { withTimezone: true }),
 		completedAt: timestamp("completed_at", { withTimezone: true }),
+		/** When a job last worked on the audit; one that stays silent too long lost its job. */
+		heartbeatAt: timestamp("heartbeat_at", { withTimezone: true }),
+		/** A full audit runs as a chain of jobs; the one working on it holds it until then. */
+		leasedUntil: timestamp("leased_until", { withTimezone: true }),
 	},
 	(table) => [
 		index("site_audits_subject_id_idx").on(table.subjectId),
@@ -1292,3 +1296,88 @@ export const siteAuditResults = pgTable(
 ).enableRLS();
 
 export type SiteAuditResult = typeof siteAuditResults.$inferSelect;
+
+export const crawlUrlState = pgEnum("site_audit_crawl_state", ["pending", "fetched", "skipped"]);
+export type CrawlUrlState = (typeof crawlUrlState.enumValues)[number];
+
+export const CRAWL_SKIP_REASONS = [
+	"non-html",
+	"robots",
+	"translation",
+	"boilerplate",
+	"page-limit",
+	"budget",
+	"crawl-delay",
+	"host-stopped",
+] as const;
+export type CrawlSkipReason = (typeof CRAWL_SKIP_REASONS)[number];
+
+/**
+ * A full audit's crawl frontier: every same-site URL it found, how, and what became of it. A crawl
+ * resumes from the pending rows, so a page fetched before a worker restart isn't fetched again.
+ */
+export const siteAuditCrawlUrls = pgTable(
+	"site_audit_crawl_urls",
+	{
+		id: uuid("id").defaultRandom().primaryKey().notNull(),
+		subjectId: text("subject_id")
+			.references(() => brands.id, { onDelete: "cascade" })
+			.notNull(),
+		auditId: uuid("audit_id").notNull(),
+		url: text("url").notNull(),
+		foundVia: text("found_via").$type<"sample" | "sitemap" | "link">().notNull(),
+		depth: smallint("depth").notNull(),
+		/** Discovery order, which breaks ties within a depth. */
+		seq: bigint("seq", { mode: "number" }).generatedAlwaysAsIdentity().notNull(),
+		/** Legal, careers and translated pages are crawled only after everything else, as upstream's sampler picks them. */
+		deferred: text("deferred").$type<"translation" | "boilerplate">(),
+		state: crawlUrlState("state").default("pending").notNull(),
+		skipReason: text("skip_reason").$type<CrawlSkipReason>(),
+		pageId: uuid("page_id"),
+	},
+	(table) => [
+		index("site_audit_crawl_urls_subject_id_idx").on(table.subjectId),
+		unique("site_audit_crawl_urls_audit_url_key").on(table.auditId, table.url),
+		index("site_audit_crawl_urls_frontier_idx")
+			.on(table.auditId, table.depth, table.seq)
+			.where(sql`${table.state} = 'pending'`),
+		foreignKey({
+			name: "site_audit_crawl_urls_audit_fk",
+			columns: [table.auditId, table.subjectId],
+			foreignColumns: [siteAudits.id, siteAudits.subjectId],
+		}).onDelete("cascade"),
+		foreignKey({
+			name: "site_audit_crawl_urls_page_fk",
+			columns: [table.pageId, table.auditId, table.subjectId],
+			foreignColumns: [siteAuditPages.id, siteAuditPages.auditId, siteAuditPages.subjectId],
+		}).onDelete("cascade"),
+		check("site_audit_crawl_urls_found_via_check", sql`${table.foundVia} IN ('sample', 'sitemap', 'link')`),
+		check("site_audit_crawl_urls_depth_check", sql`${table.depth} >= 0`),
+		check("site_audit_crawl_urls_deferred_check", sql`${table.deferred} IN ('translation', 'boilerplate')`),
+		check(
+			"site_audit_crawl_urls_skip_reason_check",
+			sql`(${table.state} = 'skipped') = (${table.skipReason} IS NOT NULL) AND ${table.skipReason} IN ('non-html', 'robots', 'translation', 'boilerplate', 'page-limit', 'budget', 'crawl-delay', 'host-stopped')`,
+		),
+		check("site_audit_crawl_urls_page_check", sql`${table.state} = 'fetched' OR ${table.pageId} IS NULL`),
+	],
+).enableRLS();
+
+export type SiteAuditCrawlUrl = typeof siteAuditCrawlUrls.$inferSelect;
+
+/** How a subject's site is audited; a subject without a row uses the defaults. */
+export const siteAuditSettings = pgTable(
+	"site_audit_settings",
+	{
+		subjectId: text("subject_id")
+			.primaryKey()
+			.references(() => brands.id, { onDelete: "cascade" })
+			.notNull(),
+		/** Pages a full audit crawls at most. */
+		pageLimit: smallint("page_limit").notNull(),
+		updatedAt: timestamp("updated_at", { withTimezone: true })
+			.defaultNow()
+			.$onUpdate(() => new Date())
+			.notNull(),
+	},
+	(table) => [check("site_audit_settings_page_limit_check", sql`${table.pageLimit} BETWEEN 50 AND 2000`)],
+).enableRLS();
