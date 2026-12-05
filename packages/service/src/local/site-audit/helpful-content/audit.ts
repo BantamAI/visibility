@@ -66,33 +66,46 @@ const uncheckedResults = (url: string, reason: string): AuditResultRun[] =>
 		fix: null,
 	}));
 
+const CONCURRENCY = 4;
+
+async function judgeOne(page: RubricPage, judging: RubricJudging): Promise<AuditResultRun[]> {
+	try {
+		const judgement = await judgePage(judging.call, page.url, readPageText(page.html));
+		await judging.recordSpend({ model: judgement.judge.model, costUsd: judgement.costUsd });
+		return judgedResults(page.url, judgement.verdicts, judgement.costUsd);
+	} catch (error) {
+		if (error instanceof JudgeError) {
+			await judging.recordSpend({ model: HELPFUL_CONTENT_JUDGE.model, costUsd: error.costUsd });
+			return uncheckedResults(page.url, `The content judge couldn't assess this page: ${error.message}`);
+		}
+		console.error(`[site-audit] Couldn't judge ${page.url}:`, error);
+		return uncheckedResults(page.url, "The content judge couldn't be reached.");
+	}
+}
+
 /**
- * Judges the flow's rubric pages one at a time, so they share the cached rubric, and returns a
- * `helpful-content` and a `content-organization` result for each. A page the judge couldn't assess
- * is unchecked. Stops early, returning what it has, when the audit is cancelled.
+ * Judges the flow's rubric pages and returns a `helpful-content` and a `content-organization` result
+ * for each, in the order the pages were chosen. The first page goes alone, so the rest read the
+ * rubric from the prompt cache. A page the judge couldn't assess is unchecked. Pages not yet started
+ * when the audit is cancelled are skipped.
  */
 export async function judgeRubricPages(
 	pages: readonly RubricPage[],
 	judging: RubricJudging,
 ): Promise<AuditResultRun[]> {
-	const chosen = rubricPages(judging.flow, pages, judging.services);
-	const results: AuditResultRun[] = [];
-	for (const url of chosen) {
-		if (judging.signal.aborted) break;
-		const page = pages.find((candidate) => candidate.url === url) as RubricPage;
-		try {
-			const judgement = await judgePage(judging.call, url, readPageText(page.html));
-			await judging.recordSpend({ model: judgement.judge.model, costUsd: judgement.costUsd });
-			results.push(...judgedResults(url, judgement.verdicts, judgement.costUsd));
-		} catch (error) {
-			if (error instanceof JudgeError) {
-				await judging.recordSpend({ model: HELPFUL_CONTENT_JUDGE.model, costUsd: error.costUsd });
-				results.push(...uncheckedResults(url, `The content judge couldn't assess this page: ${error.message}`));
-			} else {
-				console.error(`[site-audit] Couldn't judge ${url}:`, error);
-				results.push(...uncheckedResults(url, "The content judge couldn't be reached."));
+	const chosen = rubricPages(judging.flow, pages, judging.services).map(
+		(url) => pages.find((candidate) => candidate.url === url) as RubricPage,
+	);
+	const results: AuditResultRun[][] = [];
+	const [first, ...rest] = chosen;
+	if (first && !judging.signal.aborted) results[0] = await judgeOne(first, judging);
+	let next = 0;
+	await Promise.all(
+		Array.from({ length: CONCURRENCY }, async () => {
+			for (let index = next++; index < rest.length && !judging.signal.aborted; index = next++) {
+				results[index + 1] = await judgeOne(rest[index] as RubricPage, judging);
 			}
-		}
-	}
-	return results;
+		}),
+	);
+	return results.flat();
 }
