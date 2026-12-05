@@ -9,9 +9,12 @@ import {
 	reportLinks,
 	runLocations,
 	samplePoints,
+	siteAudits,
 	subjectActions,
 	subjectServiceAreas,
 } from "../schema";
+import { CATALOG_VERSION, completeSiteAudit, requestQuickAudit } from "../site-audit";
+import { claimSiteAudit } from "../site-audit/audits";
 import { withSubject } from "../tenancy";
 import {
 	createReportLink,
@@ -110,6 +113,7 @@ afterAll(async () => {
 });
 
 async function cleanUp() {
+	await owner.delete(siteAudits).where(inArray(siteAudits.subjectId, subjects));
 	await owner.delete(canaryRouteWeeks).where(eq(canaryRouteWeeks.provider, PROVIDER));
 	await owner.delete(reportLinks).where(inArray(reportLinks.subjectId, subjects));
 	await owner.delete(subjectActions).where(inArray(subjectActions.subjectId, subjects));
@@ -170,6 +174,40 @@ async function answer(model: string, tier: "T2" | "T4", counted: (string | null)
 			})),
 		);
 	return run.id;
+}
+
+type Status = "pass" | "warn" | "fail";
+
+/** A complete quick audit of the subject's homepage and services page, finished on `completedAt`. */
+async function siteAudit(completedAt: string, statuses: Record<string, [home: Status, services: Status]>) {
+	const home = `https://${A}.example/`;
+	const services = `https://${A}.example/services`;
+	const { id } = await asA(() => requestQuickAudit(A, { trigger: "manual" }));
+	await asA(() => claimSiteAudit(id));
+	await asA(() =>
+		completeSiteAudit(
+			id,
+			{
+				requestsUsed: 2,
+				blockedReason: null,
+				pages: [home, services].map((url) => ({
+					url,
+					finalUrl: url,
+					httpStatus: 200,
+					priority: url === home ? ["homepage"] : [],
+					contentHash: null,
+					fetchedAt: new Date(completedAt),
+				})),
+				results: Object.entries(statuses).flatMap(([checkId, [onHome, onServices]]) => [
+					{ checkId, pageUrl: home, status: onHome, evidence: {}, fix: null },
+					{ checkId, pageUrl: services, status: onServices, evidence: {}, fix: null },
+				]),
+			},
+			new Date(completedAt),
+		),
+	);
+	const [row] = await owner.select().from(siteAudits).where(eq(siteAudits.id, id));
+	return row;
 }
 
 const asA = <T>(fn: () => Promise<T>) => withSubject(A, fn);
@@ -270,6 +308,72 @@ describe("local report", () => {
 		expect(JSON.stringify(client)).not.toContain("Internal: owner was hard to reach");
 		expect(JSON.stringify(client)).not.toContain("staff@example.com");
 		expect((await report("prospect"))?.actions).toBeNull();
+	});
+
+	describe("site readiness", () => {
+		beforeAll(async () => {
+			const older = await siteAudit("2026-09-01T12:00:00Z", { noindex: ["fail", "fail"] });
+			await owner
+				.update(siteAudits)
+				.set({ catalogVersion: CATALOG_VERSION - 1 })
+				.where(eq(siteAudits.id, older.id));
+			await siteAudit("2026-10-01T12:00:00Z", {
+				noindex: ["pass", "fail"],
+				"snippet-directives": ["fail", "pass"],
+				"redirect-hygiene": ["pass", "pass"],
+			});
+			await siteAudit("2026-10-20T12:00:00Z", {
+				noindex: ["pass", "fail"],
+				"snippet-directives": ["pass", "pass"],
+				"redirect-hygiene": ["pass", "warn"],
+			});
+			await siteAudit("2026-11-05T12:00:00Z", {
+				noindex: ["pass", "pass"],
+				"snippet-directives": ["pass", "pass"],
+				"redirect-hygiene": ["pass", "warn"],
+			});
+			await siteAudit("2026-11-20T12:00:00Z", { noindex: ["fail", "fail"] });
+		});
+
+		it("shows a prospect the last audit before the period ends, with its top scored fixes", async () => {
+			const readiness = (await report("prospect"))?.readiness;
+			expect(readiness).toMatchObject({
+				completedAt: new Date("2026-11-05T12:00:00Z"),
+				flow: "quick",
+				blocked: false,
+				cap: null,
+				trend: null,
+				fixed: null,
+			});
+			expect(readiness?.score).toBeGreaterThan(0);
+			expect(readiness?.topFixes?.map((fix) => fix.checkId)).toEqual(["redirect-hygiene"]);
+			expect(readiness?.topFixes?.[0]).not.toHaveProperty("rank");
+		});
+
+		it("shows a client the score trend of comparable audits and what was fixed since the period began", async () => {
+			const readiness = (await report("client"))?.readiness;
+			expect(readiness?.topFixes).toBeNull();
+			expect(readiness?.trend?.map((point) => point.completedAt.toISOString().slice(0, 10))).toEqual([
+				"2026-10-01",
+				"2026-10-20",
+				"2026-11-05",
+			]);
+			expect(readiness?.fixed?.since).toEqual(new Date("2026-10-01T12:00:00Z"));
+			const fixed = Object.fromEntries(
+				(readiness?.fixed?.checks ?? []).map((check) => [check.id, check.changes.map((change) => change.pageUrl)]),
+			);
+			expect(fixed).toEqual({
+				noindex: [`https://${A}.example/services`],
+				"snippet-directives": [`https://${A}.example/`],
+			});
+		});
+
+		it("has nothing to show before the subject's first audit", async () => {
+			const early = await asA(() =>
+				localReport(A, { kind: "client", lookbackDays: 30, now: new Date("2026-08-01T12:00:00Z") }),
+			);
+			expect(early?.readiness).toBeNull();
+		});
 	});
 
 	it("shows nothing of a subject outside its scope", async () => {

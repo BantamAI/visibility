@@ -34,6 +34,7 @@ function report(overrides: Partial<LocalReport> = {}): LocalReport {
 			mismatches: [],
 		},
 		actions: null,
+		readiness: null,
 		...overrides,
 	};
 }

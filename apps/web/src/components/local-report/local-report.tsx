@@ -6,6 +6,7 @@ import { RateTable } from "@/components/local-metrics/rate-table";
 import { PHRASING_LABELS } from "@/components/local-metrics/shared";
 import { MentionTrendChart } from "@/components/local-metrics/trend-chart";
 import { type Finding, keyFindings } from "@/lib/report-findings";
+import { ReadinessSection } from "./readiness";
 import {
 	ActionsSection,
 	ApproximationNote,
@@ -134,6 +135,7 @@ export function LocalReportView({ report }: { report: LocalReport }) {
 			)}
 
 			<FactsSection facts={report.facts} />
+			{report.readiness && <ReadinessSection readiness={report.readiness} />}
 			{report.actions && <ActionsSection actions={report.actions} />}
 			<HowToRead />
 		</div>

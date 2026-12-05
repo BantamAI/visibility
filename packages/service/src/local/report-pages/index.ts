@@ -15,6 +15,14 @@ export {
 	revokeReportLink,
 } from "./links";
 export {
+	type ReportFix,
+	type ReportReadiness,
+	reportReadiness,
+	SCORE_TREND_AUDITS,
+	type ScorePoint,
+	TOP_FIXES_SHOWN,
+} from "./readiness";
+export {
 	type AreaGaps,
 	CANARY_REPORT_WEEKS,
 	type LocalReport,
