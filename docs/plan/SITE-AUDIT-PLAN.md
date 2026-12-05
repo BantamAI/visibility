@@ -277,8 +277,8 @@ Acceptance criteria:
 Labels: `story`, `area:audit`, `size:S`, `tag:v1`. Milestone L5. Depends on: E53-S40.
 
 Acceptance criteria:
-- [ ] Monthly full audit per client; a run planner budget check before it starts.
-- [ ] Each audit shows new, fixed and still-open issues against the last audit on the same catalog version.
+- [x] Monthly full audit per client; a run planner budget check before it starts.
+- [x] Each audit shows new, fixed and still-open issues against the last audit on the same catalog version.
 
 Code pointers: `packages/service/src/local/run-planner/`.
 
