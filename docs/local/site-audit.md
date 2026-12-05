@@ -30,9 +30,13 @@ The result names the flow and scorecard version, gives the share of the flow's t
 - A fix's pages are grouped by the directory they share, such as `/services/*`, since pages under one directory usually share a template. Top-level pages stand alone. Each fix carries its catalog fix text, effort and sources, and `capsScore` when it's one of the checks holding the score at 40.
 - Optional (O) and parked checks come after every scored fix, marked `optional`, with a rank of 0.
 
+## Site Audit page
+
+`siteAuditView` in `view.ts` gives the page a complete audit's pages, the page-by-check grid, the site-wide results and the ranked fixes; `siteAuditPageView` gives one page's results with their evidence when staff open it. Both read only stored rows under the current catalog, as the score and fix list do, so a result for a check the catalog no longer has is left out. Results are sorted failures first, then by tier. The Run Full Audit button stays disabled until the full crawl exists.
+
 ## Quick audit
 
-Staff start a quick audit from a subject's Site Audit page. The worker runs it on the `run-site-audit` queue, one queued or running audit per subject, and the page polls until it settles.
+Staff start a quick audit from a subject's Site Audit page. The worker runs it on the `run-site-audit` queue, one queued or running audit per subject, and the page polls until it settles. While it runs, the worker writes `requests_used` each time it looks for a cancel, so the page shows requests made against the budget. Fetching ends first, so the bar can sit still while the content judge and local checks finish.
 
 - It audits the homepage, upstream's sample of up to 9 pages (from the sitemap, or the homepage's links when there's none), and up to 5 of the subject's own pages that tracked answers cite, most cited first: at most 15 pages within 75 requests, and no request starts after the first two minutes. A site whose robots.txt asks for a long crawl delay gets fewer requests, leaving the rest unchecked, so the audit still finishes within three minutes. `quick.ts` picks the cited pages from `citations` on the subject's website and `additional_domains`, moves each to the origin the audit settled on, and drops `utm_*` parameters, `srsltid` and fragments, so URLs that differ only by those or a trailing slash are one page. Cited pages carry the `cited` priority reason. One that robots.txt keeps out isn't fetched, and its slot goes to the sample.
 - Local checks need a confirmed place anchor and `GOOGLE_PLACES_API_KEY`, Core Web Vitals need `CRUX_API_KEY` and field data for the origin, and the content judge needs `ANTHROPIC_API_KEY`. Without them those checks are unchecked, so the checked share drops instead of the score.
