@@ -222,6 +222,13 @@ export const ENV_REGISTRY: EnvVarSpec[] = [
 			"Google Maps Platform key with Places API (New) and Geocoding API enabled. Anchors subjects and competitors on Place IDs; without it, Place ID lookups are unavailable.",
 	},
 	{
+		name: "CRUX_API_KEY",
+		scope: "server",
+		requiredBy: "optional",
+		description:
+			"Google Cloud API key with the Chrome UX Report API enabled. Site audits read real-user Core Web Vitals with it; without it, core-web-vitals stays unchecked.",
+	},
+	{
 		name: "CANARY_MONTHLY_BUDGET_USD",
 		scope: "server",
 		requiredBy: "optional",

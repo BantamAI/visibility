@@ -14,6 +14,7 @@ import {
 	understandChecks,
 } from "@workspace/site-audit";
 import { eq } from "drizzle-orm";
+import { type CruxProvider, configuredCruxProvider } from "../../providers/crux";
 import { type SiteAuditStatus, subjectServices } from "../schema";
 import {
 	type AuditPageRun,
@@ -28,6 +29,7 @@ import {
 import { type AuditFlow, catalogCheck } from "./catalog";
 import { googlePageChecks } from "./checks";
 import { CANCEL_POLL_MS } from "./constants";
+import { coreWebVitalsResults } from "./core-web-vitals";
 import { judgeRubricPages, type RubricPage } from "./helpful-content/audit";
 import { anthropicJudgeCall, type JudgeCall } from "./helpful-content/judge";
 import type { SubjectServiceNames } from "./helpful-content/rubric-pages";
@@ -41,6 +43,8 @@ export interface AuditRunOptions {
 	cancelPollMs?: number;
 	/** The content judge; by default Claude, or none when no Anthropic key is configured. Tests pass their own. */
 	judge?: JudgeCall | null;
+	/** Where Core Web Vitals come from; by default the CrUX API, or none when no key is configured. */
+	crux?: CruxProvider | null;
 }
 
 interface RubricContext {
@@ -48,6 +52,12 @@ interface RubricContext {
 	flow: AuditFlow;
 	services: SubjectServiceNames[];
 	call: JudgeCall | null;
+}
+
+interface VitalsContext {
+	auditId: string;
+	flow: AuditFlow;
+	crux: CruxProvider | null;
 }
 
 class SiteUnreachableError extends Error {}
@@ -82,10 +92,30 @@ function rubricCandidates(audited: PageArtifacts[]): RubricPage[] {
 	});
 }
 
+async function readVitals(
+	origin: string,
+	pages: AuditPageRun[],
+	vitals: VitalsContext,
+	signal: AbortSignal,
+): Promise<AuditResultRun[]> {
+	const { results, queries } = await coreWebVitalsResults({
+		flow: vitals.flow,
+		origin,
+		pages,
+		crux: vitals.crux,
+		signal,
+	});
+	// CrUX is free; the queries are recorded so its quota use shows beside the audit's other spend.
+	if (queries > 0)
+		await recordAuditSpend(vitals.auditId, { kind: "vendor", provider: "crux", units: queries, costUsd: 0 });
+	return results;
+}
+
 async function auditWebsite(
 	website: string,
 	budget: { requests: number; pages: number },
 	rubric: RubricContext,
+	vitals: VitalsContext,
 	signal: AbortSignal,
 	options: AuditRunOptions,
 ): Promise<AuditRun> {
@@ -123,16 +153,6 @@ async function auditWebsite(
 
 	const audited = site.pages.filter((page, index) => site.pages.findIndex((other) => other.url === page.url) === index);
 	const pageResults = await googlePageChecks(site, audited, fetcher);
-	const rubricResults = rubric.call
-		? await judgeRubricPages(rubricCandidates(audited), {
-				flow: rubric.flow,
-				services: rubric.services,
-				call: rubric.call,
-				signal,
-				recordSpend: ({ model, costUsd }) =>
-					recordAuditSpend(rubric.auditId, { kind: "llm", provider: "anthropic-api", model, costUsd }),
-			})
-		: [];
 	const pages: AuditPageRun[] = audited.map((page, index) => {
 		const html = isResponse(page.html) ? page.html : undefined;
 		return {
@@ -146,11 +166,32 @@ async function auditWebsite(
 		};
 	});
 
+	const [rubricResults, vitalsResults] = await Promise.all([
+		rubric.call
+			? judgeRubricPages(rubricCandidates(audited), {
+					flow: rubric.flow,
+					services: rubric.services,
+					call: rubric.call,
+					signal,
+					recordSpend: ({ model, costUsd }) =>
+						recordAuditSpend(rubric.auditId, { kind: "llm", provider: "anthropic-api", model, costUsd }),
+				})
+			: [],
+		readVitals(site.origin, pages, vitals, signal),
+	]);
+
 	return {
 		requestsUsed: fetcher.used,
 		blocked: fetcher.stopped(site.origin) || site.robots?.isAllowed(`${site.origin}/`, fetcher.robotsToken) === false,
 		pages,
-		results: [...catalogResults(upstream, splitMetadata(site)), ...pageResults, ...rubricResults],
+		results: [...catalogResults(upstream, splitMetadata(site)), ...pageResults, ...rubricResults, ...vitalsResults],
+	};
+}
+
+function vendors(options: AuditRunOptions): { call: JudgeCall | null; crux: CruxProvider | null } {
+	return {
+		call: options.judge === undefined ? anthropicJudgeCall() : options.judge,
+		crux: options.crux === undefined ? configuredCruxProvider() : options.crux,
 	};
 }
 
@@ -182,11 +223,12 @@ export async function runSiteAudit(auditId: string, options: AuditRunOptions = {
 			.select({ name: subjectServices.name, jobs: subjectServices.jobs })
 			.from(subjectServices)
 			.where(eq(subjectServices.subjectId, audit.subjectId));
-		const call = options.judge === undefined ? anthropicJudgeCall() : options.judge;
+		const { call, crux } = vendors(options);
 		const run = await auditWebsite(
 			audit.website,
 			{ requests: audit.requestsLimit, pages: audit.pagesPlanned },
 			{ auditId, flow: audit.flow, services, call },
+			{ auditId, flow: audit.flow, crux },
 			controller.signal,
 			options,
 		);

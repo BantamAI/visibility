@@ -50,6 +50,7 @@ declare global {
 			readonly TYPESAFE_API_KEY?: string;
 			readonly REPROCESS_DAYS?: string;
 			readonly GOOGLE_PLACES_API_KEY?: string;
+			readonly CRUX_API_KEY?: string;
 			readonly CANARY_MONTHLY_BUDGET_USD?: string;
 			readonly JINA_API_KEY?: string;
 			readonly ONBOARDING_LLM_TARGET?: string;

@@ -5,6 +5,7 @@ import { brands, organization, usageEvents } from "@workspace/lib/db/schema";
 import { createOwnerDb } from "@workspace/lib/test/integration/owner-db";
 import { eq, inArray } from "drizzle-orm";
 import { afterAll, afterEach, beforeAll, describe, expect, it } from "vitest";
+import type { CruxProvider } from "../../providers/crux";
 import { siteAuditPages, siteAuditResults, siteAudits, subjectServices } from "../schema";
 import { withSubject } from "../tenancy";
 import {
@@ -16,7 +17,7 @@ import {
 	rescoreSiteAudits,
 } from "./audits";
 import { CATALOG_VERSION, CHECK_CATALOG } from "./catalog";
-import { SITE_AUDIT_LLM_EVENT, STALE_AUDIT_MINUTES } from "./constants";
+import { SITE_AUDIT_LLM_EVENT, SITE_AUDIT_VENDOR_EVENT, STALE_AUDIT_MINUTES } from "./constants";
 import type { JudgeCall, JudgeOutput } from "./helpful-content/judge";
 import { RUBRIC_GROUP_IDS } from "./helpful-content/rubric";
 import { type AuditRunOptions, runSiteAudit } from "./run";
@@ -81,7 +82,13 @@ async function serveSite(delayMs = 0): Promise<Site> {
 	return site;
 }
 
-const local: AuditRunOptions = { allowPrivateNetwork: true, delayMs: 0, cancelPollMs: 20, judge: null };
+const local: AuditRunOptions = {
+	allowPrivateNetwork: true,
+	delayMs: 0,
+	cancelPollMs: 20,
+	judge: null,
+	crux: null,
+};
 
 async function setWebsite(subjectId: string, website: string) {
 	await owner.update(brands).set({ website }).where(eq(brands.id, subjectId));
@@ -234,6 +241,44 @@ describe("site audits", () => {
 		expect(events.filter((e) => e.eventType === SITE_AUDIT_LLM_EVENT && e.model === "claude-sonnet-5-5")).toHaveLength(
 			2,
 		);
+	});
+
+	it("stores the origin's Core Web Vitals from CrUX and records the queries as usage", async () => {
+		const site = await serveSite();
+		await setWebsite(A, site.origin);
+		const asked: string[] = [];
+		const crux: CruxProvider = {
+			async queryRecord(query, formFactor) {
+				asked.push(`${"origin" in query ? query.origin : query.url} ${formFactor}`);
+				if (formFactor === "PHONE") return null;
+				return {
+					scope: "origin",
+					key: site.origin,
+					formFactor,
+					lcpMs: 4200,
+					inpMs: 180,
+					cls: 0.02,
+					firstDate: "2026-11-03",
+					lastDate: "2026-11-30",
+				};
+			},
+		};
+		const queued = await request(A);
+
+		expect(await withSubject(A, () => runSiteAudit(queued.id, { ...local, crux }))).toBe("complete");
+
+		expect(asked).toEqual([`${site.origin} PHONE`, `${site.origin} ALL`]);
+		const results = await owner.select().from(siteAuditResults).where(eq(siteAuditResults.auditId, queued.id));
+		const vitals = results.filter((r) => r.checkId === "core-web-vitals");
+		expect(vitals).toHaveLength(1);
+		expect(vitals[0]).toMatchObject({ pageId: null, status: "fail" });
+		expect(vitals[0]?.evidence.fieldData).toMatchObject({ formFactor: "ALL", lcpMs: 4200 });
+		const events = await owner.select().from(usageEvents).where(eq(usageEvents.brandId, A));
+		expect(
+			events
+				.filter((e) => e.eventType === SITE_AUDIT_VENDOR_EVENT)
+				.map((e) => [e.provider, e.units, e.estimatedCostUsd]),
+		).toEqual([["crux", 2, "0.000000"]]);
 	});
 
 	it("runs one audit per subject at a time, and another subject's audit doesn't count", async () => {
