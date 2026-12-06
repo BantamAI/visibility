@@ -138,6 +138,35 @@ export async function latestSiteAudit(subjectId: string): Promise<SiteAudit | nu
 	return audit ?? null;
 }
 
+/** The subject's audits, newest first, leaving out re-checks of a fix's pages. */
+export async function listSiteAudits(
+	subjectId: string,
+	{ limit, offset }: { limit: number; offset: number },
+): Promise<{ audits: SiteAudit[]; total: number }> {
+	const history = and(eq(siteAudits.subjectId, subjectId), isNull(siteAudits.focus));
+	const [audits, [counted]] = await Promise.all([
+		db
+			.select()
+			.from(siteAudits)
+			.where(history)
+			.orderBy(desc(siteAudits.createdAt), desc(siteAudits.id))
+			.limit(limit)
+			.offset(offset),
+		db.select({ total: sql<number>`count(*)::int` }).from(siteAudits).where(history),
+	]);
+	return { audits, total: counted?.total ?? 0 };
+}
+
+/** One of the subject's audits, re-checks included; null when the subject has no such audit. */
+export async function findSiteAudit(subjectId: string, auditId: string): Promise<SiteAudit | null> {
+	const [audit] = await db
+		.select()
+		.from(siteAudits)
+		.where(and(eq(siteAudits.subjectId, subjectId), eq(siteAudits.id, auditId)))
+		.limit(1);
+	return audit ?? null;
+}
+
 /** Returns false when the audit had already settled. */
 export async function cancelSiteAudit(auditId: string, now = new Date()): Promise<boolean> {
 	const cancelled = await db
