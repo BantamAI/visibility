@@ -82,6 +82,8 @@ import { Route as AuthedAppOrgOrgSettingsMcpRouteImport } from './routes/_authed
 import { Route as AuthedAppOrgOrgSettingsMembersRouteImport } from './routes/_authed/app/org/$org/settings/members'
 import { Route as ApiV1BrandsBrandIdCitationsDomainsRouteImport } from './routes/api/v1/brands/$brandId/citations/domains'
 import { Route as ApiV1BrandsBrandIdCitationsUrlsRouteImport } from './routes/api/v1/brands/$brandId/citations/urls'
+import { Route as ApiV1BrandsBrandIdSiteAuditsIndexRouteImport } from './routes/api/v1/brands/$brandId/site-audits/index'
+import { Route as ApiV1BrandsBrandIdSiteAuditsAuditIdRouteImport } from './routes/api/v1/brands/$brandId/site-audits/$auditId'
 import { Route as ApiV1BrandsBrandIdTagsIndexRouteImport } from './routes/api/v1/brands/$brandId/tags/index'
 import { Route as ApiV1PromptsPromptIdRunsIndexRouteImport } from './routes/api/v1/prompts/$promptId/runs/index'
 import { Route as ApiV1PromptsPromptIdRunsRunIdRouteImport } from './routes/api/v1/prompts/$promptId/runs/$runId'
@@ -99,6 +101,9 @@ import { Route as AuthedAppOrgOrgBrandBrandShareOfVoiceRouteImport } from './rou
 import { Route as AuthedAppOrgOrgBrandBrandSharedReportsRouteImport } from './routes/_authed/app/org/$org/brand/$brand/shared-reports'
 import { Route as AuthedAppOrgOrgBrandBrandSiteAuditRouteImport } from './routes/_authed/app/org/$org/brand/$brand/site-audit'
 import { Route as AuthedAppOrgOrgBrandBrandVisibilityRouteImport } from './routes/_authed/app/org/$org/brand/$brand/visibility'
+import { Route as ApiV1BrandsBrandIdSiteAuditsAuditIdCancelRouteImport } from './routes/api/v1/brands/$brandId/site-audits/$auditId/cancel'
+import { Route as ApiV1BrandsBrandIdSiteAuditsAuditIdFixesRouteImport } from './routes/api/v1/brands/$brandId/site-audits/$auditId/fixes'
+import { Route as ApiV1BrandsBrandIdSiteAuditsAuditIdSiteResultsRouteImport } from './routes/api/v1/brands/$brandId/site-audits/$auditId/site-results'
 import { Route as AuthedAppOrgOrgBrandBrandPromptsIndexRouteImport } from './routes/_authed/app/org/$org/brand/$brand/prompts/index'
 import { Route as AuthedAppOrgOrgBrandBrandPromptsPromptIdRouteImport } from './routes/_authed/app/org/$org/brand/$brand/prompts/$promptId'
 import { Route as AuthedAppOrgOrgBrandBrandPromptsEditRouteImport } from './routes/_authed/app/org/$org/brand/$brand/prompts/edit'
@@ -114,6 +119,8 @@ import { Route as AuthedAppOrgOrgBrandBrandSettingsPromptsRouteImport } from './
 import { Route as AuthedAppOrgOrgBrandBrandSettingsRunPlanRouteImport } from './routes/_authed/app/org/$org/brand/$brand/settings/run-plan'
 import { Route as AuthedAppOrgOrgBrandBrandSettingsServiceAreasRouteImport } from './routes/_authed/app/org/$org/brand/$brand/settings/service-areas'
 import { Route as AuthedAppOrgOrgBrandBrandSettingsSiteAuditRouteImport } from './routes/_authed/app/org/$org/brand/$brand/settings/site-audit'
+import { Route as ApiV1BrandsBrandIdSiteAuditsAuditIdPagesIndexRouteImport } from './routes/api/v1/brands/$brandId/site-audits/$auditId/pages/index'
+import { Route as ApiV1BrandsBrandIdSiteAuditsAuditIdPagesPageIdRouteImport } from './routes/api/v1/brands/$brandId/site-audits/$auditId/pages/$pageId'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -506,6 +513,18 @@ const ApiV1BrandsBrandIdCitationsUrlsRoute =
     path: '/citations/urls',
     getParentRoute: () => ApiV1BrandsBrandIdRoute,
   } as any)
+const ApiV1BrandsBrandIdSiteAuditsIndexRoute =
+  ApiV1BrandsBrandIdSiteAuditsIndexRouteImport.update({
+    id: '/site-audits/',
+    path: '/site-audits/',
+    getParentRoute: () => ApiV1BrandsBrandIdRoute,
+  } as any)
+const ApiV1BrandsBrandIdSiteAuditsAuditIdRoute =
+  ApiV1BrandsBrandIdSiteAuditsAuditIdRouteImport.update({
+    id: '/site-audits/$auditId',
+    path: '/site-audits/$auditId',
+    getParentRoute: () => ApiV1BrandsBrandIdRoute,
+  } as any)
 const ApiV1BrandsBrandIdTagsIndexRoute =
   ApiV1BrandsBrandIdTagsIndexRouteImport.update({
     id: '/tags/',
@@ -608,6 +627,24 @@ const AuthedAppOrgOrgBrandBrandVisibilityRoute =
     path: '/visibility',
     getParentRoute: () => AuthedAppOrgOrgBrandBrandRoute,
   } as any)
+const ApiV1BrandsBrandIdSiteAuditsAuditIdCancelRoute =
+  ApiV1BrandsBrandIdSiteAuditsAuditIdCancelRouteImport.update({
+    id: '/cancel',
+    path: '/cancel',
+    getParentRoute: () => ApiV1BrandsBrandIdSiteAuditsAuditIdRoute,
+  } as any)
+const ApiV1BrandsBrandIdSiteAuditsAuditIdFixesRoute =
+  ApiV1BrandsBrandIdSiteAuditsAuditIdFixesRouteImport.update({
+    id: '/fixes',
+    path: '/fixes',
+    getParentRoute: () => ApiV1BrandsBrandIdSiteAuditsAuditIdRoute,
+  } as any)
+const ApiV1BrandsBrandIdSiteAuditsAuditIdSiteResultsRoute =
+  ApiV1BrandsBrandIdSiteAuditsAuditIdSiteResultsRouteImport.update({
+    id: '/site-results',
+    path: '/site-results',
+    getParentRoute: () => ApiV1BrandsBrandIdSiteAuditsAuditIdRoute,
+  } as any)
 const AuthedAppOrgOrgBrandBrandPromptsIndexRoute =
   AuthedAppOrgOrgBrandBrandPromptsIndexRouteImport.update({
     id: '/prompts/',
@@ -698,6 +735,18 @@ const AuthedAppOrgOrgBrandBrandSettingsSiteAuditRoute =
     path: '/settings/site-audit',
     getParentRoute: () => AuthedAppOrgOrgBrandBrandRoute,
   } as any)
+const ApiV1BrandsBrandIdSiteAuditsAuditIdPagesIndexRoute =
+  ApiV1BrandsBrandIdSiteAuditsAuditIdPagesIndexRouteImport.update({
+    id: '/pages/',
+    path: '/pages/',
+    getParentRoute: () => ApiV1BrandsBrandIdSiteAuditsAuditIdRoute,
+  } as any)
+const ApiV1BrandsBrandIdSiteAuditsAuditIdPagesPageIdRoute =
+  ApiV1BrandsBrandIdSiteAuditsAuditIdPagesPageIdRouteImport.update({
+    id: '/pages/$pageId',
+    path: '/pages/$pageId',
+    getParentRoute: () => ApiV1BrandsBrandIdSiteAuditsAuditIdRoute,
+  } as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
@@ -771,8 +820,10 @@ export interface FileRoutesByFullPath {
   '/app/org/$org/settings/members': typeof AuthedAppOrgOrgSettingsMembersRoute
   '/api/v1/brands/$brandId/citations/domains': typeof ApiV1BrandsBrandIdCitationsDomainsRoute
   '/api/v1/brands/$brandId/citations/urls': typeof ApiV1BrandsBrandIdCitationsUrlsRoute
+  '/api/v1/brands/$brandId/site-audits/$auditId': typeof ApiV1BrandsBrandIdSiteAuditsAuditIdRouteWithChildren
   '/api/v1/prompts/$promptId/runs/$runId': typeof ApiV1PromptsPromptIdRunsRunIdRoute
   '/app/org/$org/settings/': typeof AuthedAppOrgOrgSettingsIndexRoute
+  '/api/v1/brands/$brandId/site-audits/': typeof ApiV1BrandsBrandIdSiteAuditsIndexRoute
   '/api/v1/brands/$brandId/tags/': typeof ApiV1BrandsBrandIdTagsIndexRoute
   '/api/v1/prompts/$promptId/runs/': typeof ApiV1PromptsPromptIdRunsIndexRoute
   '/app/org/$org/brand/$brand/$': typeof AuthedAppOrgOrgBrandBrandSplatRoute
@@ -788,6 +839,9 @@ export interface FileRoutesByFullPath {
   '/app/org/$org/brand/$brand/shared-reports': typeof AuthedAppOrgOrgBrandBrandSharedReportsRoute
   '/app/org/$org/brand/$brand/site-audit': typeof AuthedAppOrgOrgBrandBrandSiteAuditRoute
   '/app/org/$org/brand/$brand/visibility': typeof AuthedAppOrgOrgBrandBrandVisibilityRoute
+  '/api/v1/brands/$brandId/site-audits/$auditId/cancel': typeof ApiV1BrandsBrandIdSiteAuditsAuditIdCancelRoute
+  '/api/v1/brands/$brandId/site-audits/$auditId/fixes': typeof ApiV1BrandsBrandIdSiteAuditsAuditIdFixesRoute
+  '/api/v1/brands/$brandId/site-audits/$auditId/site-results': typeof ApiV1BrandsBrandIdSiteAuditsAuditIdSiteResultsRoute
   '/app/org/$org/brand/$brand/': typeof AuthedAppOrgOrgBrandBrandIndexRoute
   '/app/org/$org/brand/$brand/prompts/$promptId': typeof AuthedAppOrgOrgBrandBrandPromptsPromptIdRoute
   '/app/org/$org/brand/$brand/prompts/edit': typeof AuthedAppOrgOrgBrandBrandPromptsEditRoute
@@ -802,8 +856,10 @@ export interface FileRoutesByFullPath {
   '/app/org/$org/brand/$brand/settings/run-plan': typeof AuthedAppOrgOrgBrandBrandSettingsRunPlanRoute
   '/app/org/$org/brand/$brand/settings/service-areas': typeof AuthedAppOrgOrgBrandBrandSettingsServiceAreasRoute
   '/app/org/$org/brand/$brand/settings/site-audit': typeof AuthedAppOrgOrgBrandBrandSettingsSiteAuditRoute
+  '/api/v1/brands/$brandId/site-audits/$auditId/pages/$pageId': typeof ApiV1BrandsBrandIdSiteAuditsAuditIdPagesPageIdRoute
   '/app/org/$org/brand/$brand/prompts/': typeof AuthedAppOrgOrgBrandBrandPromptsIndexRoute
   '/app/org/$org/brand/$brand/settings/': typeof AuthedAppOrgOrgBrandBrandSettingsIndexRoute
+  '/api/v1/brands/$brandId/site-audits/$auditId/pages/': typeof ApiV1BrandsBrandIdSiteAuditsAuditIdPagesIndexRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -871,8 +927,10 @@ export interface FileRoutesByTo {
   '/app/org/$org/settings/members': typeof AuthedAppOrgOrgSettingsMembersRoute
   '/api/v1/brands/$brandId/citations/domains': typeof ApiV1BrandsBrandIdCitationsDomainsRoute
   '/api/v1/brands/$brandId/citations/urls': typeof ApiV1BrandsBrandIdCitationsUrlsRoute
+  '/api/v1/brands/$brandId/site-audits/$auditId': typeof ApiV1BrandsBrandIdSiteAuditsAuditIdRouteWithChildren
   '/api/v1/prompts/$promptId/runs/$runId': typeof ApiV1PromptsPromptIdRunsRunIdRoute
   '/app/org/$org/settings': typeof AuthedAppOrgOrgSettingsIndexRoute
+  '/api/v1/brands/$brandId/site-audits': typeof ApiV1BrandsBrandIdSiteAuditsIndexRoute
   '/api/v1/brands/$brandId/tags': typeof ApiV1BrandsBrandIdTagsIndexRoute
   '/api/v1/prompts/$promptId/runs': typeof ApiV1PromptsPromptIdRunsIndexRoute
   '/app/org/$org/brand/$brand/$': typeof AuthedAppOrgOrgBrandBrandSplatRoute
@@ -888,6 +946,9 @@ export interface FileRoutesByTo {
   '/app/org/$org/brand/$brand/shared-reports': typeof AuthedAppOrgOrgBrandBrandSharedReportsRoute
   '/app/org/$org/brand/$brand/site-audit': typeof AuthedAppOrgOrgBrandBrandSiteAuditRoute
   '/app/org/$org/brand/$brand/visibility': typeof AuthedAppOrgOrgBrandBrandVisibilityRoute
+  '/api/v1/brands/$brandId/site-audits/$auditId/cancel': typeof ApiV1BrandsBrandIdSiteAuditsAuditIdCancelRoute
+  '/api/v1/brands/$brandId/site-audits/$auditId/fixes': typeof ApiV1BrandsBrandIdSiteAuditsAuditIdFixesRoute
+  '/api/v1/brands/$brandId/site-audits/$auditId/site-results': typeof ApiV1BrandsBrandIdSiteAuditsAuditIdSiteResultsRoute
   '/app/org/$org/brand/$brand': typeof AuthedAppOrgOrgBrandBrandIndexRoute
   '/app/org/$org/brand/$brand/prompts/$promptId': typeof AuthedAppOrgOrgBrandBrandPromptsPromptIdRoute
   '/app/org/$org/brand/$brand/prompts/edit': typeof AuthedAppOrgOrgBrandBrandPromptsEditRoute
@@ -902,8 +963,10 @@ export interface FileRoutesByTo {
   '/app/org/$org/brand/$brand/settings/run-plan': typeof AuthedAppOrgOrgBrandBrandSettingsRunPlanRoute
   '/app/org/$org/brand/$brand/settings/service-areas': typeof AuthedAppOrgOrgBrandBrandSettingsServiceAreasRoute
   '/app/org/$org/brand/$brand/settings/site-audit': typeof AuthedAppOrgOrgBrandBrandSettingsSiteAuditRoute
+  '/api/v1/brands/$brandId/site-audits/$auditId/pages/$pageId': typeof ApiV1BrandsBrandIdSiteAuditsAuditIdPagesPageIdRoute
   '/app/org/$org/brand/$brand/prompts': typeof AuthedAppOrgOrgBrandBrandPromptsIndexRoute
   '/app/org/$org/brand/$brand/settings': typeof AuthedAppOrgOrgBrandBrandSettingsIndexRoute
+  '/api/v1/brands/$brandId/site-audits/$auditId/pages': typeof ApiV1BrandsBrandIdSiteAuditsAuditIdPagesIndexRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -979,8 +1042,10 @@ export interface FileRoutesById {
   '/_authed/app/org/$org/settings/members': typeof AuthedAppOrgOrgSettingsMembersRoute
   '/api/v1/brands/$brandId/citations/domains': typeof ApiV1BrandsBrandIdCitationsDomainsRoute
   '/api/v1/brands/$brandId/citations/urls': typeof ApiV1BrandsBrandIdCitationsUrlsRoute
+  '/api/v1/brands/$brandId/site-audits/$auditId': typeof ApiV1BrandsBrandIdSiteAuditsAuditIdRouteWithChildren
   '/api/v1/prompts/$promptId/runs/$runId': typeof ApiV1PromptsPromptIdRunsRunIdRoute
   '/_authed/app/org/$org/settings/': typeof AuthedAppOrgOrgSettingsIndexRoute
+  '/api/v1/brands/$brandId/site-audits/': typeof ApiV1BrandsBrandIdSiteAuditsIndexRoute
   '/api/v1/brands/$brandId/tags/': typeof ApiV1BrandsBrandIdTagsIndexRoute
   '/api/v1/prompts/$promptId/runs/': typeof ApiV1PromptsPromptIdRunsIndexRoute
   '/_authed/app/org/$org/brand/$brand/$': typeof AuthedAppOrgOrgBrandBrandSplatRoute
@@ -996,6 +1061,9 @@ export interface FileRoutesById {
   '/_authed/app/org/$org/brand/$brand/shared-reports': typeof AuthedAppOrgOrgBrandBrandSharedReportsRoute
   '/_authed/app/org/$org/brand/$brand/site-audit': typeof AuthedAppOrgOrgBrandBrandSiteAuditRoute
   '/_authed/app/org/$org/brand/$brand/visibility': typeof AuthedAppOrgOrgBrandBrandVisibilityRoute
+  '/api/v1/brands/$brandId/site-audits/$auditId/cancel': typeof ApiV1BrandsBrandIdSiteAuditsAuditIdCancelRoute
+  '/api/v1/brands/$brandId/site-audits/$auditId/fixes': typeof ApiV1BrandsBrandIdSiteAuditsAuditIdFixesRoute
+  '/api/v1/brands/$brandId/site-audits/$auditId/site-results': typeof ApiV1BrandsBrandIdSiteAuditsAuditIdSiteResultsRoute
   '/_authed/app/org/$org/brand/$brand/': typeof AuthedAppOrgOrgBrandBrandIndexRoute
   '/_authed/app/org/$org/brand/$brand/prompts/$promptId': typeof AuthedAppOrgOrgBrandBrandPromptsPromptIdRoute
   '/_authed/app/org/$org/brand/$brand/prompts/edit': typeof AuthedAppOrgOrgBrandBrandPromptsEditRoute
@@ -1010,8 +1078,10 @@ export interface FileRoutesById {
   '/_authed/app/org/$org/brand/$brand/settings/run-plan': typeof AuthedAppOrgOrgBrandBrandSettingsRunPlanRoute
   '/_authed/app/org/$org/brand/$brand/settings/service-areas': typeof AuthedAppOrgOrgBrandBrandSettingsServiceAreasRoute
   '/_authed/app/org/$org/brand/$brand/settings/site-audit': typeof AuthedAppOrgOrgBrandBrandSettingsSiteAuditRoute
+  '/api/v1/brands/$brandId/site-audits/$auditId/pages/$pageId': typeof ApiV1BrandsBrandIdSiteAuditsAuditIdPagesPageIdRoute
   '/_authed/app/org/$org/brand/$brand/prompts/': typeof AuthedAppOrgOrgBrandBrandPromptsIndexRoute
   '/_authed/app/org/$org/brand/$brand/settings/': typeof AuthedAppOrgOrgBrandBrandSettingsIndexRoute
+  '/api/v1/brands/$brandId/site-audits/$auditId/pages/': typeof ApiV1BrandsBrandIdSiteAuditsAuditIdPagesIndexRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -1087,8 +1157,10 @@ export interface FileRouteTypes {
     | '/app/org/$org/settings/members'
     | '/api/v1/brands/$brandId/citations/domains'
     | '/api/v1/brands/$brandId/citations/urls'
+    | '/api/v1/brands/$brandId/site-audits/$auditId'
     | '/api/v1/prompts/$promptId/runs/$runId'
     | '/app/org/$org/settings/'
+    | '/api/v1/brands/$brandId/site-audits/'
     | '/api/v1/brands/$brandId/tags/'
     | '/api/v1/prompts/$promptId/runs/'
     | '/app/org/$org/brand/$brand/$'
@@ -1104,6 +1176,9 @@ export interface FileRouteTypes {
     | '/app/org/$org/brand/$brand/shared-reports'
     | '/app/org/$org/brand/$brand/site-audit'
     | '/app/org/$org/brand/$brand/visibility'
+    | '/api/v1/brands/$brandId/site-audits/$auditId/cancel'
+    | '/api/v1/brands/$brandId/site-audits/$auditId/fixes'
+    | '/api/v1/brands/$brandId/site-audits/$auditId/site-results'
     | '/app/org/$org/brand/$brand/'
     | '/app/org/$org/brand/$brand/prompts/$promptId'
     | '/app/org/$org/brand/$brand/prompts/edit'
@@ -1118,8 +1193,10 @@ export interface FileRouteTypes {
     | '/app/org/$org/brand/$brand/settings/run-plan'
     | '/app/org/$org/brand/$brand/settings/service-areas'
     | '/app/org/$org/brand/$brand/settings/site-audit'
+    | '/api/v1/brands/$brandId/site-audits/$auditId/pages/$pageId'
     | '/app/org/$org/brand/$brand/prompts/'
     | '/app/org/$org/brand/$brand/settings/'
+    | '/api/v1/brands/$brandId/site-audits/$auditId/pages/'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
@@ -1187,8 +1264,10 @@ export interface FileRouteTypes {
     | '/app/org/$org/settings/members'
     | '/api/v1/brands/$brandId/citations/domains'
     | '/api/v1/brands/$brandId/citations/urls'
+    | '/api/v1/brands/$brandId/site-audits/$auditId'
     | '/api/v1/prompts/$promptId/runs/$runId'
     | '/app/org/$org/settings'
+    | '/api/v1/brands/$brandId/site-audits'
     | '/api/v1/brands/$brandId/tags'
     | '/api/v1/prompts/$promptId/runs'
     | '/app/org/$org/brand/$brand/$'
@@ -1204,6 +1283,9 @@ export interface FileRouteTypes {
     | '/app/org/$org/brand/$brand/shared-reports'
     | '/app/org/$org/brand/$brand/site-audit'
     | '/app/org/$org/brand/$brand/visibility'
+    | '/api/v1/brands/$brandId/site-audits/$auditId/cancel'
+    | '/api/v1/brands/$brandId/site-audits/$auditId/fixes'
+    | '/api/v1/brands/$brandId/site-audits/$auditId/site-results'
     | '/app/org/$org/brand/$brand'
     | '/app/org/$org/brand/$brand/prompts/$promptId'
     | '/app/org/$org/brand/$brand/prompts/edit'
@@ -1218,8 +1300,10 @@ export interface FileRouteTypes {
     | '/app/org/$org/brand/$brand/settings/run-plan'
     | '/app/org/$org/brand/$brand/settings/service-areas'
     | '/app/org/$org/brand/$brand/settings/site-audit'
+    | '/api/v1/brands/$brandId/site-audits/$auditId/pages/$pageId'
     | '/app/org/$org/brand/$brand/prompts'
     | '/app/org/$org/brand/$brand/settings'
+    | '/api/v1/brands/$brandId/site-audits/$auditId/pages'
   id:
     | '__root__'
     | '/'
@@ -1294,8 +1378,10 @@ export interface FileRouteTypes {
     | '/_authed/app/org/$org/settings/members'
     | '/api/v1/brands/$brandId/citations/domains'
     | '/api/v1/brands/$brandId/citations/urls'
+    | '/api/v1/brands/$brandId/site-audits/$auditId'
     | '/api/v1/prompts/$promptId/runs/$runId'
     | '/_authed/app/org/$org/settings/'
+    | '/api/v1/brands/$brandId/site-audits/'
     | '/api/v1/brands/$brandId/tags/'
     | '/api/v1/prompts/$promptId/runs/'
     | '/_authed/app/org/$org/brand/$brand/$'
@@ -1311,6 +1397,9 @@ export interface FileRouteTypes {
     | '/_authed/app/org/$org/brand/$brand/shared-reports'
     | '/_authed/app/org/$org/brand/$brand/site-audit'
     | '/_authed/app/org/$org/brand/$brand/visibility'
+    | '/api/v1/brands/$brandId/site-audits/$auditId/cancel'
+    | '/api/v1/brands/$brandId/site-audits/$auditId/fixes'
+    | '/api/v1/brands/$brandId/site-audits/$auditId/site-results'
     | '/_authed/app/org/$org/brand/$brand/'
     | '/_authed/app/org/$org/brand/$brand/prompts/$promptId'
     | '/_authed/app/org/$org/brand/$brand/prompts/edit'
@@ -1325,8 +1414,10 @@ export interface FileRouteTypes {
     | '/_authed/app/org/$org/brand/$brand/settings/run-plan'
     | '/_authed/app/org/$org/brand/$brand/settings/service-areas'
     | '/_authed/app/org/$org/brand/$brand/settings/site-audit'
+    | '/api/v1/brands/$brandId/site-audits/$auditId/pages/$pageId'
     | '/_authed/app/org/$org/brand/$brand/prompts/'
     | '/_authed/app/org/$org/brand/$brand/settings/'
+    | '/api/v1/brands/$brandId/site-audits/$auditId/pages/'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -1884,6 +1975,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiV1BrandsBrandIdCitationsUrlsRouteImport
       parentRoute: typeof ApiV1BrandsBrandIdRoute
     }
+    '/api/v1/brands/$brandId/site-audits/': {
+      id: '/api/v1/brands/$brandId/site-audits/'
+      path: '/site-audits'
+      fullPath: '/api/v1/brands/$brandId/site-audits/'
+      preLoaderRoute: typeof ApiV1BrandsBrandIdSiteAuditsIndexRouteImport
+      parentRoute: typeof ApiV1BrandsBrandIdRoute
+    }
+    '/api/v1/brands/$brandId/site-audits/$auditId': {
+      id: '/api/v1/brands/$brandId/site-audits/$auditId'
+      path: '/site-audits/$auditId'
+      fullPath: '/api/v1/brands/$brandId/site-audits/$auditId'
+      preLoaderRoute: typeof ApiV1BrandsBrandIdSiteAuditsAuditIdRouteImport
+      parentRoute: typeof ApiV1BrandsBrandIdRoute
+    }
     '/api/v1/brands/$brandId/tags/': {
       id: '/api/v1/brands/$brandId/tags/'
       path: '/tags'
@@ -2003,6 +2108,27 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthedAppOrgOrgBrandBrandVisibilityRouteImport
       parentRoute: typeof AuthedAppOrgOrgBrandBrandRoute
     }
+    '/api/v1/brands/$brandId/site-audits/$auditId/cancel': {
+      id: '/api/v1/brands/$brandId/site-audits/$auditId/cancel'
+      path: '/cancel'
+      fullPath: '/api/v1/brands/$brandId/site-audits/$auditId/cancel'
+      preLoaderRoute: typeof ApiV1BrandsBrandIdSiteAuditsAuditIdCancelRouteImport
+      parentRoute: typeof ApiV1BrandsBrandIdSiteAuditsAuditIdRoute
+    }
+    '/api/v1/brands/$brandId/site-audits/$auditId/fixes': {
+      id: '/api/v1/brands/$brandId/site-audits/$auditId/fixes'
+      path: '/fixes'
+      fullPath: '/api/v1/brands/$brandId/site-audits/$auditId/fixes'
+      preLoaderRoute: typeof ApiV1BrandsBrandIdSiteAuditsAuditIdFixesRouteImport
+      parentRoute: typeof ApiV1BrandsBrandIdSiteAuditsAuditIdRoute
+    }
+    '/api/v1/brands/$brandId/site-audits/$auditId/site-results': {
+      id: '/api/v1/brands/$brandId/site-audits/$auditId/site-results'
+      path: '/site-results'
+      fullPath: '/api/v1/brands/$brandId/site-audits/$auditId/site-results'
+      preLoaderRoute: typeof ApiV1BrandsBrandIdSiteAuditsAuditIdSiteResultsRouteImport
+      parentRoute: typeof ApiV1BrandsBrandIdSiteAuditsAuditIdRoute
+    }
     '/_authed/app/org/$org/brand/$brand/prompts/': {
       id: '/_authed/app/org/$org/brand/$brand/prompts/'
       path: '/prompts'
@@ -2107,6 +2233,20 @@ declare module '@tanstack/react-router' {
       fullPath: '/app/org/$org/brand/$brand/settings/site-audit'
       preLoaderRoute: typeof AuthedAppOrgOrgBrandBrandSettingsSiteAuditRouteImport
       parentRoute: typeof AuthedAppOrgOrgBrandBrandRoute
+    }
+    '/api/v1/brands/$brandId/site-audits/$auditId/pages/': {
+      id: '/api/v1/brands/$brandId/site-audits/$auditId/pages/'
+      path: '/pages'
+      fullPath: '/api/v1/brands/$brandId/site-audits/$auditId/pages/'
+      preLoaderRoute: typeof ApiV1BrandsBrandIdSiteAuditsAuditIdPagesIndexRouteImport
+      parentRoute: typeof ApiV1BrandsBrandIdSiteAuditsAuditIdRoute
+    }
+    '/api/v1/brands/$brandId/site-audits/$auditId/pages/$pageId': {
+      id: '/api/v1/brands/$brandId/site-audits/$auditId/pages/$pageId'
+      path: '/pages/$pageId'
+      fullPath: '/api/v1/brands/$brandId/site-audits/$auditId/pages/$pageId'
+      preLoaderRoute: typeof ApiV1BrandsBrandIdSiteAuditsAuditIdPagesPageIdRouteImport
+      parentRoute: typeof ApiV1BrandsBrandIdSiteAuditsAuditIdRoute
     }
   }
 }
@@ -2322,6 +2462,33 @@ const AuthedRouteChildren: AuthedRouteChildren = {
 const AuthedRouteWithChildren =
   AuthedRoute._addFileChildren(AuthedRouteChildren)
 
+interface ApiV1BrandsBrandIdSiteAuditsAuditIdRouteChildren {
+  ApiV1BrandsBrandIdSiteAuditsAuditIdCancelRoute: typeof ApiV1BrandsBrandIdSiteAuditsAuditIdCancelRoute
+  ApiV1BrandsBrandIdSiteAuditsAuditIdFixesRoute: typeof ApiV1BrandsBrandIdSiteAuditsAuditIdFixesRoute
+  ApiV1BrandsBrandIdSiteAuditsAuditIdSiteResultsRoute: typeof ApiV1BrandsBrandIdSiteAuditsAuditIdSiteResultsRoute
+  ApiV1BrandsBrandIdSiteAuditsAuditIdPagesPageIdRoute: typeof ApiV1BrandsBrandIdSiteAuditsAuditIdPagesPageIdRoute
+  ApiV1BrandsBrandIdSiteAuditsAuditIdPagesIndexRoute: typeof ApiV1BrandsBrandIdSiteAuditsAuditIdPagesIndexRoute
+}
+
+const ApiV1BrandsBrandIdSiteAuditsAuditIdRouteChildren: ApiV1BrandsBrandIdSiteAuditsAuditIdRouteChildren =
+  {
+    ApiV1BrandsBrandIdSiteAuditsAuditIdCancelRoute:
+      ApiV1BrandsBrandIdSiteAuditsAuditIdCancelRoute,
+    ApiV1BrandsBrandIdSiteAuditsAuditIdFixesRoute:
+      ApiV1BrandsBrandIdSiteAuditsAuditIdFixesRoute,
+    ApiV1BrandsBrandIdSiteAuditsAuditIdSiteResultsRoute:
+      ApiV1BrandsBrandIdSiteAuditsAuditIdSiteResultsRoute,
+    ApiV1BrandsBrandIdSiteAuditsAuditIdPagesPageIdRoute:
+      ApiV1BrandsBrandIdSiteAuditsAuditIdPagesPageIdRoute,
+    ApiV1BrandsBrandIdSiteAuditsAuditIdPagesIndexRoute:
+      ApiV1BrandsBrandIdSiteAuditsAuditIdPagesIndexRoute,
+  }
+
+const ApiV1BrandsBrandIdSiteAuditsAuditIdRouteWithChildren =
+  ApiV1BrandsBrandIdSiteAuditsAuditIdRoute._addFileChildren(
+    ApiV1BrandsBrandIdSiteAuditsAuditIdRouteChildren,
+  )
+
 interface ApiV1BrandsBrandIdRouteChildren {
   ApiV1BrandsBrandIdAnalyticsRoute: typeof ApiV1BrandsBrandIdAnalyticsRoute
   ApiV1BrandsBrandIdOpportunitiesRoute: typeof ApiV1BrandsBrandIdOpportunitiesRoute
@@ -2329,6 +2496,8 @@ interface ApiV1BrandsBrandIdRouteChildren {
   ApiV1BrandsBrandIdQueryFanoutRoute: typeof ApiV1BrandsBrandIdQueryFanoutRoute
   ApiV1BrandsBrandIdCitationsDomainsRoute: typeof ApiV1BrandsBrandIdCitationsDomainsRoute
   ApiV1BrandsBrandIdCitationsUrlsRoute: typeof ApiV1BrandsBrandIdCitationsUrlsRoute
+  ApiV1BrandsBrandIdSiteAuditsAuditIdRoute: typeof ApiV1BrandsBrandIdSiteAuditsAuditIdRouteWithChildren
+  ApiV1BrandsBrandIdSiteAuditsIndexRoute: typeof ApiV1BrandsBrandIdSiteAuditsIndexRoute
   ApiV1BrandsBrandIdTagsIndexRoute: typeof ApiV1BrandsBrandIdTagsIndexRoute
 }
 
@@ -2341,6 +2510,10 @@ const ApiV1BrandsBrandIdRouteChildren: ApiV1BrandsBrandIdRouteChildren = {
   ApiV1BrandsBrandIdCitationsDomainsRoute:
     ApiV1BrandsBrandIdCitationsDomainsRoute,
   ApiV1BrandsBrandIdCitationsUrlsRoute: ApiV1BrandsBrandIdCitationsUrlsRoute,
+  ApiV1BrandsBrandIdSiteAuditsAuditIdRoute:
+    ApiV1BrandsBrandIdSiteAuditsAuditIdRouteWithChildren,
+  ApiV1BrandsBrandIdSiteAuditsIndexRoute:
+    ApiV1BrandsBrandIdSiteAuditsIndexRoute,
   ApiV1BrandsBrandIdTagsIndexRoute: ApiV1BrandsBrandIdTagsIndexRoute,
 }
 

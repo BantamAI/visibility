@@ -315,8 +315,8 @@ Code pointers: `packages/service/src/local/action-log/`, `subjectActionKind` in 
 Labels: `story`, `area:audit`, `size:S`, `tag:v1`. Milestone L5. Depends on: E53-S59.
 
 Acceptance criteria:
-- [ ] `/api/v1` endpoints to start an audit, read its status, score, fixes and per-page results; documented in `packages/service/src/api/v1/openapi.yaml`.
-- [ ] Matching MCP tools; both run in `withAgency()` like the rest of the API.
+- [x] `/api/v1` endpoints to start an audit, read its status, score, fixes and per-page results; documented in `packages/service/src/api/v1/openapi.yaml`.
+- [x] Matching MCP tools; both run in `withAgency()` like the rest of the API.
 
 ---
 
