@@ -27,6 +27,7 @@ type BaselineOf = Pick<SubjectAction, "subjectId" | "promptIds" | "areaId" | "do
  * started before the day it was done. Its re-check runs these again on the same route and points.
  */
 export async function baselineScans(action: BaselineOf): Promise<GridScan[]> {
+	if (action.promptIds.length === 0) return [];
 	const doneAt = startOfDay(action.doneOn);
 	const filters = [
 		eq(gridScans.subjectId, action.subjectId),

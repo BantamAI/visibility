@@ -68,6 +68,10 @@ The audit spends from the run planner's monthly budget (`docs/local/run-planner.
 
 The Site Audit page compares each audit with the subject's last complete audit of the same flow, so a monthly audit shows what was fixed, what's new and what's still open since the one before.
 
+### Re-checks of fixes
+
+A fix marked done is audited again after its re-check delay, by a quick audit of its pages or by the next full audit, depending on its check (`docs/local/action-log.md`). A re-check audit stores its pages in `site_audits.focus` and is left out of the audit history.
+
 ## Sources
 
 Sources live in `sources.ts`, each with the date someone last read the page and confirmed it still says what the checks rely on. A G1 or G2 check needs at least one Google source, and an E check a Google or answer-engine source. The unit tests fail when a scored check has no such source, or when one of its sources was last verified more than 180 days ago, and print a warning after 90. To clear either, re-read the page, update the check if Google changed its guidance, and set `verified` to the day you checked.

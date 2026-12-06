@@ -1,8 +1,10 @@
 import { db } from "@workspace/lib/db/db";
 import { prompts } from "@workspace/lib/db/schema";
-import { and, desc, eq, inArray } from "drizzle-orm";
-import { type SubjectAction, subjectActions, subjectServiceAreas } from "../schema";
-import { type ActionItem, actionItemKey, actionTitle } from "./keys";
+import { and, desc, eq, inArray, isNull } from "drizzle-orm";
+import { type SubjectAction, siteAudits, subjectActions, subjectServiceAreas } from "../schema";
+import { siteAuditFixes } from "../site-audit";
+import { actionItemKey, actionTitle, type PromptActionItem } from "./keys";
+import { promptsCitingPages } from "./site-fix";
 
 export const DEFAULT_RECHECK_AFTER_DAYS = 14;
 export const MAX_RECHECK_AFTER_DAYS = 90;
@@ -12,7 +14,7 @@ const DAY_MS = 24 * 60 * 60 * 1000;
 export class ActionError extends Error {}
 
 export interface MarkDoneInput {
-	item: ActionItem;
+	item: PromptActionItem;
 	/** The item's prompts; any that aren't the subject's are dropped. */
 	promptIds: readonly string[];
 	note?: string | null;
@@ -92,6 +94,64 @@ export async function markActionDone(
 	return action;
 }
 
+export interface SiteFixDoneInput {
+	/** The complete audit the fix was marked done from, and its check. */
+	auditId: string;
+	checkId: string;
+	note?: string | null;
+	/** YYYY-MM-DD. */
+	doneOn: string;
+	recheckAfterDays?: number;
+	markedBy: string;
+}
+
+/**
+ * Logs an audit's fix as done. `recheckAfterDays` after `doneOn` its pages are audited again, and the
+ * prompts whose answers cite them (any page of the site, for a fix to the whole site) run again.
+ * Runs in the caller's subject scope.
+ */
+export async function markSiteFixDone(
+	subjectId: string,
+	input: SiteFixDoneInput,
+	now = new Date(),
+): Promise<SubjectAction> {
+	checkDoneOn(input.doneOn, now);
+	const recheckAfterDays = input.recheckAfterDays ?? DEFAULT_RECHECK_AFTER_DAYS;
+	checkRecheckAfterDays(recheckAfterDays);
+	const note = cleanNote(input.note);
+
+	const [audit] = await db
+		.select({ id: siteAudits.id, website: siteAudits.website })
+		.from(siteAudits)
+		.where(and(eq(siteAudits.subjectId, subjectId), eq(siteAudits.id, input.auditId), isNull(siteAudits.focus)));
+	const fix = audit && (await siteAuditFixes(audit.id))?.find((entry) => entry.checkId === input.checkId);
+	if (!audit || !fix) throw new ActionError("That fix is no longer in the audit.");
+	// Priority pages first, so they're the ones audited again when there are more than a re-check takes.
+	const pages = fix.templates
+		.flatMap((template) => template.pages)
+		.sort((a, b) => Number(b.priority.length > 0) - Number(a.priority.length > 0));
+	const pageUrls = [...new Set(pages.map((page) => page.url))];
+
+	const [action] = await db
+		.insert(subjectActions)
+		.values({
+			subjectId,
+			kind: "site_fix",
+			itemKey: actionItemKey({ kind: "site_fix", checkId: fix.checkId }),
+			title: fix.title,
+			auditId: audit.id,
+			checkId: fix.checkId,
+			pageUrls,
+			promptIds: await promptsCitingPages(subjectId, audit.website, pageUrls),
+			note,
+			doneOn: input.doneOn,
+			recheckAfterDays,
+			markedBy: input.markedBy,
+		})
+		.returning();
+	return action;
+}
+
 export interface ActionChanges {
 	note?: string | null;
 	doneOn?: string;
@@ -113,7 +173,7 @@ export async function updateAction(
 	const reschedules =
 		(changes.doneOn !== undefined && changes.doneOn !== action.doneOn) ||
 		(changes.recheckAfterDays !== undefined && changes.recheckAfterDays !== action.recheckAfterDays);
-	if (reschedules && action.recheckStartedAt)
+	if (reschedules && (action.recheckStartedAt || action.recheckAuditId))
 		throw new ActionError("Its re-check has started, so its date can't change.");
 	if (changes.doneOn !== undefined) checkDoneOn(changes.doneOn, now);
 	if (changes.recheckAfterDays !== undefined) checkRecheckAfterDays(changes.recheckAfterDays);
@@ -133,11 +193,12 @@ export async function updateAction(
 /** Only until its re-check starts: after that, it and its re-check are the record of what was done. */
 export async function deleteAction(subjectId: string, actionId: string): Promise<void> {
 	const [action] = await db
-		.select({ recheckStartedAt: subjectActions.recheckStartedAt })
+		.select({ recheckStartedAt: subjectActions.recheckStartedAt, recheckAuditId: subjectActions.recheckAuditId })
 		.from(subjectActions)
 		.where(and(eq(subjectActions.subjectId, subjectId), eq(subjectActions.id, actionId)));
 	if (!action) return;
-	if (action.recheckStartedAt) throw new ActionError("Its re-check has started, so it stays in the log.");
+	if (action.recheckStartedAt || action.recheckAuditId)
+		throw new ActionError("Its re-check has started, so it stays in the log.");
 	await db.delete(subjectActions).where(and(eq(subjectActions.subjectId, subjectId), eq(subjectActions.id, actionId)));
 }
 

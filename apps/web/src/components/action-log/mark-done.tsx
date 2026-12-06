@@ -1,7 +1,7 @@
 import { IconCircleCheck } from "@tabler/icons-react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
-import { type ActionItem, actionItemKey } from "@workspace/service/local/action-log/keys";
+import { actionItemKey, type PromptActionItem } from "@workspace/service/local/action-log/keys";
 import { Button } from "@workspace/ui/components/button";
 import {
 	Dialog,
@@ -19,7 +19,7 @@ import { useState } from "react";
 import { WriteErrorMessage } from "@/components/write-error-message";
 import { useBrandParams } from "@/hooks/use-route-params";
 import { useWriteErrorMessage } from "@/lib/write-errors";
-import { getDoneItemsFn, markActionDoneFn } from "@/server/actions";
+import { getDoneItemsFn, markActionDoneFn, markSiteFixDoneFn } from "@/server/actions";
 
 export const DEFAULT_RECHECK_DAYS = 14;
 
@@ -41,16 +41,20 @@ export function useDoneItems(brandId: string) {
 	});
 }
 
+interface DoneDetails {
+	note: string | null;
+	doneOn: string;
+	recheckAfterDays: number;
+}
+
 function MarkDoneDialog({
 	brandId,
-	item,
-	promptIds,
-	label,
+	description,
+	onSave,
 }: {
 	brandId: string;
-	item: ActionItem;
-	promptIds: string[];
-	label: string;
+	description: React.ReactNode;
+	onSave: (details: DoneDetails) => Promise<unknown>;
 }) {
 	const queryClient = useQueryClient();
 	const writeError = useWriteErrorMessage();
@@ -59,10 +63,7 @@ function MarkDoneDialog({
 	const [note, setNote] = useState("");
 	const [days, setDays] = useState(String(DEFAULT_RECHECK_DAYS));
 	const save = useMutation({
-		mutationFn: () =>
-			markActionDoneFn({
-				data: { brandId, item, promptIds, note: note.trim() || null, doneOn, recheckAfterDays: Number(days) },
-			}),
+		mutationFn: () => onSave({ note: note.trim() || null, doneOn, recheckAfterDays: Number(days) }),
 		onSuccess: async () => {
 			setOpen(false);
 			setNote("");
@@ -88,10 +89,7 @@ function MarkDoneDialog({
 			<DialogContent>
 				<DialogHeader>
 					<DialogTitle>Mark Done</DialogTitle>
-					<DialogDescription>
-						{label}. Its {promptIds.length === 1 ? "prompt runs" : `${promptIds.length} prompts run`} again on the same
-						routes and points after the re-check delay, and the Actions page compares the answers before and after.
-					</DialogDescription>
+					<DialogDescription>{description}</DialogDescription>
 				</DialogHeader>
 				<div className="grid gap-4 sm:grid-cols-2">
 					<div className="space-y-2">
@@ -146,6 +144,21 @@ function MarkDoneDialog({
  * Marks an opportunity, gap or wrong fact done, or shows when it was, linking to the Actions page.
  * Hidden when the item has no tracked prompts, since there'd be nothing to re-check.
  */
+function DoneLink({ actionId, doneOn }: { actionId: string; doneOn: string }) {
+	const brandParams = useBrandParams();
+	return (
+		<Link
+			to="/app/org/$org/brand/$brand/actions"
+			params={brandParams}
+			hash={actionId}
+			className="inline-flex shrink-0 items-center gap-1 rounded-md bg-emerald-50 px-2 py-1 text-xs font-medium text-emerald-700 hover:underline"
+		>
+			<IconCircleCheck className="size-3.5" />
+			Done {formatDay(doneOn)}
+		</Link>
+	);
+}
+
 export function MarkDone({
 	brandId,
 	item,
@@ -153,26 +166,65 @@ export function MarkDone({
 	label,
 }: {
 	brandId: string;
-	item: ActionItem;
+	item: PromptActionItem;
 	promptIds: string[];
 	/** What's being marked done, in a few words, for the dialog. */
 	label: string;
 }) {
-	const brandParams = useBrandParams();
 	const { data: done } = useDoneItems(brandId);
 	const existing = done?.[actionItemKey(item)];
-	if (existing)
-		return (
-			<Link
-				to="/app/org/$org/brand/$brand/actions"
-				params={brandParams}
-				hash={existing.actionId}
-				className="inline-flex shrink-0 items-center gap-1 rounded-md bg-emerald-50 px-2 py-1 text-xs font-medium text-emerald-700 hover:underline"
-			>
-				<IconCircleCheck className="size-3.5" />
-				Done {formatDay(existing.doneOn)}
-			</Link>
-		);
+	if (existing) return <DoneLink actionId={existing.actionId} doneOn={existing.doneOn} />;
 	if (promptIds.length === 0) return null;
-	return <MarkDoneDialog brandId={brandId} item={item} promptIds={promptIds} label={label} />;
+	return (
+		<MarkDoneDialog
+			brandId={brandId}
+			description={
+				<>
+					{label}. Its {promptIds.length === 1 ? "prompt runs" : `${promptIds.length} prompts run`} again on the same
+					routes and points after the re-check delay, and the Actions page compares the answers before and after.
+				</>
+			}
+			onSave={(details) => markActionDoneFn({ data: { brandId, item, promptIds, ...details } })}
+		/>
+	);
+}
+
+/**
+ * The action marking an audit's fix done, when it still stands for this audit: one done on or after
+ * the day the audit ran. A later audit that still finds the problem can be marked done again.
+ */
+export function useSiteFixDone(brandId: string, checkId: string, auditCreatedAt: string) {
+	const { data: done } = useDoneItems(brandId);
+	const existing = done?.[actionItemKey({ kind: "site_fix", checkId })];
+	return existing && existing.doneOn >= auditCreatedAt.slice(0, 10) ? existing : undefined;
+}
+
+/** Marks an audit's fix done: its pages are audited again after the delay, and the prompts citing them re-run. */
+export function MarkSiteFixDone({
+	brandId,
+	auditId,
+	auditCreatedAt,
+	checkId,
+	title,
+}: {
+	brandId: string;
+	auditId: string;
+	auditCreatedAt: string;
+	checkId: string;
+	title: string;
+}) {
+	const existing = useSiteFixDone(brandId, checkId, auditCreatedAt);
+	if (existing) return <DoneLink actionId={existing.actionId} doneOn={existing.doneOn} />;
+	return (
+		<MarkDoneDialog
+			brandId={brandId}
+			description={
+				<>
+					{title}. After the re-check delay its pages are audited again, and the prompts whose answers cite them run
+					again on the same routes and points. The Actions page compares the check and the answers before and after.
+				</>
+			}
+			onSave={(details) => markSiteFixDoneFn({ data: { brandId, auditId, checkId, ...details } })}
+		/>
+	);
 }

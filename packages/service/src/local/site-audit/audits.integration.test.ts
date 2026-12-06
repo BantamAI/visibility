@@ -15,6 +15,7 @@ import {
 	failStaleAudits,
 	recordAuditSpend,
 	requestQuickAudit,
+	requestRecheckAudit,
 	rescoreSiteAudits,
 	siteAuditFixes,
 } from "./audits";
@@ -484,6 +485,42 @@ describe("site audits", () => {
 			await owner.delete(placeAnchors).where(eq(placeAnchors.subjectId, A));
 			await owner.delete(subjectServices).where(eq(subjectServices.subjectId, A));
 		}
+	});
+
+	it("re-checks a fix by auditing only the homepage and the fix's pages, paying only for what its check needs", async () => {
+		const site = await serveSite();
+		await setWebsite(A, site.origin);
+		const judged: string[] = [];
+		const judge: JudgeCall = async ({ page }) => {
+			judged.push(page.split("\n")[0] ?? "");
+			const output = Object.fromEntries(
+				RUBRIC_GROUP_IDS.map((id) => [id, { reason: "Reason.", label: "pass", question: null, quotes: [] }]),
+			) as unknown as JudgeOutput;
+			return {
+				output,
+				usage: { inputTokens: 5000, outputTokens: 1000, cacheWriteTokens: 0, cacheReadTokens: 0 },
+				stopReason: "end_turn",
+			};
+		};
+		const pagesOf = async (auditId: string) =>
+			(await owner.select().from(siteAuditPages).where(eq(siteAuditPages.auditId, auditId)))
+				.map((page) => new URL(page.url).pathname)
+				.sort();
+
+		const content = await withSubject(A, () =>
+			requestRecheckAudit(A, { pages: [`${site.origin}/emergency-plumbing`], checkId: "helpful-content" }),
+		);
+		expect(await withSubject(A, () => runSiteAudit(content.id, { ...local, judge }))).toBe("complete");
+		expect(await pagesOf(content.id)).toEqual(["/", "/emergency-plumbing"]);
+		expect(judged).toEqual([`URL: ${site.origin}/emergency-plumbing`]);
+
+		const alt = await withSubject(A, () =>
+			requestRecheckAudit(A, { pages: [`${site.origin}/drain-cleaning`], checkId: "image-alt" }),
+		);
+		expect(await withSubject(A, () => runSiteAudit(alt.id, { ...local, judge }))).toBe("complete");
+		expect(await pagesOf(alt.id)).toEqual(["/", "/drain-cleaning"]);
+		expect(judged).toHaveLength(1);
+		expect((await audit(alt.id))?.costUsd).toBe(0);
 	});
 
 	it("audits the subject's pages that tracked answers cite, as priority pages", async () => {

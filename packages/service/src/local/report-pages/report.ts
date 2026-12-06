@@ -50,7 +50,16 @@ export type ReportMismatch = Omit<CheckedClaim, "runId" | "promptId">;
 /** What a report shows of a logged action: no staff note, who marked it or what it cost. */
 export type ReportAction = Pick<
 	ActionLogEntry,
-	"id" | "kind" | "title" | "factKind" | "areaName" | "doneOn" | "recheckDueOn" | "recheckStatus" | "comparison"
+	| "id"
+	| "kind"
+	| "title"
+	| "factKind"
+	| "areaName"
+	| "doneOn"
+	| "recheckDueOn"
+	| "recheckStatus"
+	| "comparison"
+	| "siteFix"
 > & { prompts: string[] };
 
 export interface LocalReport {
@@ -198,6 +207,7 @@ async function actions(subjectId: string): Promise<ReportAction[]> {
 		recheckDueOn: entry.recheckDueOn,
 		recheckStatus: entry.recheckStatus,
 		comparison: entry.comparison,
+		siteFix: entry.siteFix,
 	}));
 }
 

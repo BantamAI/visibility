@@ -5,6 +5,7 @@ import {
 	doneItems,
 	MAX_RECHECK_AFTER_DAYS,
 	markActionDone,
+	markSiteFixDone,
 	updateAction,
 } from "@workspace/service/local/action-log";
 import { FACT_KINDS } from "@workspace/service/local/fact-accuracy";
@@ -49,6 +50,22 @@ export const markActionDoneFn = createServerFn({ method: "POST" })
 	.handler(async ({ data: { brandId, ...input } }) => {
 		const session = await requireBrandSession(brandId);
 		await withSubject(brandId, () => markActionDone(brandId, { ...input, markedBy: session.user.email }));
+	});
+
+export const markSiteFixDoneFn = createServerFn({ method: "POST" })
+	.validator(
+		z.object({
+			brandId: z.string(),
+			auditId: z.string().uuid(),
+			checkId: z.string().min(1).max(100),
+			note: z.string().max(2000).nullable(),
+			doneOn: day,
+			recheckAfterDays,
+		}),
+	)
+	.handler(async ({ data: { brandId, ...input } }) => {
+		const session = await requireBrandSession(brandId);
+		await withSubject(brandId, () => markSiteFixDone(brandId, { ...input, markedBy: session.user.email }));
 	});
 
 export const updateActionFn = createServerFn({ method: "POST" })

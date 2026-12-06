@@ -306,8 +306,8 @@ Code pointers: `packages/service/src/local/report-pages/report.ts`, `apps/web/sr
 Labels: `story`, `area:audit`, `area:report`, `size:S`, `tag:v1`. Milestone L5. Depends on: E53-S48 and E53-S17.
 
 Acceptance criteria:
-- [ ] `subject_action_kind` gains `site_fix`; any fix can be marked done with a note and date.
-- [ ] Marking a fix done re-audits its pages after N days (default 14) and re-runs the prompts tied to those pages, so the report shows the check result and visibility before and after.
+- [x] `subject_action_kind` gains `site_fix`; any fix can be marked done with a note and date.
+- [x] Marking a fix done re-audits its pages after N days (default 14) and re-runs the prompts tied to those pages, so the report shows the check result and visibility before and after.
 
 Code pointers: `packages/service/src/local/action-log/`, `subjectActionKind` in `packages/service/src/local/schema.ts`.
 

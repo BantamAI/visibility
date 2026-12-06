@@ -364,10 +364,12 @@ function AuditCard({
 function AuditFindings({
 	brandId,
 	auditId,
+	auditCreatedAt,
 	comparison,
 }: {
 	brandId: string;
 	auditId: string;
+	auditCreatedAt: string;
 	comparison: SiteAuditComparison | null;
 }) {
 	const view = useQuery({
@@ -387,7 +389,11 @@ function AuditFindings({
 						<TabsTrigger value="site">Site-Wide Checks ({siteResults.length})</TabsTrigger>
 					</TabsList>
 					<TabsContent value="fixes" className="pt-4">
-						<FixList fixes={fixes} newChecks={new Set(comparison?.diff?.new.map((check) => check.id))} />
+						<FixList
+							fixes={fixes}
+							newChecks={new Set(comparison?.diff?.new.map((check) => check.id))}
+							audit={{ brandId, auditId, createdAt: auditCreatedAt }}
+						/>
 					</TabsContent>
 					<TabsContent value="pages" className="pt-4">
 						<PageGrid brandId={brandId} auditId={auditId} view={view.data} />
@@ -425,7 +431,9 @@ function SiteAuditPage() {
 			<div className="space-y-4">
 				<AuditCard brandId={brandId} audit={audit} loading={latest.isLoading} comparison={changes} />
 				{changes && <AuditChanges comparison={changes} />}
-				{completeId && <AuditFindings brandId={brandId} auditId={completeId} comparison={changes} />}
+				{completeId && audit && (
+					<AuditFindings brandId={brandId} auditId={completeId} auditCreatedAt={audit.createdAt} comparison={changes} />
+				)}
 			</div>
 		</PageHeader>
 	);

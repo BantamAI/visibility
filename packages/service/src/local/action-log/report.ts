@@ -16,8 +16,13 @@ import {
 } from "../schema";
 import { type ActionComparison, compareOutcomes, type RunOutcome } from "./compare";
 import { baselineScans, recheckDueOn } from "./recheck";
+import { type SiteFixComparison, siteFixComparisons } from "./site-fix";
 
-/** `waiting` for its day; `nothing_to_recheck` when its prompts had no scan before it was done. */
+/**
+ * `waiting` for its day; `nothing_to_recheck` when its prompts had no scan before it was done. A
+ * site fix is `running` until both its pages' audit and its prompts' scans are done, and is never
+ * `nothing_to_recheck`, since its pages are always audited again.
+ */
 export type RecheckStatus = "waiting" | "running" | "complete" | "nothing_to_recheck";
 
 export interface ActionLogEntry {
@@ -36,7 +41,10 @@ export interface ActionLogEntry {
 	recheckEstimateUsd: number | null;
 	markedBy: string;
 	createdAt: string;
+	/** Answers to its prompts before and after; empty for a site fix no answer cites. */
 	comparison: ActionComparison;
+	/** A site fix's check before and after; null for any other kind. */
+	siteFix: SiteFixComparison | null;
 }
 
 interface ScannedRun {
@@ -79,10 +87,16 @@ async function mismatchedRuns(subjectId: string, runIds: readonly string[], load
 	return wrong;
 }
 
-function statusOf(action: SubjectAction, recheck: readonly GridScan[]): RecheckStatus {
+function statusOf(action: SubjectAction, recheck: readonly GridScan[], siteFix?: SiteFixComparison): RecheckStatus {
+	const scansRunning = recheck.some((scan) => scan.status === "running");
+	if (siteFix) {
+		if (!siteFix.recheck) return action.recheckStartedAt && scansRunning ? "running" : "waiting";
+		const auditing = siteFix.recheck.status !== "complete";
+		return auditing || scansRunning || !action.recheckStartedAt ? "running" : "complete";
+	}
 	if (!action.recheckStartedAt) return "waiting";
 	if (recheck.length === 0) return "nothing_to_recheck";
-	return recheck.some((scan) => scan.status === "running") ? "running" : "complete";
+	return scansRunning ? "running" : "complete";
 }
 
 const estimateOf = (scans: readonly GridScan[]) =>
@@ -104,7 +118,7 @@ export async function actionLog(subjectId: string, loadApiFacts?: LoadApiFacts):
 	if (actions.length === 0) return [];
 
 	const actionIds = actions.map(({ action }) => action.id);
-	const [baselines, rechecks, promptRows] = await Promise.all([
+	const [baselines, rechecks, promptRows, siteFixes] = await Promise.all([
 		Promise.all(actions.map(({ action }) => baselineScans(action))),
 		db
 			.select()
@@ -119,6 +133,7 @@ export async function actionLog(subjectId: string, loadApiFacts?: LoadApiFacts):
 					inArray(prompts.id, [...new Set(actions.flatMap(({ action }) => action.promptIds))]),
 				),
 			),
+		siteFixComparisons(actions.map(({ action }) => action)),
 	]);
 
 	const scanIds = [...new Set([...baselines.flat(), ...rechecks].map((scan) => scan.id))];
@@ -149,7 +164,8 @@ export async function actionLog(subjectId: string, loadApiFacts?: LoadApiFacts):
 						: { model: run.model, read: run.mentionsRead, hit: run.named },
 				);
 		};
-		const status = statusOf(action, recheck);
+		const siteFix = siteFixes.get(action.id);
+		const status = statusOf(action, recheck, siteFix);
 		return {
 			id: action.id,
 			kind: action.kind,
@@ -173,6 +189,7 @@ export async function actionLog(subjectId: string, loadApiFacts?: LoadApiFacts):
 				outcomes(baselines[i]),
 				outcomes(recheck),
 			),
+			siteFix: siteFix ?? null,
 		};
 	});
 }

@@ -284,14 +284,20 @@ export const factClaimKind = pgEnum("fact_claim_kind", [
 	"price",
 ]);
 
-export const subjectActionKind = pgEnum("subject_action_kind", ["opportunity", "citation_gap", "fact_mismatch"]);
+export const subjectActionKind = pgEnum("subject_action_kind", [
+	"opportunity",
+	"citation_gap",
+	"fact_mismatch",
+	"site_fix",
+]);
 export type SubjectActionKind = (typeof subjectActionKind.enumValues)[number];
 
 /**
- * Something staff did for a subject: an opportunity taken, a citation gap worked on or a wrong fact
- * corrected. `recheck_after_days` after `done_on`, its prompts run again on the routes and points of
- * their latest scans before it, and the report compares the two. `item_key` finds the item again on
- * the page it came from. `area_id` has no foreign key, so an action outlives its area.
+ * Something staff did for a subject: an opportunity taken, a citation gap worked on, a wrong fact
+ * corrected or a site audit fix made. `recheck_after_days` after `done_on`, its prompts run again on
+ * the routes and points of their latest scans before it, and the report compares the two; a site
+ * fix's pages are audited again too. `item_key` finds the item again on the page it came from.
+ * `area_id`, `audit_id` and `recheck_audit_id` have no foreign key, so an action outlives them.
  */
 export const subjectActions = pgTable(
 	"subject_actions",
@@ -307,6 +313,13 @@ export const subjectActions = pgTable(
 		factKind: factClaimKind("fact_kind"),
 		/** Only a citation gap's area; null re-checks every area. */
 		areaId: uuid("area_id"),
+		/** A site fix's audit, check and the pages it named there; empty for a problem with the whole site. */
+		auditId: uuid("audit_id"),
+		checkId: text("check_id"),
+		pageUrls: text("page_urls").array(),
+		/** The audit that checked a site fix again, once one was queued or found. */
+		recheckAuditId: uuid("recheck_audit_id"),
+		/** A site fix's are the prompts whose answers cite its pages, which may be none. */
 		promptIds: uuid("prompt_ids").array().notNull(),
 		note: text("note"),
 		doneOn: date("done_on", { mode: "string" }).notNull(),
@@ -329,7 +342,15 @@ export const subjectActions = pgTable(
 		check("subject_actions_fact_kind_check", sql`(${table.kind} = 'fact_mismatch') = (${table.factKind} IS NOT NULL)`),
 		check("subject_actions_item_key_check", sql`btrim(${table.itemKey}) <> ''`),
 		check("subject_actions_title_check", sql`btrim(${table.title}) <> ''`),
-		check("subject_actions_prompt_ids_check", sql`cardinality(${table.promptIds}) >= 1`),
+		// Written without 'site_fix', which can't be used in the transaction that adds it to the enum.
+		check(
+			"subject_actions_site_fix_check",
+			sql`(${table.auditId} IS NULL) = (${table.checkId} IS NULL) AND (${table.auditId} IS NULL) = (${table.pageUrls} IS NULL) AND (${table.auditId} IS NOT NULL OR ${table.recheckAuditId} IS NULL)`,
+		),
+		check(
+			"subject_actions_prompt_ids_check",
+			sql`cardinality(${table.promptIds}) >= 1 OR ${table.auditId} IS NOT NULL`,
+		),
 		check("subject_actions_recheck_after_days_check", sql`${table.recheckAfterDays} BETWEEN 1 AND 90`),
 	],
 ).enableRLS();
@@ -1066,6 +1087,12 @@ export const siteAuditTrigger = pgEnum("site_audit_trigger", ["manual", "schedul
 export type SiteAuditTrigger = (typeof siteAuditTrigger.enumValues)[number];
 export const siteAuditCheckStatus = pgEnum("site_audit_check_status", ["pass", "warn", "fail", "info", "not_checked"]);
 
+/** What a re-check audit looks at: the fix's pages, after the homepage, in place of the sample, and the check it re-runs. */
+export interface SiteAuditFocus {
+	pages: string[];
+	checkId: string;
+}
+
 export interface SiteAuditCap {
 	reasons: CapReason[];
 	checks: string[];
@@ -1088,6 +1115,8 @@ export const siteAudits = pgTable(
 		trigger: siteAuditTrigger("trigger").notNull(),
 		requestedBy: text("requested_by"),
 		website: text("website").notNull(),
+		/** Only a re-check of a site fix's pages, which is kept out of the subject's audit history. */
+		focus: jsonb("focus").$type<SiteAuditFocus>(),
 		catalogVersion: integer("catalog_version").notNull(),
 		requestsLimit: integer("requests_limit").notNull(),
 		requestsUsed: integer("requests_used").default(0).notNull(),
