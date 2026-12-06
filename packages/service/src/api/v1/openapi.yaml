@@ -1,5 +1,694 @@
-openapi: 3.1.0
+openapi: 3.1.1
 info:
   title: Visibility Service API
   version: 1.0.0
-paths: {}
+  description: >-
+    The service's own operations. Each instance serves them inside its `/api/v1/openapi.json`,
+    beside the rest of the API, so they share its authentication, scopes, error envelope and
+    conventions, and may refer to its components.
+tags:
+  - name: Site Audits
+    description: >-
+      How ready a brand's website is for AI search: one published-weight score per audit, the
+      fixes ranked by what they'd earn, and the evidence behind each page's results. The score
+      measures the site, not how often answers mention the brand, so it is never combined with
+      mention rates.
+paths:
+  /brands/{brandId}/site-audits:
+    get:
+      summary: List site audits
+      description: >-
+        **Experimental — the response shape may still change.**
+
+
+        The brand's audits, newest first, so the first is the latest. Re-checks of a single
+        fix's pages are left out.
+      operationId: listSiteAudits
+      tags: [Site Audits]
+      security:
+        - BearerAuth: [read]
+      x-stability: experimental
+      parameters:
+        - $ref: "#/components/parameters/BrandIdPath"
+        - $ref: "#/components/parameters/Page"
+        - $ref: "#/components/parameters/Limit"
+      responses:
+        "200":
+          description: The brand's audits.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SiteAuditList"
+        "401":
+          $ref: "#/components/responses/UnauthorizedError"
+        "403":
+          $ref: "#/components/responses/ForbiddenError"
+        "404":
+          $ref: "#/components/responses/NotFoundError"
+        "429":
+          $ref: "#/components/responses/RateLimitError"
+        "500":
+          $ref: "#/components/responses/InternalServerError"
+    post:
+      summary: Start a site audit
+      description: >-
+        **Experimental — the response shape may still change.**
+
+
+        Queues an audit of the brand's website and answers at once with the queued audit. A
+        `quick` audit samples a handful of pages and finishes in minutes; a `full` audit crawls up
+        to the brand's page limit. Poll `GET /brands/{brandId}/site-audits/{auditId}` until its
+        `status` settles. An audit spends crawl requests and model calls within its flow's budget,
+        and a brand can have only one queued or running at a time.
+      operationId: startSiteAudit
+      tags: [Site Audits]
+      security:
+        - BearerAuth: [write]
+      x-stability: experimental
+      parameters:
+        - $ref: "#/components/parameters/BrandIdPath"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/StartSiteAuditRequest"
+      responses:
+        "202":
+          description: The audit is queued.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SiteAudit"
+        "400":
+          $ref: "#/components/responses/ValidationError"
+        "401":
+          $ref: "#/components/responses/UnauthorizedError"
+        "403":
+          $ref: "#/components/responses/ForbiddenError"
+        "404":
+          $ref: "#/components/responses/NotFoundError"
+        "409":
+          description: The brand already has an audit queued or running, or has no website to audit.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "429":
+          $ref: "#/components/responses/RateLimitError"
+        "500":
+          $ref: "#/components/responses/InternalServerError"
+  /brands/{brandId}/site-audits/{auditId}:
+    get:
+      summary: Get a site audit
+      description: >-
+        **Experimental — the response shape may still change.**
+
+
+        One audit's status and, once complete, its readiness score.
+      operationId: getSiteAudit
+      tags: [Site Audits]
+      security:
+        - BearerAuth: [read]
+      x-stability: experimental
+      parameters:
+        - $ref: "#/components/parameters/BrandIdPath"
+        - $ref: "#/components/parameters/SiteAuditIdPath"
+      responses:
+        "200":
+          description: The audit.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SiteAudit"
+        "400":
+          $ref: "#/components/responses/ValidationError"
+        "401":
+          $ref: "#/components/responses/UnauthorizedError"
+        "403":
+          $ref: "#/components/responses/ForbiddenError"
+        "404":
+          $ref: "#/components/responses/NotFoundError"
+        "429":
+          $ref: "#/components/responses/RateLimitError"
+        "500":
+          $ref: "#/components/responses/InternalServerError"
+  /brands/{brandId}/site-audits/{auditId}/fixes:
+    get:
+      summary: Get a site audit's ranked fixes
+      description: >-
+        **Experimental — the response shape may still change.**
+
+
+        Every failing or warning check of a complete audit, ranked by weight × share of
+        priority pages affected ÷ effort, with its pages grouped by template. Optional (O) items
+        follow every scored fix. Ranked under the current check catalog.
+      operationId: getSiteAuditFixes
+      tags: [Site Audits]
+      security:
+        - BearerAuth: [read]
+      x-stability: experimental
+      parameters:
+        - $ref: "#/components/parameters/BrandIdPath"
+        - $ref: "#/components/parameters/SiteAuditIdPath"
+      responses:
+        "200":
+          description: The ranked fixes.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: array
+                    items:
+                      $ref: "#/components/schemas/SiteAuditFix"
+                required: [data]
+        "400":
+          $ref: "#/components/responses/ValidationError"
+        "401":
+          $ref: "#/components/responses/UnauthorizedError"
+        "403":
+          $ref: "#/components/responses/ForbiddenError"
+        "404":
+          $ref: "#/components/responses/NotFoundError"
+        "409":
+          $ref: "#/components/responses/SiteAuditIncomplete"
+        "429":
+          $ref: "#/components/responses/RateLimitError"
+        "500":
+          $ref: "#/components/responses/InternalServerError"
+  /brands/{brandId}/site-audits/{auditId}/pages:
+    get:
+      summary: List a site audit's page results
+      description: >-
+        **Experimental — the response shape may still change.**
+
+
+        The pages a complete audit fetched, the homepage and other priority pages first, each
+        with the status of every page-level check on it. `checks` names the page-level checks
+        with a result on any page, in the order the Site Audit page shows them.
+      operationId: listSiteAuditPages
+      tags: [Site Audits]
+      security:
+        - BearerAuth: [read]
+      x-stability: experimental
+      parameters:
+        - $ref: "#/components/parameters/BrandIdPath"
+        - $ref: "#/components/parameters/SiteAuditIdPath"
+        - $ref: "#/components/parameters/Page"
+        - $ref: "#/components/parameters/Limit"
+      responses:
+        "200":
+          description: The audited pages.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SiteAuditPageList"
+        "400":
+          $ref: "#/components/responses/ValidationError"
+        "401":
+          $ref: "#/components/responses/UnauthorizedError"
+        "403":
+          $ref: "#/components/responses/ForbiddenError"
+        "404":
+          $ref: "#/components/responses/NotFoundError"
+        "409":
+          $ref: "#/components/responses/SiteAuditIncomplete"
+        "429":
+          $ref: "#/components/responses/RateLimitError"
+        "500":
+          $ref: "#/components/responses/InternalServerError"
+  /brands/{brandId}/site-audits/{auditId}/pages/{pageId}:
+    get:
+      summary: Get one audited page
+      description: >-
+        **Experimental — the response shape may still change.**
+
+
+        Every check's result on one audited page, failures first, with its evidence, fix and
+        sources.
+      operationId: getSiteAuditPage
+      tags: [Site Audits]
+      security:
+        - BearerAuth: [read]
+      x-stability: experimental
+      parameters:
+        - $ref: "#/components/parameters/BrandIdPath"
+        - $ref: "#/components/parameters/SiteAuditIdPath"
+        - name: pageId
+          in: path
+          description: Audited page identifier, from `GET /brands/{brandId}/site-audits/{auditId}/pages`.
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        "200":
+          description: The page and its results.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SiteAuditPageDetail"
+        "400":
+          $ref: "#/components/responses/ValidationError"
+        "401":
+          $ref: "#/components/responses/UnauthorizedError"
+        "403":
+          $ref: "#/components/responses/ForbiddenError"
+        "404":
+          $ref: "#/components/responses/NotFoundError"
+        "429":
+          $ref: "#/components/responses/RateLimitError"
+        "500":
+          $ref: "#/components/responses/InternalServerError"
+  /brands/{brandId}/site-audits/{auditId}/site-results:
+    get:
+      summary: Get a site audit's site-wide results
+      description: >-
+        **Experimental — the response shape may still change.**
+
+
+        The results of a complete audit's site-wide checks, such as robots.txt, sitemaps,
+        duplicate content and Business Profile consistency, failures first, with evidence and
+        sources.
+      operationId: getSiteAuditSiteResults
+      tags: [Site Audits]
+      security:
+        - BearerAuth: [read]
+      x-stability: experimental
+      parameters:
+        - $ref: "#/components/parameters/BrandIdPath"
+        - $ref: "#/components/parameters/SiteAuditIdPath"
+      responses:
+        "200":
+          description: The site-wide results.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: array
+                    items:
+                      $ref: "#/components/schemas/SiteAuditResult"
+                required: [data]
+        "400":
+          $ref: "#/components/responses/ValidationError"
+        "401":
+          $ref: "#/components/responses/UnauthorizedError"
+        "403":
+          $ref: "#/components/responses/ForbiddenError"
+        "404":
+          $ref: "#/components/responses/NotFoundError"
+        "409":
+          $ref: "#/components/responses/SiteAuditIncomplete"
+        "429":
+          $ref: "#/components/responses/RateLimitError"
+        "500":
+          $ref: "#/components/responses/InternalServerError"
+components:
+  parameters:
+    SiteAuditIdPath:
+      name: auditId
+      in: path
+      description: Site audit identifier.
+      required: true
+      schema:
+        type: string
+        format: uuid
+  responses:
+    SiteAuditIncomplete:
+      description: The audit hasn't completed, so it has no results yet. Retry once its `status` is `complete`.
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/Error"
+  schemas:
+    StartSiteAuditRequest:
+      type: object
+      properties:
+        flow:
+          type: string
+          enum: [quick, full]
+          description: "`quick` samples a handful of pages; `full` crawls up to the brand's page limit."
+      required: [flow]
+    CheckTier:
+      type: string
+      enum: [G1, G2, E, I, O]
+      description: >-
+        G1 a Google requirement, G2 a Google recommendation, E documented by another answer engine
+        or for AI agents, I industry practice with published evidence, and O optional: shown, never
+        scored.
+    CheckStatus:
+      type: string
+      enum: [pass, warn, fail, info, not_checked]
+    PriorityReason:
+      type: string
+      enum: [homepage, cited, losing-service, search-console]
+      description: Why a page counts double in the score.
+    TierSubtotal:
+      type: object
+      properties:
+        earned:
+          type: number
+        checked:
+          type: number
+          description: Weight that could be checked.
+        total:
+          type: number
+      required: [earned, checked, total]
+    SiteAudit:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        flow:
+          type: string
+          enum: [quick, full]
+        status:
+          type: string
+          enum: [queued, running, complete, failed, cancelled]
+        trigger:
+          type: string
+          enum: [manual, schedule, recheck]
+        website:
+          type: string
+        catalogVersion:
+          type: integer
+          description: The check catalog the audit ran under.
+        scoredVersion:
+          type: [integer, "null"]
+          description: The scorecard its score was last derived with; null until complete.
+        score:
+          type: [integer, "null"]
+          minimum: 0
+          maximum: 100
+          description: The readiness score; null until complete.
+        checkedShare:
+          type: [number, "null"]
+          minimum: 0
+          maximum: 1
+          description: The share of total check weight that could be checked.
+        tierSubtotals:
+          type: [object, "null"]
+          description: Earned, checked and total weight per scored tier.
+          additionalProperties:
+            $ref: "#/components/schemas/TierSubtotal"
+        tierWeights:
+          type: object
+          description: Each tier's weight in the score.
+          additionalProperties:
+            type: number
+        cap:
+          type: [object, "null"]
+          description: Set when failing G1 checks held the score at the cap.
+          properties:
+            reasons:
+              type: array
+              items:
+                type: string
+                enum: [homepage, priority-pages, site]
+            checks:
+              type: array
+              description: Titles of the checks holding the score at the cap.
+              items:
+                type: string
+            score:
+              type: integer
+              description: The most a capped audit can score.
+          required: [reasons, checks, score]
+        blocked:
+          type: boolean
+          description: The site refused the audit, so its unchecked results count as failures.
+        blockedReason:
+          type: [string, "null"]
+        error:
+          type: [string, "null"]
+          description: Why the audit failed.
+        pagesAudited:
+          type: integer
+        pagesPlanned:
+          type: integer
+        crawl:
+          type: [object, "null"]
+          description: What a full audit's crawl found; null for a quick audit.
+          properties:
+            found:
+              type: integer
+            fetched:
+              type: integer
+            pending:
+              type: integer
+            skipped:
+              type: object
+              description: URLs left out, by reason.
+              additionalProperties:
+                type: integer
+          required: [found, fetched, pending, skipped]
+        requestsUsed:
+          type: integer
+        requestsLimit:
+          type: integer
+        costUsd:
+          type: number
+          description: Model and vendor calls the audit paid for, in US dollars.
+        createdAt:
+          type: string
+          format: date-time
+        startedAt:
+          type: [string, "null"]
+          format: date-time
+        completedAt:
+          type: [string, "null"]
+          format: date-time
+      required:
+        - id
+        - flow
+        - status
+        - trigger
+        - website
+        - catalogVersion
+        - scoredVersion
+        - score
+        - checkedShare
+        - tierSubtotals
+        - tierWeights
+        - cap
+        - blocked
+        - blockedReason
+        - error
+        - pagesAudited
+        - pagesPlanned
+        - crawl
+        - requestsUsed
+        - requestsLimit
+        - costUsd
+        - createdAt
+        - startedAt
+        - completedAt
+    SiteAuditList:
+      type: object
+      properties:
+        data:
+          type: array
+          items:
+            $ref: "#/components/schemas/SiteAudit"
+        pagination:
+          $ref: "#/components/schemas/Pagination"
+      required: [data, pagination]
+    CheckSource:
+      type: object
+      description: A published page the check rests on.
+      properties:
+        title:
+          type: string
+        url:
+          type: string
+          format: uri
+        publisher:
+          type: string
+          enum: [google, engine, standard, research]
+        verified:
+          type: string
+          format: date
+          description: The day someone last confirmed the page still says what the check relies on.
+      required: [title, url, publisher, verified]
+    SiteAuditCheck:
+      type: object
+      properties:
+        id:
+          type: string
+        title:
+          type: string
+        tier:
+          $ref: "#/components/schemas/CheckTier"
+        optional:
+          type: boolean
+          description: An optional (O) or parked check, which doesn't move the score.
+      required: [id, title, tier, optional]
+    SiteAuditFixPage:
+      type: object
+      properties:
+        url:
+          type: string
+        status:
+          type: string
+          enum: [fail, warn]
+        priority:
+          type: array
+          items:
+            $ref: "#/components/schemas/PriorityReason"
+      required: [url, status, priority]
+    SiteAuditFix:
+      type: object
+      properties:
+        checkId:
+          type: string
+        title:
+          type: string
+        tier:
+          $ref: "#/components/schemas/CheckTier"
+        optional:
+          type: boolean
+        status:
+          type: string
+          enum: [fail, warn]
+        effort:
+          type: string
+          enum: [S, M, L]
+        fix:
+          type: string
+        sources:
+          type: array
+          items:
+            $ref: "#/components/schemas/CheckSource"
+        affectedShare:
+          type: number
+          description: >-
+            The weighted share of audited pages it's on, priority pages counting double and
+            warnings half; a site-wide problem is on all of them.
+        rank:
+          type: number
+          description: Weight × affected share ÷ effort cost. Zero for an optional fix.
+        capsScore:
+          type: boolean
+          description: The check is one of those holding the score at the cap.
+        templates:
+          type: array
+          description: The pages it names, grouped by the template they likely share.
+          items:
+            type: object
+            properties:
+              pattern:
+                type: string
+              layoutOf:
+                type: string
+                description: The template's first page, when its pages were matched by layout.
+              pages:
+                type: array
+                items:
+                  $ref: "#/components/schemas/SiteAuditFixPage"
+            required: [pattern, pages]
+      required:
+        - checkId
+        - title
+        - tier
+        - optional
+        - status
+        - effort
+        - fix
+        - sources
+        - affectedShare
+        - rank
+        - capsScore
+        - templates
+    SiteAuditPage:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        url:
+          type: string
+        finalUrl:
+          type: [string, "null"]
+          description: Where redirects ended; null when the page wasn't fetched.
+        httpStatus:
+          type: [integer, "null"]
+        priority:
+          type: array
+          items:
+            $ref: "#/components/schemas/PriorityReason"
+        templateUrl:
+          type: [string, "null"]
+          description: The first page of the template this page shares with others.
+      required: [id, url, finalUrl, httpStatus, priority, templateUrl]
+    SiteAuditPageList:
+      type: object
+      properties:
+        checks:
+          type: array
+          items:
+            $ref: "#/components/schemas/SiteAuditCheck"
+        data:
+          type: array
+          items:
+            allOf:
+              - $ref: "#/components/schemas/SiteAuditPage"
+              - type: object
+                properties:
+                  results:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        checkId:
+                          type: string
+                        status:
+                          $ref: "#/components/schemas/CheckStatus"
+                      required: [checkId, status]
+                required: [results]
+        pagination:
+          $ref: "#/components/schemas/Pagination"
+      required: [checks, data, pagination]
+    SiteAuditResult:
+      allOf:
+        - $ref: "#/components/schemas/SiteAuditCheck"
+        - type: object
+          properties:
+            status:
+              $ref: "#/components/schemas/CheckStatus"
+            evidence:
+              type: object
+              description: >-
+                What the check found. `text` is always present; the other fields depend on the
+                check, such as `pages`, the judge's `verdicts`, CrUX `fieldData`, `local`
+                comparisons, `duplicates` and per-page `issues`.
+              properties:
+                text:
+                  type: string
+                pages:
+                  type: array
+                  items:
+                    type: string
+              required: [text]
+              additionalProperties: true
+            fix:
+              type: [string, "null"]
+            sources:
+              type: array
+              items:
+                $ref: "#/components/schemas/CheckSource"
+          required: [status, evidence, fix, sources]
+    SiteAuditPageDetail:
+      type: object
+      properties:
+        page:
+          $ref: "#/components/schemas/SiteAuditPage"
+        results:
+          type: array
+          items:
+            $ref: "#/components/schemas/SiteAuditResult"
+      required: [page, results]

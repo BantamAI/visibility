@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { deploymentOpenApiSpec } from "../openapi";
+import { deploymentOpenApiSpec, mergeOpenApiSpecs, type OpenApiDocument } from "../openapi";
 
 const ELMO = { name: "ChatSpy", url: "https://chatspy.example.com" };
 const AGENCY = { name: "Acme Visibility", url: "https://visibility.acme.com" };
@@ -42,5 +42,57 @@ describe("deploymentOpenApiSpec", () => {
 		const spec = deploymentOpenApiSpec(ELMO, "https://chatspy.example.com");
 
 		expect(Object.keys(spec.paths as object)).toContain("/brands");
+	});
+
+	it("serves the service's own operations beside upstream's", () => {
+		const spec = deploymentOpenApiSpec(ELMO, "https://chatspy.example.com");
+
+		expect(Object.keys(spec.paths as object)).toEqual(
+			expect.arrayContaining([
+				"/brands",
+				"/brands/{brandId}/site-audits",
+				"/brands/{brandId}/site-audits/{auditId}/fixes",
+			]),
+		);
+		expect(spec.components?.schemas).toHaveProperty("SiteAudit");
+		expect(spec.components?.schemas).toHaveProperty("Brand");
+		expect(spec.tags?.map((tag) => tag.name)).toEqual(expect.arrayContaining(["Brands", "Site Audits"]));
+	});
+
+	it("resolves every reference the service spec makes", () => {
+		const spec = deploymentOpenApiSpec(ELMO, "https://chatspy.example.com");
+		const refs = JSON.stringify(spec).match(/"\$ref":"#\/[^"]+"/g) ?? [];
+
+		for (const ref of new Set(refs)) {
+			const path = ref.slice('"$ref":"#/'.length, -1).split("/");
+			const target = path.reduce<unknown>((node, key) => (node as Record<string, unknown> | undefined)?.[key], spec);
+			expect(target, ref).toBeDefined();
+		}
+	});
+});
+
+describe("mergeOpenApiSpecs", () => {
+	const base: OpenApiDocument = {
+		info: { title: "Base" },
+		paths: { "/brands": {} },
+		components: { schemas: { Brand: {} } },
+		tags: [{ name: "Brands" }],
+	};
+
+	it("refuses a service path that redefines an upstream one", () => {
+		expect(() => mergeOpenApiSpecs(base, { info: {}, paths: { "/brands": {} } })).toThrow(/path "\/brands"/);
+	});
+
+	it("refuses a service component that redefines an upstream one", () => {
+		expect(() => mergeOpenApiSpecs(base, { info: {}, components: { schemas: { Brand: {} } } })).toThrow(
+			/component schemas "Brand"/,
+		);
+	});
+
+	it("keeps the upstream document's info and servers", () => {
+		const merged = mergeOpenApiSpecs({ ...base, servers: [{ url: "/api/v1" }] }, { info: { title: "Service" } });
+
+		expect(merged.info).toEqual({ title: "Base" });
+		expect(merged.servers).toEqual([{ url: "/api/v1" }]);
 	});
 });

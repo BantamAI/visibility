@@ -5,9 +5,9 @@
  */
 import { readdirSync, readFileSync, statSync } from "node:fs";
 import { join } from "node:path";
-import spec from "@workspace/api-spec";
 import { describe, expect, it } from "vitest";
 import { type ApiHandlerMeta, apiHandlerMeta } from "../handler";
+import { spec } from "../openapi";
 
 const V1_ROOT = join(import.meta.dirname, "../../../routes/api/v1");
 const HTTP_METHODS = ["GET", "POST", "PUT", "PATCH", "DELETE"] as const;
