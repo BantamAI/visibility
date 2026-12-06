@@ -66,6 +66,7 @@ const SCOPE_CHECKS = [
 /** Hand-written so a new tool has to be added here; fabricating arguments
  * silently skips whatever it fabricates wrong. */
 const WINDOW = { start: "2026-01-01T00:00:00Z", end: "2026-02-01T00:00:00Z" };
+const AUDIT = "00000000-0000-4000-8000-000000000001";
 
 const CALLS: Record<string, Record<string, unknown>> = {
 	list_brands: {},
@@ -83,6 +84,13 @@ const CALLS: Record<string, Record<string, unknown>> = {
 	get_opportunities: { brandId: "brand_1" },
 	list_runs: { promptId: "prompt_1", ...WINDOW },
 	get_run: { promptId: "prompt_1", runId: "run_1" },
+	list_site_audits: { brandId: "brand_1" },
+	get_site_audit: { brandId: "brand_1", auditId: AUDIT },
+	get_site_audit_fixes: { brandId: "brand_1", auditId: AUDIT },
+	get_site_audit_pages: { brandId: "brand_1", auditId: AUDIT },
+	get_site_audit_page: { brandId: "brand_1", auditId: AUDIT, pageId: "00000000-0000-4000-8000-000000000002" },
+	get_site_audit_site_results: { brandId: "brand_1", auditId: AUDIT },
+	start_site_audit: { brandId: "brand_1", flow: "quick" },
 };
 
 const NO_TENANT_DATA = ["whoami", "list_models"];

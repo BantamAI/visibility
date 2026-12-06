@@ -11,6 +11,15 @@ import type { McpTool } from "./define";
 import { listModels, whoami } from "./identity";
 import { createPromptsTool, listPromptsTool, listPromptTags, updatePromptTool } from "./prompts";
 import { getRun, listRuns } from "./runs";
+import {
+	getSiteAudit,
+	getSiteAuditFixes,
+	getSiteAuditPage,
+	getSiteAuditPages,
+	getSiteAuditSiteResults,
+	listSiteAuditsTool,
+	startSiteAuditTool,
+} from "./site-audits";
 
 export type { McpTool } from "./define";
 
@@ -32,6 +41,13 @@ export const MCP_TOOLS: readonly McpTool[] = [
 	getOpportunities,
 	listRuns,
 	getRun,
+	listSiteAuditsTool,
+	getSiteAudit,
+	getSiteAuditFixes,
+	getSiteAuditPages,
+	getSiteAuditPage,
+	getSiteAuditSiteResults,
+	startSiteAuditTool,
 ];
 
 /** Filtered rather than refused at call time, so `tools/list` is an honest
