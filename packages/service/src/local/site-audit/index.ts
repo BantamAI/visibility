@@ -8,9 +8,11 @@ export {
 	failStaleAudits,
 	latestSiteAudit,
 	NoWebsiteError,
+	RECHECK_PAGES,
 	recordAuditSpend,
 	requestFullAudit,
 	requestQuickAudit,
+	requestRecheckAudit,
 	rescoreSiteAudits,
 	siteAuditFixes,
 } from "./audits";

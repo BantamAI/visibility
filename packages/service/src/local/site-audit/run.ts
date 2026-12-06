@@ -16,7 +16,7 @@ import {
 import { eq } from "drizzle-orm";
 import { type CruxProvider, configuredCruxProvider } from "../../providers/crux";
 import { configuredPlacesProvider, type PlacesProvider } from "../../providers/places";
-import { type SiteAudit, type SiteAuditStatus, siteAudits, subjectServices } from "../schema";
+import { type SiteAudit, type SiteAuditFocus, type SiteAuditStatus, siteAudits, subjectServices } from "../schema";
 import {
 	type AuditPageRun,
 	type AuditResultRun,
@@ -25,6 +25,7 @@ import {
 	completeSiteAudit,
 	failSiteAudit,
 	lockRunningAudit,
+	RECHECK_PAGES,
 	recordAuditSpend,
 	releaseSiteAudit,
 	reportAuditProgress,
@@ -47,7 +48,7 @@ import {
 	updateCrawlProgress,
 } from "./crawl";
 import { crawlUrl } from "./crawl-scope";
-import { judgeRubricPages, type RubricPage } from "./helpful-content/audit";
+import { judgeRubricPages, RUBRIC_CHECKS, type RubricPage } from "./helpful-content/audit";
 import { anthropicJudgeCall, type JudgeCall } from "./helpful-content/judge";
 import type { SubjectServiceNames } from "./helpful-content/rubric-pages";
 import {
@@ -64,6 +65,7 @@ import {
 	citedPriorityPages,
 	FULL_CITED_PAGES,
 	loadCitedUrls,
+	pageKey,
 	QUICK_CITED_PAGES,
 	QUICK_SAMPLED_PAGES,
 } from "./quick";
@@ -91,6 +93,7 @@ export interface AuditRunOptions {
 interface RubricContext {
 	auditId: string;
 	flow: AuditFlow;
+	focus: SiteAuditFocus | null;
 	services: SubjectServiceNames[];
 	call: JudgeCall | null;
 }
@@ -122,6 +125,12 @@ function catalogResults(upstream: CheckResult[], metadata: CheckResult[]): Audit
 			evidence: { text: result.evidence, ...(result.pages && { pages: result.pages }) },
 			fix: result.fix === undefined ? null : (catalogCheck(result.id)?.fix ?? result.fix),
 		}));
+}
+
+/** The audited pages a re-check was asked for, the homepage among them when it's one of the fix's pages. */
+function focusedUrls(audited: readonly PageArtifacts[], focus: SiteAuditFocus): string[] {
+	const wanted = new Set(focus.pages.flatMap((url) => pageKey(url) ?? []));
+	return audited.flatMap((page) => (wanted.has(pageKey(page.url) ?? "") ? [page.url] : []));
 }
 
 /** Fetched HTML pages, with why each is a priority page, as the content rubric chooses from them. */
@@ -187,18 +196,20 @@ async function auditWebsite(
 		throw new SiteUnreachableError(`Couldn't reach ${website}: ${reason}.`);
 	}
 
+	const { focus } = rubric;
+	// A re-check audits the fix's pages, on whichever of the site's hosts they were found, in place of the sample and cited pages.
 	const citedPages = citedPriorityPages(
-		cited,
+		focus ? focus.pages.map((url) => ({ url, citations: 1 })) : cited,
 		host.finalOrigin,
 		resolved.map((entry) => entry.host),
-		rubric.flow === "full" ? FULL_CITED_PAGES : QUICK_CITED_PAGES,
+		focus ? RECHECK_PAGES : rubric.flow === "full" ? FULL_CITED_PAGES : QUICK_CITED_PAGES,
 	);
 	const site = await gatherSite({
 		fetcher,
 		origin: host.finalOrigin,
 		homepage: host.homepage,
 		priorityPages: citedPages.urls,
-		pageLimit: Math.min(budget.pages, QUICK_SAMPLED_PAGES + citedPages.count),
+		pageLimit: focus ? 1 + citedPages.count : Math.min(budget.pages, QUICK_SAMPLED_PAGES + citedPages.count),
 		userAgentToken: fetcher.robotsToken,
 	});
 	const aliases = resolved.filter((entry) => entry.outcome === "alias" && entry.finalOrigin === site.origin);
@@ -210,7 +221,7 @@ async function auditWebsite(
 	const pages: AuditPageRun[] = audited.map((page, index) => ({
 		...auditedPage(page, fetchedAt.get(page.html.requestedUrl) ?? new Date()),
 		// gatherSite always puts the homepage first.
-		priority: index === 0 ? ["homepage"] : citedUrls.has(page.url) ? ["cited"] : [],
+		priority: index === 0 ? ["homepage"] : !focus && citedUrls.has(page.url) ? ["cited"] : [],
 	}));
 
 	const [rubricResults, vitalsResults, localResults] = await Promise.all([
@@ -220,6 +231,7 @@ async function auditWebsite(
 					services: rubric.services,
 					call: rubric.call,
 					signal,
+					only: focus ? focusedUrls(audited, focus) : undefined,
 					recordSpend: ({ model, costUsd }) =>
 						recordAuditSpend(rubric.auditId, { kind: "llm", provider: "anthropic-api", model, costUsd }),
 				})
@@ -274,17 +286,24 @@ function auditFetcher(
 	});
 }
 
-function vendors(options: AuditRunOptions) {
+/** A re-check pays only for the vendor or LLM its check needs; the rest of its checks cost nothing to run. */
+function vendors(options: AuditRunOptions, focus: SiteAuditFocus | null) {
+	const needed = (...checkIds: string[]) => !focus || checkIds.includes(focus.checkId);
 	return {
-		call: options.judge === undefined ? anthropicJudgeCall() : options.judge,
-		crux: options.crux === undefined ? configuredCruxProvider() : options.crux,
-		places:
-			options.places === undefined
+		call: !needed(...RUBRIC_CHECKS) ? null : options.judge === undefined ? anthropicJudgeCall() : options.judge,
+		crux: !needed("core-web-vitals") ? null : options.crux === undefined ? configuredCruxProvider() : options.crux,
+		places: !needed("nap-consistency", "gbp-website")
+			? null
+			: options.places === undefined
 				? process.env.GOOGLE_PLACES_API_KEY
 					? configuredPlacesProvider()
 					: null
 				: options.places,
-		readFacts: options.readFacts === undefined ? anthropicFactsReader() : options.readFacts,
+		readFacts: !needed("facts-on-site")
+			? null
+			: options.readFacts === undefined
+				? anthropicFactsReader()
+				: options.readFacts,
 	};
 }
 
@@ -297,23 +316,26 @@ interface Slice {
 	options: AuditRunOptions;
 }
 
-/** Everything a quick audit does, for the site's homepage, a sample of its pages and the ones engines cite. */
+/**
+ * Everything a quick audit does, for the site's homepage, a sample of its pages and the ones engines
+ * cite; or, for a re-check, the homepage and the fix's pages.
+ */
 async function auditSite(slice: Slice, fetchUntil: number | undefined) {
 	const { audit, signal, progress, options } = slice;
 	const services = await db
 		.select({ name: subjectServices.name, jobs: subjectServices.jobs })
 		.from(subjectServices)
 		.where(eq(subjectServices.subjectId, audit.subjectId));
-	const { call, crux, places, readFacts } = vendors(options);
+	const { call, crux, places, readFacts } = vendors(options, audit.focus);
 	const [record, cited] = await Promise.all([
 		loadLocalRecord(audit.subjectId, services),
-		loadCitedUrls(audit.subjectId, audit.website),
+		audit.focus ? [] : loadCitedUrls(audit.subjectId, audit.website),
 	]);
 	return auditWebsite(
 		audit.website,
 		{ requests: audit.requestsLimit - audit.requestsUsed, pages: audit.pagesPlanned, fetchUntil },
 		cited,
-		{ auditId: audit.id, flow: audit.flow, services, call },
+		{ auditId: audit.id, flow: audit.flow, focus: audit.focus, services, call },
 		{ auditId: audit.id, flow: audit.flow, crux },
 		{ auditId: audit.id, subjectId: audit.subjectId, record, places, readFacts },
 		signal,

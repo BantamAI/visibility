@@ -5,6 +5,7 @@ import { and, asc, desc, eq, inArray, isNull, lt, or, sql } from "drizzle-orm";
 import {
 	type SiteAudit,
 	type SiteAuditEvidence,
+	type SiteAuditFocus,
 	type SiteAuditTrigger,
 	siteAuditPages,
 	siteAuditResults,
@@ -52,7 +53,7 @@ export class NoWebsiteError extends Error {
 async function queueAudit(
 	subjectId: string,
 	request: { trigger: SiteAuditTrigger; requestedBy?: string },
-	plan: { flow: SiteAudit["flow"]; requestsLimit: number; pagesPlanned: number },
+	plan: { flow: SiteAudit["flow"]; requestsLimit: number; pagesPlanned: number; focus?: SiteAuditFocus },
 ): Promise<SiteAudit> {
 	await failStaleAudits();
 	const [brand] = await db.select({ website: brands.website }).from(brands).where(eq(brands.id, subjectId)).limit(1);
@@ -92,6 +93,27 @@ export function requestQuickAudit(
 	});
 }
 
+/** The most pages a re-check audits besides the homepage: the quick flow's page budget. */
+export const RECHECK_PAGES = QUICK_AUDIT_BUDGET.pages - 1;
+
+/**
+ * Queues a quick audit of a fix's pages, after the homepage and in place of the sample, on the
+ * quick flow's budget; otherwise as `requestQuickAudit`. Pages past `RECHECK_PAGES` aren't audited.
+ */
+export function requestRecheckAudit(subjectId: string, focus: SiteAuditFocus): Promise<SiteAudit> {
+	const pages = focus.pages.slice(0, RECHECK_PAGES);
+	return queueAudit(
+		subjectId,
+		{ trigger: "recheck" },
+		{
+			flow: "quick",
+			requestsLimit: QUICK_AUDIT_BUDGET.requests,
+			pagesPlanned: 1 + pages.length,
+			focus: { ...focus, pages },
+		},
+	);
+}
+
 /** Queues a full audit, which crawls up to the subject's page limit; otherwise as `requestQuickAudit`. */
 export async function requestFullAudit(
 	subjectId: string,
@@ -105,11 +127,12 @@ export async function requestFullAudit(
 	});
 }
 
+/** The subject's latest audit, leaving out re-checks of a fix's pages. */
 export async function latestSiteAudit(subjectId: string): Promise<SiteAudit | null> {
 	const [audit] = await db
 		.select()
 		.from(siteAudits)
-		.where(eq(siteAudits.subjectId, subjectId))
+		.where(and(eq(siteAudits.subjectId, subjectId), isNull(siteAudits.focus)))
 		.orderBy(desc(siteAudits.createdAt))
 		.limit(1);
 	return audit ?? null;

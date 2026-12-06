@@ -16,9 +16,11 @@ export interface RubricJudging {
 	/** Records what judging one page cost, as it's spent. */
 	recordSpend: (spend: { model: string; costUsd: number }) => Promise<void>;
 	signal: AbortSignal;
+	/** A re-check's pages, judged in place of the flow's choice. */
+	only?: readonly string[];
 }
 
-const CHECKS = [...new Set(RUBRIC_GROUPS.map((group) => group.check))];
+export const RUBRIC_CHECKS = [...new Set(RUBRIC_GROUPS.map((group) => group.check))];
 
 function statusOf(verdicts: readonly GroupVerdict[]): AuditResultRun["status"] {
 	if (verdicts.some((verdict) => verdict.label === "fail")) return "fail";
@@ -38,7 +40,7 @@ function summary(verdicts: readonly GroupVerdict[], groups: readonly RubricGroup
 }
 
 function judgedResults(url: string, verdicts: readonly GroupVerdict[], pageCostUsd: number): AuditResultRun[] {
-	return CHECKS.map((checkId) => {
+	return RUBRIC_CHECKS.map((checkId) => {
 		const groups = RUBRIC_GROUPS.filter((group) => group.check === checkId);
 		const own = verdicts.filter((verdict) => groups.some((group) => group.id === verdict.group));
 		const status = statusOf(own);
@@ -58,7 +60,7 @@ function judgedResults(url: string, verdicts: readonly GroupVerdict[], pageCostU
 }
 
 const uncheckedResults = (url: string, reason: string): AuditResultRun[] =>
-	CHECKS.map((checkId) => ({
+	RUBRIC_CHECKS.map((checkId) => ({
 		checkId,
 		pageUrl: url,
 		status: "not_checked",
@@ -93,9 +95,10 @@ export async function judgeRubricPages(
 	pages: readonly RubricPage[],
 	judging: RubricJudging,
 ): Promise<AuditResultRun[]> {
-	const chosen = rubricPages(judging.flow, pages, judging.services).map(
-		(url) => pages.find((candidate) => candidate.url === url) as RubricPage,
-	);
+	const urls = judging.only
+		? pages.flatMap((page) => (judging.only?.includes(page.url) ? [page.url] : []))
+		: rubricPages(judging.flow, pages, judging.services);
+	const chosen = urls.map((url) => pages.find((candidate) => candidate.url === url) as RubricPage);
 	const results: AuditResultRun[][] = [];
 	const [first, ...rest] = chosen;
 	if (first && !judging.signal.aborted) results[0] = await judgeOne(first, judging);

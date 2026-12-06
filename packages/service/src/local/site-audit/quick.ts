@@ -27,16 +27,19 @@ function domainOf(website: string): string | undefined {
 	}
 }
 
-/** The subject's own pages that tracked answers cite, most cited first. */
-export async function loadCitedUrls(subjectId: string, website: string): Promise<CitedUrl[]> {
+/** The domains citations name the subject's own site by: its website's and any additional ones. */
+export async function siteDomains(subjectId: string, website: string): Promise<string[]> {
 	const [brand] = await db
 		.select({ additionalDomains: brands.additionalDomains })
 		.from(brands)
 		.where(eq(brands.id, subjectId))
 		.limit(1);
-	const domains = [
-		...new Set([website, ...(brand?.additionalDomains ?? [])].flatMap((entry) => domainOf(entry) ?? [])),
-	];
+	return [...new Set([website, ...(brand?.additionalDomains ?? [])].flatMap((entry) => domainOf(entry) ?? []))];
+}
+
+/** The subject's own pages that tracked answers cite, most cited first. */
+export async function loadCitedUrls(subjectId: string, website: string): Promise<CitedUrl[]> {
+	const domains = await siteDomains(subjectId, website);
 	if (domains.length === 0) return [];
 	const count = sql<number>`count(*)::int`;
 	return db
@@ -61,6 +64,24 @@ function onOrigin(cited: string, origin: string, siteHosts: ReadonlySet<string>)
 		if (/^utm_/i.test(key) || key === "srsltid") page.searchParams.delete(key);
 	}
 	return page;
+}
+
+/**
+ * One page however it's written: with or without www or a trailing slash, tracking parameters or a
+ * fragment. Undefined for a URL that isn't one.
+ */
+export function pageKey(url: string): string | undefined {
+	let parsed: URL;
+	try {
+		parsed = new URL(url);
+	} catch {
+		return undefined;
+	}
+	if (!/^https?:$/.test(parsed.protocol)) return undefined;
+	for (const key of [...parsed.searchParams.keys()]) {
+		if (/^utm_/i.test(key) || key === "srsltid") parsed.searchParams.delete(key);
+	}
+	return `${bareHost(parsed.hostname)}${parsed.pathname.replace(/\/+$/, "") || "/"}${parsed.search}`;
 }
 
 /**

@@ -1,5 +1,5 @@
 import { db } from "@workspace/lib/db/db";
-import { and, asc, desc, eq, lt } from "drizzle-orm";
+import { and, asc, desc, eq, isNull, lt } from "drizzle-orm";
 import { type ReportLinkKind, siteAudits } from "../schema";
 import {
 	type AuditFlow,
@@ -62,6 +62,7 @@ async function clientHistory(latest: Audit, since: Date) {
 				eq(siteAudits.status, "complete"),
 				eq(siteAudits.flow, latest.flow),
 				eq(siteAudits.catalogVersion, latest.catalogVersion),
+				isNull(siteAudits.focus),
 				lt(siteAudits.completedAt, latest.completedAt),
 			),
 		)
@@ -98,6 +99,7 @@ export async function reportReadiness(
 			and(
 				eq(siteAudits.subjectId, subjectId),
 				eq(siteAudits.status, "complete"),
+				isNull(siteAudits.focus),
 				lt(siteAudits.completedAt, period.until),
 			),
 		)

@@ -1,6 +1,6 @@
 import { db } from "@workspace/lib/db/db";
 import type { CheckStatus } from "@workspace/site-audit";
-import { and, desc, eq, lt } from "drizzle-orm";
+import { and, desc, eq, isNull, lt } from "drizzle-orm";
 import { siteAuditPages, siteAuditResults, siteAudits } from "../schema";
 import { CHECK_CATALOG, catalogCheck, isScored } from "./catalog";
 import type { AuditCheck } from "./view";
@@ -117,10 +117,13 @@ export async function auditResults(auditId: string): Promise<ComparedResult[]> {
 		.where(eq(siteAuditResults.auditId, auditId));
 }
 
-/** A complete audit against the subject's last complete audit of the same flow before it; null when there's none. */
+/**
+ * A complete audit against the subject's last complete audit of the same flow before it; null when
+ * there's none. A re-check of a fix's pages is neither compared nor compared with.
+ */
 export async function compareWithPreviousAudit(auditId: string): Promise<AuditComparison | null> {
 	const [current] = await db.select().from(siteAudits).where(eq(siteAudits.id, auditId)).limit(1);
-	if (current?.status !== "complete") return null;
+	if (current?.status !== "complete" || current.focus) return null;
 	const [previous] = await db
 		.select()
 		.from(siteAudits)
@@ -129,6 +132,7 @@ export async function compareWithPreviousAudit(auditId: string): Promise<AuditCo
 				eq(siteAudits.subjectId, current.subjectId),
 				eq(siteAudits.flow, current.flow),
 				eq(siteAudits.status, "complete"),
+				isNull(siteAudits.focus),
 				lt(siteAudits.createdAt, current.createdAt),
 			),
 		)
