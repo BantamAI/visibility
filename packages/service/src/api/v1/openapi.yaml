@@ -133,6 +133,48 @@ paths:
           $ref: "#/components/responses/RateLimitError"
         "500":
           $ref: "#/components/responses/InternalServerError"
+  /brands/{brandId}/site-audits/{auditId}/cancel:
+    post:
+      summary: Cancel a site audit
+      description: >-
+        **Experimental — the response shape may still change.**
+
+
+        Stops a queued or running audit and answers with it as it stands, `cancelled`. The brand
+        can start another at once. A cancelled audit gets no score, and its results can't be read.
+      operationId: cancelSiteAudit
+      tags: [Site Audits]
+      security:
+        - BearerAuth: [write]
+      x-stability: experimental
+      parameters:
+        - $ref: "#/components/parameters/BrandIdPath"
+        - $ref: "#/components/parameters/SiteAuditIdPath"
+      responses:
+        "200":
+          description: The audit is cancelled.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SiteAudit"
+        "400":
+          $ref: "#/components/responses/ValidationError"
+        "401":
+          $ref: "#/components/responses/UnauthorizedError"
+        "403":
+          $ref: "#/components/responses/ForbiddenError"
+        "404":
+          $ref: "#/components/responses/NotFoundError"
+        "409":
+          description: The audit had already completed, failed or been cancelled.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "429":
+          $ref: "#/components/responses/RateLimitError"
+        "500":
+          $ref: "#/components/responses/InternalServerError"
   /brands/{brandId}/site-audits/{auditId}/fixes:
     get:
       summary: Get a site audit's ranked fixes

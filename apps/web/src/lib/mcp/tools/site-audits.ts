@@ -2,9 +2,10 @@
 import { z } from "zod";
 import { ApiError } from "@/lib/api/handler";
 import { requireBrandInScope } from "@/lib/api/scope";
-import { auditNotFound, pagination, requireCompleted, startRefusal } from "@/lib/api/site-audits";
+import { auditNotFound, pagination, requireCancelled, requireCompleted, startRefusal } from "@/lib/api/site-audits";
 import { principalActor } from "@/lib/auth/api-auth";
 import {
+	cancelSiteAuditById,
 	siteAuditFixList,
 	siteAuditHistory,
 	siteAuditPageDetail,
@@ -47,6 +48,20 @@ export const startSiteAuditTool = defineTool({
 		} catch (err) {
 			throw startRefusal(err) ?? err;
 		}
+	},
+});
+
+export const cancelSiteAuditTool = defineTool({
+	name: "cancel_site_audit",
+	title: "Cancel a site audit",
+	description:
+		"Stop a queued or running audit, freeing the brand to start another. A cancelled audit gets no score, and its results can't be read. An audit that has already finished, failed or been cancelled can't be cancelled.",
+	scopes: ["write"],
+	readOnly: false,
+	input: { brandId: brandIdArg, auditId: auditIdArg },
+	run: async ({ auth }, args) => {
+		const brand = await requireBrandInScope(auth, args.brandId);
+		return requireCancelled(await cancelSiteAuditById(brand.id, args.auditId), args.auditId);
 	},
 });
 

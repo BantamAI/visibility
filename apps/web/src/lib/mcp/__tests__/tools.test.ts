@@ -8,7 +8,7 @@ import { API_SCOPES, type ApiScope } from "@/lib/api/scopes";
 import type { AdminAuth, OrganizationAuth, UserAuth } from "@/lib/auth/api-auth";
 import { MCP_TOOLS, toolsFor } from "../tools";
 
-const WRITE_TOOLS = ["create_prompts", "update_prompt", "start_site_audit"];
+const WRITE_TOOLS = ["create_prompts", "update_prompt", "start_site_audit", "cancel_site_audit"];
 const UNSCOPED_TOOLS = ["whoami", "list_models"];
 
 const adminKey: AdminAuth = { kind: "admin", scopes: null, organizationId: null };

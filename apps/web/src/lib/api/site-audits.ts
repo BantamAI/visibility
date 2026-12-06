@@ -1,6 +1,6 @@
 /** What `/api/v1` and MCP share about reading and starting site audits. */
 import { AuditInProgressError, NoWebsiteError } from "@workspace/service/local/site-audit";
-import type { CompletedAuditRead } from "@/server/site-audit-core";
+import type { CompletedAuditRead, cancelSiteAuditById } from "@/server/site-audit-core";
 import { ApiError } from "./handler";
 
 export function auditNotFound(auditId: string): ApiError {
@@ -26,6 +26,15 @@ export function requireCompleted<T>(read: CompletedAuditRead<T>, auditId: string
 		);
 	}
 	return read.data;
+}
+
+/** Cancelling an audit that has already settled is a conflict, so a caller can tell it changed nothing. */
+export function requireCancelled(result: Awaited<ReturnType<typeof cancelSiteAuditById>>, auditId: string) {
+	if (!result.found) throw auditNotFound(auditId);
+	if (!result.cancelled) {
+		throw new ApiError(409, "Conflict", `Site audit '${auditId}' is already ${result.audit.status}`);
+	}
+	return result.audit;
 }
 
 export function pagination(page: number, limit: number, total: number) {

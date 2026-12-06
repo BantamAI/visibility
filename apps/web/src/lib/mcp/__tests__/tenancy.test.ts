@@ -91,6 +91,7 @@ const CALLS: Record<string, Record<string, unknown>> = {
 	get_site_audit_page: { brandId: "brand_1", auditId: AUDIT, pageId: "00000000-0000-4000-8000-000000000002" },
 	get_site_audit_site_results: { brandId: "brand_1", auditId: AUDIT },
 	start_site_audit: { brandId: "brand_1", flow: "quick" },
+	cancel_site_audit: { brandId: "brand_1", auditId: AUDIT },
 };
 
 const NO_TENANT_DATA = ["whoami", "list_models"];

@@ -2,7 +2,6 @@ import { createServerFn } from "@tanstack/react-start";
 import { parseScrapeTargets } from "@workspace/config/scrape-targets";
 import {
 	AuditInProgressError,
-	cancelSiteAudit,
 	compareWithPreviousAudit,
 	NoWebsiteError,
 	PAGE_LIMIT,
@@ -14,7 +13,7 @@ import {
 import { withSubject } from "@workspace/service/local/tenancy";
 import { z } from "zod";
 import { requireBrandSession } from "@/lib/auth/helpers";
-import { latestSiteAuditSummary, startSiteAudit } from "./site-audit-core";
+import { cancelSiteAuditById, latestSiteAuditSummary, startSiteAudit } from "./site-audit-core";
 
 export const getLatestSiteAuditFn = createServerFn({ method: "GET" })
 	.validator(z.object({ brandId: z.string() }))
@@ -59,7 +58,7 @@ export const cancelSiteAuditFn = createServerFn({ method: "POST" })
 	.validator(z.object({ brandId: z.string(), auditId: z.string().uuid() }))
 	.handler(async ({ data }) => {
 		await requireBrandSession(data.brandId);
-		await withSubject(data.brandId, () => cancelSiteAudit(data.auditId));
+		await cancelSiteAuditById(data.brandId, data.auditId);
 	});
 
 export const getSiteAuditViewFn = createServerFn({ method: "GET" })

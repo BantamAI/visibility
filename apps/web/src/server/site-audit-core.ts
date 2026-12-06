@@ -67,6 +67,23 @@ export function siteAuditSummaryById(brandId: string, auditId: string): Promise<
 	});
 }
 
+/**
+ * `cancelled` is false when the audit had already settled; `audit` is how it stands afterwards.
+ * The worker notices the cancellation and stops at its next step.
+ */
+export function cancelSiteAuditById(
+	brandId: string,
+	auditId: string,
+): Promise<{ found: false } | { found: true; cancelled: boolean; audit: SiteAuditSummary }> {
+	return withSubject(brandId, async () => {
+		if (!(await findSiteAudit(brandId, auditId))) return { found: false };
+		const cancelled = await cancelSiteAudit(auditId);
+		const audit = await findSiteAudit(brandId, auditId);
+		if (!audit) return { found: false };
+		return { found: true, cancelled, audit: await summarize(audit) };
+	});
+}
+
 export type CompletedAuditRead<T> =
 	| { found: false }
 	| { found: true; status: SiteAudit["status"]; data: null }
