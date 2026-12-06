@@ -2,6 +2,7 @@ import { IconChevronDown } from "@tabler/icons-react";
 import type { Fix } from "@workspace/service/local/site-audit";
 import { Badge } from "@workspace/ui/components/badge";
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@workspace/ui/components/collapsible";
+import { formatDay, MarkSiteFixDone, useSiteFixDone } from "@/components/action-log/mark-done";
 import { pct } from "@/components/local-metrics/shared";
 import { CodeText, PRIORITY_LABELS, pathOf, SourceList, StatusBadge, TierBadge } from "./shared";
 
@@ -51,7 +52,25 @@ function FixTemplates({ templates }: { templates: Fix["templates"] }) {
 	);
 }
 
-function FixRow({ fix, position, isNew }: { fix: Fix; position: number | null; isNew: boolean }) {
+/** The audit the fixes came from, so one can be marked done from it. */
+export interface FixAudit {
+	brandId: string;
+	auditId: string;
+	createdAt: string;
+}
+
+function FixRow({
+	fix,
+	position,
+	isNew,
+	audit,
+}: {
+	fix: Fix;
+	position: number | null;
+	isNew: boolean;
+	audit: FixAudit;
+}) {
+	const done = useSiteFixDone(audit.brandId, fix.checkId, audit.createdAt);
 	return (
 		<Collapsible className="rounded-md border">
 			<CollapsibleTrigger className="group flex w-full cursor-pointer items-center gap-3 px-3 py-2.5 text-left hover:bg-muted/50">
@@ -64,6 +83,11 @@ function FixRow({ fix, position, isNew }: { fix: Fix; position: number | null; i
 						<Badge variant="outline">{EFFORT_LABELS[fix.effort]}</Badge>
 						{fix.capsScore && <Badge variant="destructive">Holds Score at 40</Badge>}
 						{isNew && <Badge variant="secondary">New Since Last Audit</Badge>}
+						{done && (
+							<Badge variant="outline" className="border-transparent bg-emerald-50 text-emerald-700">
+								Done {formatDay(done.doneOn)}
+							</Badge>
+						)}
 					</span>
 				</span>
 				<span className="text-right text-xs text-muted-foreground">
@@ -73,9 +97,18 @@ function FixRow({ fix, position, isNew }: { fix: Fix; position: number | null; i
 				<IconChevronDown className="size-4 text-muted-foreground transition-transform group-data-[panel-open]:rotate-180" />
 			</CollapsibleTrigger>
 			<CollapsibleContent className="space-y-3 border-t px-3 py-3 pl-12">
-				<p className="text-sm">
-					<CodeText text={fix.fix} />
-				</p>
+				<div className="flex items-start justify-between gap-3">
+					<p className="text-sm">
+						<CodeText text={fix.fix} />
+					</p>
+					<MarkSiteFixDone
+						brandId={audit.brandId}
+						auditId={audit.auditId}
+						auditCreatedAt={audit.createdAt}
+						checkId={fix.checkId}
+						title={fix.title}
+					/>
+				</div>
 				<FixTemplates templates={fix.templates} />
 				<SourceList sources={fix.sources} />
 			</CollapsibleContent>
@@ -84,7 +117,15 @@ function FixRow({ fix, position, isNew }: { fix: Fix; position: number | null; i
 }
 
 /** Scored fixes in rank order, then optional ones, which don't move the score. */
-export function FixList({ fixes, newChecks }: { fixes: readonly Fix[]; newChecks: ReadonlySet<string> }) {
+export function FixList({
+	fixes,
+	newChecks,
+	audit,
+}: {
+	fixes: readonly Fix[];
+	newChecks: ReadonlySet<string>;
+	audit: FixAudit;
+}) {
 	const scored = fixes.filter((fix) => !fix.optional);
 	const optional = fixes.filter((fix) => fix.optional);
 	if (fixes.length === 0) {
@@ -101,7 +142,7 @@ export function FixList({ fixes, newChecks }: { fixes: readonly Fix[]; newChecks
 					<p className="text-sm text-muted-foreground">No scored fixes.</p>
 				) : (
 					scored.map((fix, index) => (
-						<FixRow key={fix.checkId} fix={fix} position={index + 1} isNew={newChecks.has(fix.checkId)} />
+						<FixRow key={fix.checkId} fix={fix} position={index + 1} isNew={newChecks.has(fix.checkId)} audit={audit} />
 					))
 				)}
 			</div>
@@ -113,7 +154,7 @@ export function FixList({ fixes, newChecks }: { fixes: readonly Fix[]; newChecks
 						yet.
 					</p>
 					{optional.map((fix) => (
-						<FixRow key={fix.checkId} fix={fix} position={null} isNew={newChecks.has(fix.checkId)} />
+						<FixRow key={fix.checkId} fix={fix} position={null} isNew={newChecks.has(fix.checkId)} audit={audit} />
 					))}
 				</div>
 			)}

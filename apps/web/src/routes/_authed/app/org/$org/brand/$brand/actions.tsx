@@ -11,6 +11,7 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@
 import { Textarea } from "@workspace/ui/components/textarea";
 import { useState } from "react";
 import { actionKeys, formatDay } from "@/components/action-log/mark-done";
+import { SiteFixCheck } from "@/components/action-log/site-fix-check";
 import { BrandPromptLink } from "@/components/brand-prompt-link";
 import { IntervalBar, intervalText, pct, plural } from "@/components/local-metrics/shared";
 import { PageHeader } from "@/components/page-header";
@@ -31,6 +32,7 @@ const KIND_LABELS: Record<ActionLogEntry["kind"], string> = {
 	opportunity: "Opportunity",
 	citation_gap: "Citation Gap",
 	fact_mismatch: "Wrong Fact",
+	site_fix: "Site Fix",
 };
 
 const STATUS: Record<RecheckStatus, { label: string; variant: "secondary" | "outline" | "default" }> = {
@@ -196,7 +198,7 @@ function RecheckLine({ entry }: { entry: ActionLogEntry }) {
 		case "waiting":
 			return (
 				<>
-					Re-check on {formatDay(entry.recheckDueOn)}
+					{entry.siteFix ? "Re-audit" : "Re-check"} on {formatDay(entry.recheckDueOn)}
 					{entry.recheckEstimateUsd !== null && entry.recheckEstimateUsd > 0
 						? `, estimated at ${usd(entry.recheckEstimateUsd)}`
 						: ""}
@@ -241,27 +243,35 @@ function ActionCard({ brandId, entry }: { brandId: string; entry: ActionLogEntry
 			</CardHeader>
 			<CardContent className="space-y-4">
 				<Note brandId={brandId} entry={entry} />
-				<div>
-					<button
-						type="button"
-						className="text-xs text-muted-foreground underline"
-						onClick={() => setShowPrompts(!showPrompts)}
-					>
-						{showPrompts ? "Hide" : "Show"} {plural(entry.prompts.length, "prompt")} re-checked
-					</button>
-					{showPrompts && (
-						<ul className="mt-1 space-y-0.5">
-							{entry.prompts.map((prompt) => (
-								<li key={prompt.id}>
-									<BrandPromptLink promptId={prompt.id} className="text-sm hover:underline">
-										{prompt.text}
-									</BrandPromptLink>
-								</li>
-							))}
-						</ul>
-					)}
-				</div>
-				{entry.recheckStatus !== "nothing_to_recheck" && <Comparison entry={entry} />}
+				{entry.siteFix && <SiteFixCheck siteFix={entry.siteFix} />}
+				{entry.siteFix && entry.prompts.length === 0 ? (
+					<p className="text-sm text-muted-foreground">
+						No tracked answers cite {entry.siteFix.pages.length === 0 ? "the site" : "these pages"}, so no prompts run
+						again.
+					</p>
+				) : (
+					<div>
+						<button
+							type="button"
+							className="text-xs text-muted-foreground underline"
+							onClick={() => setShowPrompts(!showPrompts)}
+						>
+							{showPrompts ? "Hide" : "Show"} {plural(entry.prompts.length, "prompt")} re-checked
+						</button>
+						{showPrompts && (
+							<ul className="mt-1 space-y-0.5">
+								{entry.prompts.map((prompt) => (
+									<li key={prompt.id}>
+										<BrandPromptLink promptId={prompt.id} className="text-sm hover:underline">
+											{prompt.text}
+										</BrandPromptLink>
+									</li>
+								))}
+							</ul>
+						)}
+					</div>
+				)}
+				{entry.recheckStatus !== "nothing_to_recheck" && entry.prompts.length > 0 && <Comparison entry={entry} />}
 				{entry.recheckStatus === "waiting" && (
 					<div className="flex items-center gap-3">
 						<Button
@@ -319,6 +329,10 @@ function ActionsPage() {
 					or{" "}
 					<Link to="/app/org/$org/brand/$brand/fact-accuracy" params={brandParams} className="underline">
 						Fact Accuracy
+					</Link>{" "}
+					or the fixes of a{" "}
+					<Link to="/app/org/$org/brand/$brand/site-audit" params={brandParams} className="underline">
+						Site Audit
 					</Link>
 					.
 				</CardContent>
@@ -342,6 +356,7 @@ function ActionsPage() {
 					When an opportunity, citation gap or wrong fact is marked done, its prompts run again on the same routes and
 					points after the re-check delay (14 days by default). Each action compares those answers with the
 					prompts&apos; last scan before it was done. A change shows only when the two 95% intervals don&apos;t overlap.
+					A site audit fix&apos;s pages are audited again too, and its prompts are those whose answers cite them.
 				</p>
 			}
 		>

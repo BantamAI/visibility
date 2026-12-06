@@ -5,6 +5,7 @@ import { Badge } from "@workspace/ui/components/badge";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@workspace/ui/components/card";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@workspace/ui/components/table";
 import type { ReactNode } from "react";
+import { SiteFixCheck } from "@/components/action-log/site-fix-check";
 import { HeatMapLegend, HeatMapSvg } from "@/components/local-metrics/heat-map";
 import { EngineLabel, InfoTip, IntervalBar, intervalText, pct, plural } from "@/components/local-metrics/shared";
 import { TIER_LABELS } from "@/lib/fidelity-tiers";
@@ -462,6 +463,7 @@ const ACTION_KINDS: Record<ReportAction["kind"], string> = {
 	opportunity: "Opportunity",
 	citation_gap: "Citation Gap",
 	fact_mismatch: "Wrong Fact",
+	site_fix: "Site Fix",
 };
 
 const RECHECK: Record<ReportAction["recheckStatus"], string> = {
@@ -532,15 +534,22 @@ export function ActionsSection({ actions }: { actions: ReportAction[] }) {
 								</CardDescription>
 							</CardHeader>
 							<CardContent className="space-y-3">
-								<p className="text-xs text-muted-foreground">
-									{action.comparison.metric === "fact_mismatch_rate"
-										? "Share of answers getting this fact wrong; lower is better."
-										: "Share of answers naming you."}
-								</p>
-								<div className="grid gap-4 sm:grid-cols-2">
-									<SideRate label="Before" rate={action.comparison.overall.before} />
-									<SideRate label="After" rate={action.comparison.overall.after} />
-								</div>
+								{action.siteFix && <SiteFixCheck siteFix={action.siteFix} />}
+								{action.prompts.length > 0 && (
+									<>
+										<p className="text-xs text-muted-foreground">
+											{action.comparison.metric === "fact_mismatch_rate"
+												? "Share of answers getting this fact wrong; lower is better."
+												: action.siteFix
+													? "Share of answers naming you, for the prompts whose answers cite these pages."
+													: "Share of answers naming you."}
+										</p>
+										<div className="grid gap-4 sm:grid-cols-2">
+											<SideRate label="Before" rate={action.comparison.overall.before} />
+											<SideRate label="After" rate={action.comparison.overall.after} />
+										</div>
+									</>
+								)}
 							</CardContent>
 						</Card>
 					))}
