@@ -120,6 +120,9 @@ half-open window of ISO 8601 timestamps: `start` is included and `end` is not.
 | What did the engines search for? | `get_query_fanout` | `GET /brands/{id}/query-fanout` |
 | What should we do about it? | `get_opportunities` | `GET /brands/{id}/opportunities` |
 | What did one answer actually say? | `list_runs`, `get_run` | `GET /prompts/{id}/runs` |
+| How ready is the site, and what should be fixed first? | `list_site_audits`, `get_site_audit`, `get_site_audit_fixes` | `GET /brands/{id}/site-audits`, `/site-audits/{auditId}`, `/site-audits/{auditId}/fixes` |
+| What did the audit find on each page? | `get_site_audit_pages`, `get_site_audit_page`, `get_site_audit_site_results` | `GET /brands/{id}/site-audits/{auditId}/pages`, `/pages/{pageId}`, `/site-results` |
+| Audit the site again | `start_site_audit` (write scope) | `POST /brands/{id}/site-audits` |
 | Who is the competitor set? | `list_competitors` | `GET /competitors` |
 | Which engines and models are sampled? | `list_models` | `GET /models` |
 | Add or change tracked prompts | `create_prompts`, `update_prompt` (write scope) | `POST /prompts`, `PATCH /prompts/{id}` |
@@ -134,6 +137,10 @@ How the tools map onto the workflow in `SKILL.md`:
   own, a competitor's, or editorial. The editorial pages feed `off-site.md`.
 - **Fan-out (step 4):** `get_query_fanout`. Recurring queries become content targets and new prompts.
 - **Accuracy (step 4):** `list_runs` and `get_run` on branded prompts, to read what the engines say.
+- **Access (step 5):** beside the script, `get_site_audit_fixes` on the latest complete audit from `list_site_audits`.
+  Its score measures the site, not visibility, so report it apart from mention rates. Start a new
+  audit with `start_site_audit` only after confirming with the user, and poll `get_site_audit` until
+  its `status` is `complete`.
 - **Plan:** `get_opportunities` is ChatSpy's stored report. Check its `status` field, which says whether
   there was enough data to write one.
 - **New prompts (step 2):** `create_prompts` with the prompt set from `measurement.md`. Confirm
