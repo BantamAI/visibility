@@ -35,8 +35,8 @@ const FINGERPRINTS: Record<number, string> = {
 	5: "a6603d70fa422b7b",
 	// Same scoring fields: duplicate-content, internal-links and sitemap-coverage started reporting.
 	6: "a6603d70fa422b7b",
-	// doorway-risk started reporting, parked until its judge meets the doorway eval bar.
-	7: "f657da9f7c07f850",
+	// Same scoring fields: doorway-risk started reporting.
+	7: "a6603d70fa422b7b",
 };
 
 function fingerprint(catalog: readonly CatalogCheck[]): string {
