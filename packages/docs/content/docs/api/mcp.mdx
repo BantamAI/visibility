@@ -321,9 +321,9 @@ would then be refused:
 | --- | --- |
 | *(none)* | `whoami`, `list_models` |
 | `read` | `list_brands`, `get_brand`, `list_competitors`, `list_prompts`, `list_prompt_tags`, `get_analytics`, `get_prompt_performance`, `get_citations`, `get_query_fanout`, `get_opportunities`, `list_runs`, `get_run`, `get_billing`, `list_site_audits`, `get_site_audit`, `get_site_audit_fixes`, `get_site_audit_pages`, `get_site_audit_page`, `get_site_audit_site_results` |
-| `write` | `create_prompts`, `update_prompt`, `start_site_audit` |
+| `write` | `create_prompts`, `update_prompt`, `start_site_audit`, `cancel_site_audit` |
 
-A read-write key can create and edit prompts and start site audits over MCP, but no tool deletes data and no tool changes
+A read-write key can create and edit prompts and start and cancel site audits over MCP, but no tool deletes data and no tool changes
 billing — those are [REST API](/docs/api) concerns or reserved for an instance admin key entirely.
 
 A connection you signed in from acts as you and reaches everything you can, so scopes are a property

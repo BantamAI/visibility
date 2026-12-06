@@ -122,7 +122,7 @@ half-open window of ISO 8601 timestamps: `start` is included and `end` is not.
 | What did one answer actually say? | `list_runs`, `get_run` | `GET /prompts/{id}/runs` |
 | How ready is the site, and what should be fixed first? | `list_site_audits`, `get_site_audit`, `get_site_audit_fixes` | `GET /brands/{id}/site-audits`, `/site-audits/{auditId}`, `/site-audits/{auditId}/fixes` |
 | What did the audit find on each page? | `get_site_audit_pages`, `get_site_audit_page`, `get_site_audit_site_results` | `GET /brands/{id}/site-audits/{auditId}/pages`, `/pages/{pageId}`, `/site-results` |
-| Audit the site again | `start_site_audit` (write scope) | `POST /brands/{id}/site-audits` |
+| Audit the site again, or stop an audit | `start_site_audit`, `cancel_site_audit` (write scope) | `POST /brands/{id}/site-audits`, `/site-audits/{auditId}/cancel` |
 | Who is the competitor set? | `list_competitors` | `GET /competitors` |
 | Which engines and models are sampled? | `list_models` | `GET /models` |
 | Add or change tracked prompts | `create_prompts`, `update_prompt` (write scope) | `POST /prompts`, `PATCH /prompts/{id}` |
