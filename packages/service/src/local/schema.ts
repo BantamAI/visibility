@@ -1203,6 +1203,8 @@ export const siteAuditPages = pgTable(
 		textHash: text("text_hash"),
 		textSignature: integer("text_signature").array(),
 		layoutSignature: integer("layout_signature").array(),
+		placeTerms: text("place_terms").array(),
+		placeSignature: integer("place_signature").array(),
 		/** The first page of the template this page shares with others; null when it shares none. */
 		templateUrl: text("template_url"),
 	},
@@ -1253,6 +1255,28 @@ export interface SiteAuditEvidence {
 	duplicates?: SiteAuditDuplicateGroup[];
 	/** What's wrong with each page a site-wide crawl check names. */
 	issues?: SiteAuditPageIssue[];
+	/** The groups of pages a doorway-risk result read as one page with a place swapped. */
+	doorways?: SiteAuditDoorwayCluster[];
+}
+
+export interface SiteAuditDoorwayCluster {
+	/** Every page in the group. */
+	pages: string[];
+	/** The median share of each page's text found on the group's other pages, from 0 to 1; null when it wasn't read. */
+	sharedShare: number | null;
+	examplePair: [string, string] | null;
+	/** Doorway: most pages read add nothing for their place. Partial: some don't. */
+	outcome: "doorway" | "partial" | "area-specific" | "not-area-pages" | "not-alike" | "not_checked";
+	reason: string;
+	/** The pages read and judged, spread across the group. */
+	sampled: {
+		url: string;
+		place: string | null;
+		areaSpecific: boolean;
+		reason: string;
+		quote: string | null;
+	}[];
+	judge: { model: string; promptVersion: string; costUsd: number } | null;
 }
 
 export interface SiteAuditDuplicateGroup {

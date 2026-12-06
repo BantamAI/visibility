@@ -414,6 +414,13 @@
       "when": 1796515369892,
       "tag": "0058_site_fix_actions",
       "breakpoints": true
+    },
+    {
+      "idx": 59,
+      "version": "7",
+      "when": 1796523697964,
+      "tag": "0059_site_audit_place_signature",
+      "breakpoints": true
     }
   ]
 }

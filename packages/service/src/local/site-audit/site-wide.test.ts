@@ -36,6 +36,8 @@ function page(path: string, overrides: Partial<SiteWidePage> = {}): SiteWidePage
 		canonicalUrl: null,
 		indexable: true,
 		links: [url("/")],
+		placeTerms: null,
+		placeSignature: null,
 		...text(Array.from({ length: 60 }, (_, i) => `${path} sentence ${i}`).join(" ")),
 		...overrides,
 	};

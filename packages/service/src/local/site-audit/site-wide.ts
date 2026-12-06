@@ -29,6 +29,8 @@ export interface SiteWidePage {
 	links: readonly string[] | null;
 	textHash: string | null;
 	textSignature: readonly number[] | null;
+	placeTerms: readonly string[] | null;
+	placeSignature: readonly number[] | null;
 }
 
 export interface SiteWideInput {
@@ -86,12 +88,13 @@ function result(
 const answered = (page: SiteWidePage) => page.httpStatus === 200 && page.indexable !== null;
 
 /** A page Google may index under its own address: it answers 200, isn't noindex, and names no other canonical. */
-function ownCanonical(page: SiteWidePage): boolean {
+export function ownCanonical(page: SiteWidePage): boolean {
 	if (!answered(page) || page.indexable === false) return false;
 	return page.canonicalUrl === null || sameUrl(page.canonicalUrl, page.finalUrl ?? page.url);
 }
 
-class Groups {
+/** Union-find over indexes, each group named by its lowest index. */
+export class Groups {
 	private readonly parent: number[];
 	constructor(size: number) {
 		this.parent = Array.from({ length: size }, (_, index) => index);
