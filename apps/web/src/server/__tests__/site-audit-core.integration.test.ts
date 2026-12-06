@@ -16,6 +16,7 @@ const send = vi.fn(async () => "job-1");
 vi.mock("@/lib/boss-client", () => ({ getBoss: async () => ({ send }) }));
 
 const {
+	cancelSiteAuditById,
 	siteAuditFixList,
 	siteAuditHistory,
 	siteAuditPageDetail,
@@ -33,6 +34,8 @@ async function brand() {
 	return id;
 }
 
+const SUBTOTAL = { earned: 1, checked: 2, total: 3 };
+
 /** Marks a queued audit complete with two audited pages, as if its job had run. */
 async function complete(brandId: string, auditId: string) {
 	const now = new Date();
@@ -45,7 +48,7 @@ async function complete(brandId: string, auditId: string) {
 			pagesAudited: 2,
 			score: 62,
 			checkedShare: 0.8,
-			tierSubtotals: {},
+			tierSubtotals: { G1: SUBTOTAL, G2: SUBTOTAL, E: SUBTOTAL, I: SUBTOTAL },
 			scoredVersion: CURRENT_SCORECARD.version,
 		})
 		.where(eq(siteAudits.id, auditId));
@@ -191,5 +194,38 @@ describe("reading audits", () => {
 		const history = await siteAuditHistory(owner, { limit: 10, offset: 0 });
 		expect(history.data.map((audit) => audit.id)).toEqual([auditId]);
 		expect(await siteAuditSummaryById(owner, recheck.id)).toMatchObject({ trigger: "recheck", status: "queued" });
+	});
+});
+
+describe("cancelSiteAuditById", () => {
+	it("cancels a queued audit and frees the brand to start another", async () => {
+		const brandId = await brand();
+		const queued = await startSiteAudit(brandId, "quick", "API key key_1");
+
+		const result = await cancelSiteAuditById(brandId, queued.id);
+
+		expect(result).toMatchObject({ found: true, cancelled: true, audit: { id: queued.id, status: "cancelled" } });
+		await expect(startSiteAudit(brandId, "quick", "API key key_1")).resolves.toMatchObject({ status: "queued" });
+	});
+
+	it("leaves an audit that has already settled as it was", async () => {
+		const brandId = await brand();
+		const audit = await startSiteAudit(brandId, "quick", "API key key_1");
+		await complete(brandId, audit.id);
+
+		expect(await cancelSiteAuditById(brandId, audit.id)).toMatchObject({
+			found: true,
+			cancelled: false,
+			audit: { status: "complete", score: 62 },
+		});
+	});
+
+	it("can't cancel another brand's audit", async () => {
+		const owner = await brand();
+		const other = await brand();
+		const queued = await startSiteAudit(owner, "quick", "API key key_1");
+
+		expect(await cancelSiteAuditById(other, queued.id)).toEqual({ found: false });
+		expect(await siteAuditSummaryById(owner, queued.id)).toMatchObject({ status: "queued" });
 	});
 });
