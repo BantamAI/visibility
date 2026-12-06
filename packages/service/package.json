@@ -18,6 +18,8 @@
 		"test:pgtap": "bash scripts/run-pgtap.sh"
 	},
 	"exports": {
+		"./api/v1/openapi.yaml": "./src/api/v1/openapi.yaml",
+		"./api/v1/site-audits": "./src/api/v1/site-audits.ts",
 		"./local/action-log": "./src/local/action-log/index.ts",
 		"./local/action-log/keys": "./src/local/action-log/keys.ts",
 		"./local/answer-businesses": "./src/local/answer-businesses/index.ts",
