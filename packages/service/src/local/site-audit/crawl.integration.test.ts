@@ -14,6 +14,7 @@ import {
 import { withSubject } from "../tenancy";
 import { failStaleAudits, requestFullAudit } from "./audits";
 import { FULL_AUDIT_REQUESTS_PER_PAGE, PAGE_LIMIT, STALE_AUDIT_MINUTES } from "./constants";
+import type { DoorwayJudgeCall } from "./doorway/judge";
 import { type AuditRunOptions, runSiteAudit } from "./run";
 import { SiteAuditSettingsError, saveSiteAuditSettings, siteAuditSettings } from "./settings";
 
@@ -121,6 +122,7 @@ const local: AuditRunOptions = {
 	crux: null,
 	places: null,
 	readFacts: null,
+	doorway: null,
 };
 
 async function setWebsite(subjectId: string, website: string) {
@@ -423,6 +425,60 @@ describe("full audits", () => {
 		expect(template("/areas/apex")).toBe(`${site.origin}/areas/apex`);
 		expect(template("/print/drains")).toBeNull();
 		expect(pages.some((p) => p.contentHash && p.links === null)).toBe(false);
+	});
+
+	it("judges city pages that are one template with the town swapped, reading them again after the crawl", async () => {
+		const towns = ["Cary", "Apex", "Garner", "Clayton"];
+		const city = (town: string) =>
+			`<!doctype html><html><head><title>Plumber in ${town}, NC</title></head><body><main><h1>Plumber in ${town}, NC</h1>${[
+				`Looking for a reliable plumber in ${town}? Our licensed team fixes leaks, clogs and water heaters for ${town} homeowners every day.`,
+				`We know ${town} homes and treat every one like our own, with upfront prices and clean work from start to finish.`,
+				"Our trucks carry the parts for most repairs, so most jobs are done on the first visit without a second trip.",
+				`Call today to book the most trusted plumbing company serving ${town} and the surrounding communities.`,
+				"Every repair comes with a written warranty on parts and labor, and we never charge extra for nights or weekends.",
+			]
+				.map((text) => `<p>${text}</p>`)
+				.join("")}</main></body></html>`;
+		const paths = towns.map((town) => `/areas/${town.toLowerCase()}`);
+		const site = await serveSite((origin) => ({
+			"/robots.txt": { type: "text/plain", body: `User-agent: *\nAllow: /\nSitemap: ${origin}/sitemap.xml\n` },
+			"/sitemap.xml": { type: "application/xml", body: urlset(origin, ["/", ...paths]) },
+			"/": { body: page("Raleigh Plumbing", paths) },
+			...Object.fromEntries(towns.map((town, index) => [paths[index], { body: city(town) }])),
+		}));
+		const doorway: DoorwayJudgeCall = async () => ({
+			output: {
+				reason: "Town pages from one template.",
+				areaPages: true,
+				pages: towns.map((town, index) => ({
+					page: index + 1,
+					place: town,
+					reason: "Only the town name changes.",
+					areaSpecific: false,
+					quote: null,
+				})),
+			},
+			usage: { inputTokens: 2000, outputTokens: 300, cacheWriteTokens: 0, cacheReadTokens: 0 },
+			stopReason: "end_turn",
+		});
+		await setWebsite(A, site.origin);
+		const queued = await requestFull(A);
+		expect((await runChain(A, queued.id, { doorway })).at(-1)).toBe("complete");
+
+		const results = await owner.select().from(siteAuditResults).where(eq(siteAuditResults.auditId, queued.id));
+		const result = results.find((r) => r.checkId === "doorway-risk");
+		expect(result?.status).toBe("fail");
+		const [cluster] = result?.evidence.doorways ?? [];
+		expect(cluster?.outcome).toBe("doorway");
+		expect(cluster?.pages.map((url) => new URL(url).pathname).sort()).toEqual([...paths].sort());
+		expect(cluster?.sharedShare).toBeGreaterThan(0.5);
+		expect(
+			site.requests
+				.slice(-paths.length)
+				.map((r) => r.path)
+				.sort(),
+		).toEqual([...paths].sort());
+		expect((await audit(queued.id))?.costUsd).toBeGreaterThan(0);
 	});
 
 	it("frees the subject's slot when a full audit's jobs stop, however long it has run", async () => {

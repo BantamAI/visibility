@@ -9,6 +9,10 @@ import {
 } from "@workspace/site-audit";
 import { describe, expect, it } from "vitest";
 import { CATALOG_VERSION, type CatalogCheck, CHECK_CATALOG, catalogCheck, isScored } from "./catalog";
+import { doorwayEvalMeetsBar } from "./doorway/agreement";
+import { DOORWAY_CHECK } from "./doorway/audit";
+import { readDoorwayEvalSet, readDoorwayJudgeEval } from "./doorway/eval-set";
+import { DOORWAY_JUDGE } from "./doorway/judge";
 import { evalStatus } from "./helpful-content/agreement";
 import { readEvalSet, readJudgeEval } from "./helpful-content/eval-files";
 import { HELPFUL_CONTENT_JUDGE } from "./helpful-content/judge";
@@ -102,6 +106,14 @@ describe("check catalog", () => {
 				`${status.check} is scored, but ${judge.model} with prompt ${judge.promptVersion} hasn't met the eval bar on enough runs: run pnpm judge:helpful-content, or park the check`,
 			).toBe(true);
 		}
+	});
+
+	it("scores doorway-risk only once its judge has met the doorway eval bar", () => {
+		if (!isScored(catalogCheck(DOORWAY_CHECK) as CatalogCheck)) return;
+		expect(
+			doorwayEvalMeetsBar(readDoorwayEvalSet(), readDoorwayJudgeEval(DOORWAY_JUDGE)),
+			`${DOORWAY_CHECK} is scored, but ${DOORWAY_JUDGE.model} with prompt ${DOORWAY_JUDGE.promptVersion} hasn't met the doorway eval bar on enough runs: run pnpm judge:doorway, or park the check`,
+		).toBe(true);
 	});
 
 	it("bumps the catalog version when scoring changes", () => {

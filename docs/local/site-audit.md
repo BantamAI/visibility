@@ -82,7 +82,7 @@ Sources live in `sources.ts`, each with the date someone last read the page and 
 
 ## Parked checks
 
-A check whose evidence isn't strong enough to score yet stays in the catalog with `parked` set to the reason. It runs and is shown, but weighs nothing and isn't held to the source rules. `pricing`, `service-page-coverage` and `facts-on-site` are parked until they have sources that test the practice directly, not just general GEO research. `content-organization` is parked until its LLM judge meets the eval bar (see Helpful-content judge). Unparking one changes the score, so it bumps the catalog version.
+A check whose evidence isn't strong enough to score yet stays in the catalog with `parked` set to the reason. It runs and is shown, but weighs nothing and isn't held to the source rules. `pricing`, `service-page-coverage` and `facts-on-site` are parked until they have sources that test the practice directly, not just general GEO research. `content-organization` is parked until its LLM judge meets the eval bar (see Helpful-content judge), and `doorway-risk` until its judge meets the doorway eval bar (see Doorway risk). Unparking one changes the score, so it bumps the catalog version.
 
 ## Catalog version
 
@@ -212,7 +212,7 @@ Notes:
 
 ## Site-wide crawl checks
 
-A full audit's last job runs `duplicate-content`, `internal-links` and `sitemap-coverage` (`site-wide.ts`) over every page the crawl stored. The pages themselves aren't kept, so `auditedPage` records what these checks need as each page is fetched (`page-signals.ts`): the first canonical it declares, whether it's noindex, its same-site `<a href>` links (up to 1,000), and two MinHash fingerprints. `site_audit_crawl_urls.in_sitemap` marks every URL a sitemap lists, however the crawl first found it.
+A full audit's last job runs `duplicate-content`, `internal-links` and `sitemap-coverage` (`site-wide.ts`) over every page the crawl stored. The pages themselves aren't kept, so `auditedPage` records what these checks need as each page is fetched (`page-signals.ts`): the first canonical it declares, whether it's noindex, its same-site `<a href>` links (up to 1,000), the words of its address, title and H1 (its place terms), and three MinHash fingerprints. `site_audit_crawl_urls.in_sitemap` marks every URL a sitemap lists, however the crawl first found it.
 
 - Main text is the `<main>` element's text, or the body's without header, nav, footer and aside. Under 40 words, a page has no text fingerprint and isn't compared. Exact copies share a SHA-256 of the main text's words; near copies share at least 90% of their five-word shingles, estimated from 64 MinHash values.
 - Layout is the set of element-and-class pairs (with digits stripped from classes, since builders number them per element) inside the same main area. Pages whose layouts agree on at least 80% of 32 MinHash values share a template. Templates are assigned when an audit completes, quick or full, taking pages with the shortest paths first, and stored as `template_url`, the template's first page.
@@ -227,6 +227,31 @@ A full audit's last job runs `duplicate-content`, `internal-links` and `sitemap-
 - A page links to another when any crawled page has an `<a href>` to its URL or to a URL that redirects to it. The homepage is never an orphan. When the crawl stopped early (page limit, budget, crawl delay or a failing host), an orphan may be linked from a page it didn't fetch, so orphans only warn.
 - `internal-links` and `sitemap-coverage` list each page and its problem in `evidence.issues`. Sitemap URLs the crawl didn't fetch aren't judged; the result says how many there were.
 - Each check is unchecked when it has nothing to read: fewer than two comparable pages, no page that answered with HTML, or no sitemap URL fetched.
+
+## Doorway risk
+
+`doorway-risk` (`doorway/`) looks for city or area pages that are one page with the place swapped, which Google's spam policies count as doorway abuse, and, when made in bulk, scaled content abuse. It runs in the full audit's last job, after the site-wide crawl checks, in two steps.
+
+1. **Find look-alike groups.** Each crawled page's main text is fingerprinted a third time with its place terms masked: the words of its address, title and H1, less function words. Two city pages from one template then match even though each names its own city throughout. Pages whose masked fingerprints agree on at least 60% of 64 MinHash values are alike. Each group is a page and every page alike to it, taking the page with the most first, so a chain of pages each a little different from the last never becomes one group. A group needs at least 3 pages, and most of them must have place terms fewer than half the group share; copies with nothing swapped are left to `duplicate-content`. As there, only pages that stand as their own canonical are compared.
+2. **Read and judge.** The crawl keeps signals, not text, so up to 6 pages spread across each of the 5 largest groups are fetched again (within what's left of the request budget, for at most 90 seconds) and read as the helpful-content judge reads a page. Their lines are compared with every page's place terms masked: lines on two or more pages are the shared text, shown once with `[PLACE]` for each page's place, and the rest are each page's own lines. A group whose pages share less than half their words on a median page isn't judged. Otherwise Claude Sonnet 5.5 (`DOORWAY_JUDGE`) decides whether the pages are each for a different place, and for each page whether its own lines say something true of that place and relevant to the work: jobs done there, local conditions, codes, permits or rebates, a crew based there, terms that differ there. The place name in generic sentences, a list of nearby towns, a map, or trivia about the town don't count. A quote backing each "specific" verdict is kept only when it's in that page's own lines.
+
+| Group | Outcome |
+|---|---|
+| Most pages read add nothing for their place | `doorway`: the check fails |
+| Some do | `partial`: the check warns |
+| Each says something of its own | `area-specific` |
+| The pages aren't for different places (one per service, say) | `not-area-pages` |
+| Less than half of each page's text is shared | `not-alike`, not judged |
+
+The check fails or warns on its worst group, passes when every group read is fine or none was found, and is unchecked when a group couldn't be judged (no Anthropic key, too few pages fetched again, or a judge error) and none failed. `evidence.doorways` names each group, its size, the median share of text shared, an example pair, and each page read with its verdict and quote. The fix points to the doorway and scaled content policies and never suggests adding pages.
+
+## Doorway eval set
+
+`doorway-risk` is parked, and shows as O, until its judge (the model and `promptVersion` in `DOORWAY_JUDGE`) keeps its false-positive rate under 10% on every saved run, with at least two runs. A false positive is a group judged worse than its label: `doorway` or `partial` for a group labelled fine, or `doorway` for one labelled `partial`. A unit test fails when the check is scored without that, so bump `promptVersion` for any change to the prompt, the effort or how a group is read, and run the eval again.
+
+- `evals/site-audit/doorway/` holds the labelled groups: `clusters/<id>.json` has the pages read (address, title and text, as `readPageText` gives them), and `set.json` the labels. A label says whether the pages are for different places and, for each page, whether its own lines are specific to its area, each with a note. The runner refuses a set with fewer than 30 labelled groups, or fewer than 10 labelled anything but `doorway`.
+- The groups come from real home-services sites: their area-page sets, grouped by the detector above or, when it didn't group them, kept if their pages share at least half their text, since those are the borderline groups a false positive comes from. Business names, phone numbers, emails, street addresses, people's names and license numbers are replaced, and the site's address with a `.example` one; place names are kept.
+- Run the judge with `pnpm judge:doorway` from `packages/service` (with `ANTHROPIC_API_KEY`). Each run is added to `runs/<model>--<prompt version>.json` with every outcome and reason and the run's cost. `pnpm eval:doorway` prints the report for the saved runs without calling the model. Paste it into the PR for every prompt or model change.
 
 ## Core Web Vitals
 

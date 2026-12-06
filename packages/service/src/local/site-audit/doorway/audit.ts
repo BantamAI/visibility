@@ -96,6 +96,7 @@ function examplePair(sampled: SiteAuditDoorwayCluster["sampled"]): [string, stri
 
 async function judgeOne(pages: readonly string[], audit: DoorwayAudit): Promise<SiteAuditDoorwayCluster> {
 	const base = { pages: [...pages], sharedShare: null, examplePair: null, sampled: [], judge: null };
+	if (!audit.call) return { ...base, outcome: "not_checked", reason: "No content judge is configured." };
 	const fetched: ClusterPage[] = [];
 	for (const url of samplePages(pages)) {
 		if (audit.signal.aborted) break;
@@ -108,13 +109,6 @@ async function judgeOne(pages: readonly string[], audit: DoorwayAudit): Promise<
 	const reading = readCluster(fetched);
 	if (reading.sharedShare < MIN_SHARED_SHARE)
 		return { ...base, sharedShare: reading.sharedShare, outcome: "not-alike", reason: "" };
-	if (!audit.call)
-		return {
-			...base,
-			sharedShare: reading.sharedShare,
-			outcome: "not_checked",
-			reason: "No content judge is configured.",
-		};
 
 	try {
 		const judgement = await judgeCluster(audit.call, reading);
