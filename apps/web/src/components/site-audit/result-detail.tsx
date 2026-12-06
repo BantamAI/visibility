@@ -44,6 +44,65 @@ function DuplicateGroups({ groups }: { groups: NonNullable<SiteAuditEvidence["du
 	);
 }
 
+const DOORWAY_OUTCOMES: Record<NonNullable<SiteAuditEvidence["doorways"]>[number]["outcome"], string> = {
+	doorway: "Doorway Risk",
+	partial: "Some Pages Add Nothing Local",
+	"area-specific": "Each Page Is Specific",
+	"not-area-pages": "Not Area Pages",
+	"not-alike": "Not Alike Enough to Judge",
+	not_checked: "Not Judged",
+};
+
+function DoorwayClusters({ clusters }: { clusters: NonNullable<SiteAuditEvidence["doorways"]> }) {
+	return (
+		<ul className="space-y-4 text-sm">
+			{clusters.map((cluster) => (
+				<li key={cluster.pages.join(" ")} className="space-y-2">
+					<p className="text-xs text-muted-foreground">
+						<span className="font-medium text-foreground">{DOORWAY_OUTCOMES[cluster.outcome]}</span>:{" "}
+						{cluster.pages.length} pages
+						{cluster.sharedShare !== null &&
+							`, about ${Math.round(cluster.sharedShare * 100)}% of each page's text shared`}
+					</p>
+					{cluster.sampled.length > 0 ? (
+						<ul className="space-y-1.5">
+							{cluster.sampled.map((page) => (
+								<li key={page.url} className="space-y-0.5">
+									<p className="flex flex-wrap gap-x-2">
+										<a
+											href={page.url}
+											target="_blank"
+											rel="noreferrer"
+											className="truncate underline underline-offset-2"
+											title={page.url}
+										>
+											{pathOf(page.url)}
+										</a>
+										<span className="text-muted-foreground">
+											{page.areaSpecific ? "specific to its area" : "nothing specific to its area"}
+										</span>
+									</p>
+									<p className="text-muted-foreground">{page.reason}</p>
+									{page.quote && (
+										<blockquote className="border-l-2 pl-3 text-muted-foreground italic">{page.quote}</blockquote>
+									)}
+								</li>
+							))}
+						</ul>
+					) : (
+						<PageList pages={cluster.pages} />
+					)}
+					{cluster.judge && (
+						<p className="text-xs text-muted-foreground">
+							Judged by {cluster.judge.model}, doorway prompt {cluster.judge.promptVersion}.
+						</p>
+					)}
+				</li>
+			))}
+		</ul>
+	);
+}
+
 function PageIssues({ issues }: { issues: NonNullable<SiteAuditEvidence["issues"]> }) {
 	const shown = issues.slice(0, MAX_PAGES);
 	return (
@@ -191,7 +250,9 @@ export function Evidence({ evidence }: { evidence: SiteAuditEvidence }) {
 					<CodeText text={evidence.text} />
 				</p>
 			)}
-			{evidence.duplicates && evidence.duplicates.length > 0 ? (
+			{evidence.doorways && evidence.doorways.length > 0 ? (
+				<DoorwayClusters clusters={evidence.doorways} />
+			) : evidence.duplicates && evidence.duplicates.length > 0 ? (
 				<DuplicateGroups groups={evidence.duplicates} />
 			) : evidence.issues && evidence.issues.length > 0 ? (
 				<PageIssues issues={evidence.issues} />

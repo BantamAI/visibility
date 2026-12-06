@@ -1,7 +1,7 @@
 import { type CheckSource, SOURCES } from "./sources";
 
 /** Bump on any change to a check's tier, weight, scope, flows or logic, so scores from different versions are never mixed. */
-export const CATALOG_VERSION = 6;
+export const CATALOG_VERSION = 7;
 
 export type CheckTier = "G1" | "G2" | "E" | "I" | "O";
 export type CheckScope = "site" | "page";
@@ -39,6 +39,9 @@ const NEEDS_BETTER_SOURCES =
 
 const JUDGE_BELOW_BAR =
 	"Judged by an LLM that hasn't yet agreed with the helpful-content eval labels on every run. Scored once it does.";
+
+const DOORWAY_JUDGE_BELOW_BAR =
+	"Judged by an LLM that hasn't yet kept its false-positive rate under 10% on every run of the doorway eval. Scored once it does.";
 
 const S = SOURCES;
 const AI_CRAWLER_DOCS = [S.openaiCrawlers, S.anthropicCrawlers, S.perplexityCrawlers];
@@ -470,8 +473,9 @@ const NEW_CHECKS: CatalogCheck[] = [
 		scope: "site",
 		flows: FULL,
 		effort: "L",
-		fix: "Merge or rewrite near-identical city or area pages so each says something specific to that area, or remove them. Don't generate more pages to fix this.",
-		sources: [S.spamPolicies, S.aiOptimizationGuide],
+		fix: "Google's spam policies count city or area pages that are one page with the place swapped as doorway abuse, and pages made in bulk from a template as scaled content abuse. Merge them into one service-area page, or keep a page only for an area you can say something real about (jobs done there, local conditions, codes or permits, a crew based there) and rewrite it around that. Remove or redirect the rest, and don't add more pages to fix this.",
+		sources: [S.doorwayPolicy, S.scaledContentPolicy, S.aiOptimizationGuide],
+		parked: DOORWAY_JUDGE_BELOW_BAR,
 	}),
 	check({
 		id: "structured-data-valid",

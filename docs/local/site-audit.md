@@ -91,7 +91,7 @@ Scores from different catalog versions are never compared; re-score the older au
 ## Every check
 
 <!-- check-list:start -->
-Generated from catalog version 6 by `pnpm --filter @workspace/service docs:site-audit`; don't edit it by hand.
+Generated from catalog version 7 by `pnpm --filter @workspace/service docs:site-audit`; don't edit it by hand.
 
 | Check | Tier | Weight | Flows (scope) | Sources, last verified |
 |---|---|---|---|---|
@@ -103,7 +103,7 @@ Generated from catalog version 6 by `pnpm --filter @workspace/service docs:site-
 | `http-ok` Pages Load | G1 | 3 | quick (page), full (page) | [Google Search technical requirements](https://developers.google.com/search/docs/essentials/technical) 2026-12-02<br>[Google: how HTTP status codes affect Google's crawlers](https://developers.google.com/search/docs/crawling-indexing/http-network-errors) 2026-12-03 |
 | `gen-ai-inclusion` Included in Search Generative AI | G1 | 3 | full (site) | [Search Console Help: Search generative AI control](https://support.google.com/webmasters/answer/16908024) 2026-12-02 |
 | `gsc-indexed` Indexed by Google | G1 | 3 | full (page) | [Google Search technical requirements](https://developers.google.com/search/docs/essentials/technical) 2026-12-02<br>[Google: consolidate duplicate URLs](https://developers.google.com/search/docs/crawling-indexing/consolidate-duplicate-urls) 2026-10-09<br>[Search Console API usage limits](https://developers.google.com/webmaster-tools/limits) 2026-12-02 |
-| `doorway-risk` No Doorway Pages | G1 | 3 | full (site) | [Google spam policies](https://developers.google.com/search/docs/essentials/spam-policies) 2026-12-02<br>[Google: optimizing for generative AI features in Search](https://developers.google.com/search/docs/fundamentals/ai-optimization-guide) 2026-12-02 |
+| `doorway-risk` No Doorway Pages | G1 | 0 (parked: Judged by an LLM that hasn't yet kept its false-positive rate under 10% on every run of the doorway eval. Scored once it does.) | full (site) | [Google spam policies: doorway abuse](https://developers.google.com/search/docs/essentials/spam-policies#doorways) 2026-12-05<br>[Google spam policies: scaled content abuse](https://developers.google.com/search/docs/essentials/spam-policies#scaled-content) 2026-12-05<br>[Google: optimizing for generative AI features in Search](https://developers.google.com/search/docs/fundamentals/ai-optimization-guide) 2026-12-02 |
 | `robots-valid` Valid robots.txt | G2 | 2 | quick (site), full (site) | [Google: how Google interprets robots.txt](https://developers.google.com/search/docs/crawling-indexing/robots/robots_txt) 2026-10-09<br>[RFC 9309: Robots Exclusion Protocol](https://www.rfc-editor.org/rfc/rfc9309.html) 2026-10-09 |
 | `redirect-hygiene` Clean Redirects | G2 | 2 | quick (page), full (page) | [Google: site moves with URL changes](https://developers.google.com/search/docs/crawling-indexing/site-move-with-url-changes) 2026-10-09 |
 | `alternate-domains` Alternate Domains Redirect Cleanly | G2 | 2 | quick (site), full (site) | [Google: consolidate duplicate URLs](https://developers.google.com/search/docs/crawling-indexing/consolidate-duplicate-urls) 2026-10-09<br>[Google: site moves with URL changes](https://developers.google.com/search/docs/crawling-indexing/site-move-with-url-changes) 2026-10-09 |

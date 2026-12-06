@@ -37,6 +37,18 @@ export const SOURCES = {
 		"2026-12-02",
 	),
 	spamPolicies: source("Google spam policies", `${SEARCH_DOCS}/essentials/spam-policies`, "google", "2026-12-02"),
+	doorwayPolicy: source(
+		"Google spam policies: doorway abuse",
+		`${SEARCH_DOCS}/essentials/spam-policies#doorways`,
+		"google",
+		"2026-12-05",
+	),
+	scaledContentPolicy: source(
+		"Google spam policies: scaled content abuse",
+		`${SEARCH_DOCS}/essentials/spam-policies#scaled-content`,
+		"google",
+		"2026-12-05",
+	),
 	helpfulContent: source(
 		"Google: creating helpful, reliable, people-first content",
 		`${SEARCH_DOCS}/fundamentals/creating-helpful-content`,
