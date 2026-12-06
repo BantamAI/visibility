@@ -219,10 +219,10 @@ Acceptance criteria:
 Labels: `story`, `area:audit`, `area:local`, `size:M`, `tag:v1`. Milestone L5. Depends on: E53-S42.
 
 Acceptance criteria:
-- [ ] Clusters of near-duplicate pages that differ mainly by a place name are found, and an LLM confirms whether each page adds anything specific to its area.
-- [ ] Evidence names the cluster, its size, the shared text share and one example pair.
-- [ ] Eval set of at least 30 labelled clusters from real sites; false-positive rate under 10% before the check is scored (until then it's shown as O).
-- [ ] The fix text points to Google's doorway and scaled content policies and never suggests generating more pages.
+- [x] Clusters of near-duplicate pages that differ mainly by a place name are found, and an LLM confirms whether each page adds anything specific to its area.
+- [x] Evidence names the cluster, its size, the shared text share and one example pair.
+- [x] Eval set of at least 30 labelled clusters from real sites; false-positive rate under 10% before the check is scored (until then it's shown as O).
+- [x] The fix text points to Google's doorway and scaled content policies and never suggests generating more pages.
 
 ### E53-S44 Helpful-content rubric
 Labels: `story`, `area:audit`, `size:M`, `tag:Pilot`. Milestone L5. Depends on: E53-S59 and E53-S46.

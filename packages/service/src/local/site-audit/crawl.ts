@@ -364,6 +364,8 @@ export async function siteWideInput(auditId: string): Promise<SiteWideInput> {
 				links: siteAuditPages.links,
 				textHash: siteAuditPages.textHash,
 				textSignature: siteAuditPages.textSignature,
+				placeTerms: siteAuditPages.placeTerms,
+				placeSignature: siteAuditPages.placeSignature,
 			})
 			.from(siteAuditPages)
 			.where(eq(siteAuditPages.auditId, auditId)),

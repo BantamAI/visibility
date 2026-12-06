@@ -5,6 +5,7 @@ import {
 	DEFAULT_USER_AGENT,
 	Fetcher,
 	gatherSite,
+	isHtmlResponse,
 	isOk,
 	type PageArtifacts,
 	reachChecks,
@@ -32,8 +33,8 @@ import {
 	storeAuditPages,
 } from "./audits";
 import { type AuditFlow, catalogCheck } from "./catalog";
-import { googlePageChecks } from "./checks";
-import { CANCEL_POLL_MS, FULL_AUDIT_SLICE_SECONDS, QUICK_AUDIT_BUDGET } from "./constants";
+import { googlePageChecks, type PageCheckSite } from "./checks";
+import { CANCEL_POLL_MS, DOORWAY_FETCH_SECONDS, FULL_AUDIT_SLICE_SECONDS, QUICK_AUDIT_BUDGET } from "./constants";
 import { coreWebVitalsResults } from "./core-web-vitals";
 import {
 	auditedPage,
@@ -48,8 +49,12 @@ import {
 	updateCrawlProgress,
 } from "./crawl";
 import { crawlUrl } from "./crawl-scope";
+import { doorwayRisk } from "./doorway/audit";
+import { anthropicDoorwayCall, type DoorwayJudgeCall } from "./doorway/judge";
+import type { ClusterPage } from "./doorway/reader";
 import { judgeRubricPages, RUBRIC_CHECKS, type RubricPage } from "./helpful-content/audit";
 import { anthropicJudgeCall, type JudgeCall } from "./helpful-content/judge";
+import { readPageText } from "./helpful-content/page-text";
 import type { SubjectServiceNames } from "./helpful-content/rubric-pages";
 import {
 	anthropicFactsReader,
@@ -86,6 +91,8 @@ export interface AuditRunOptions {
 	places?: PlacesProvider | null;
 	/** Reads the facts the site states; by default Claude, or none when no Anthropic key is configured. */
 	readFacts?: FactsReaderCall | null;
+	/** Judges groups of look-alike area pages; by default Claude, or none when no Anthropic key is configured. */
+	doorway?: DoorwayJudgeCall | null;
 	/** How long each job that crawls a full audit's pages fetches for. */
 	sliceSeconds?: number;
 }
@@ -286,24 +293,23 @@ function auditFetcher(
 	});
 }
 
+/** The vendor a test passed in, or the configured one, when the audit needs it at all. */
+function vendor<T>(needed: boolean, given: T | null | undefined, configured: () => T | null): T | null {
+	if (!needed) return null;
+	return given === undefined ? configured() : given;
+}
+
 /** A re-check pays only for the vendor or LLM its check needs; the rest of its checks cost nothing to run. */
 function vendors(options: AuditRunOptions, focus: SiteAuditFocus | null) {
 	const needed = (...checkIds: string[]) => !focus || checkIds.includes(focus.checkId);
 	return {
-		call: !needed(...RUBRIC_CHECKS) ? null : options.judge === undefined ? anthropicJudgeCall() : options.judge,
-		crux: !needed("core-web-vitals") ? null : options.crux === undefined ? configuredCruxProvider() : options.crux,
-		places: !needed("nap-consistency", "gbp-website")
-			? null
-			: options.places === undefined
-				? process.env.GOOGLE_PLACES_API_KEY
-					? configuredPlacesProvider()
-					: null
-				: options.places,
-		readFacts: !needed("facts-on-site")
-			? null
-			: options.readFacts === undefined
-				? anthropicFactsReader()
-				: options.readFacts,
+		call: vendor(needed(...RUBRIC_CHECKS), options.judge, anthropicJudgeCall),
+		crux: vendor(needed("core-web-vitals"), options.crux, configuredCruxProvider),
+		places: vendor(needed("nap-consistency", "gbp-website"), options.places, () =>
+			process.env.GOOGLE_PLACES_API_KEY ? configuredPlacesProvider() : null,
+		),
+		readFacts: vendor(needed("facts-on-site"), options.readFacts, anthropicFactsReader),
+		doorway: vendor(needed("doorway-risk"), options.doorway, anthropicDoorwayCall),
 	};
 }
 
@@ -392,17 +398,60 @@ async function startFullAudit(slice: Slice, fetchUntil: number): Promise<SiteAud
 	});
 	if (!stored) return "cancelled";
 	// A site that keeps the audit out keeps the crawl out too.
-	if (run.blockedReason) return finishFullAudit(audit.id, audit.requestsUsed + fetcher.used, run.blockedReason);
+	if (run.blockedReason) return finishFullAudit(slice, audit.requestsUsed + fetcher.used, run.blockedReason, null);
 	return "continuing";
 }
 
+/**
+ * Reads pages a doorway cluster's judge needs a second time, after the crawl: the crawl keeps only
+ * signals, not text. Uses what's left of the audit's request budget, for at most a minute or so.
+ */
+function doorwayPageReader(slice: Slice, site: PageCheckSite | null, requestsUsed: number) {
+	const remaining = slice.audit.requestsLimit - requestsUsed;
+	let fetcher: Fetcher | null = null;
+	const reader = async (url: string): Promise<ClusterPage | null> => {
+		if (!site || remaining <= 0) return null;
+		if (!fetcher) {
+			fetcher = auditFetcher(
+				{ requests: remaining, fetchUntil: Date.now() + DOORWAY_FETCH_SECONDS * 1000 },
+				slice.signal,
+				slice.options,
+				() => {},
+			);
+			if (site.robots) fetcher.setRobots(site.origin, site.robots);
+		}
+		const fetched = await fetcher.get(url);
+		if (!isOk(fetched) || !isHtmlResponse(fetched)) return null;
+		const { title, text } = readPageText(fetched.body);
+		return { url, title, text };
+	};
+	return { reader, used: () => fetcher?.used ?? 0 };
+}
+
 async function finishFullAudit(
-	auditId: string,
+	slice: Slice,
 	requestsUsed: number,
 	blocked: string | null,
+	site: PageCheckSite | null,
 ): Promise<SiteAuditOutcome> {
-	const results = siteWideResults(await siteWideInput(auditId));
-	const score = await completeSiteAudit(auditId, { requestsUsed, blockedReason: blocked, pages: [], results });
+	const auditId = slice.audit.id;
+	const input = await siteWideInput(auditId);
+	const pages = doorwayPageReader(slice, blocked ? null : site, requestsUsed);
+	const doorway = await doorwayRisk({
+		input,
+		fetchPage: pages.reader,
+		call: vendors(slice.options, slice.audit.focus).doorway,
+		recordSpend: ({ model, costUsd }) =>
+			recordAuditSpend(auditId, { kind: "llm", provider: "anthropic-api", model, costUsd }),
+		signal: slice.signal,
+	});
+	const results = [...siteWideResults(input), doorway];
+	const score = await completeSiteAudit(auditId, {
+		requestsUsed: requestsUsed + pages.used(),
+		blockedReason: blocked,
+		pages: [],
+		results,
+	});
 	return score ? "complete" : "cancelled";
 }
 
@@ -424,7 +473,7 @@ async function continueFullAudit(slice: Slice, fetchUntil: number): Promise<Site
 	const outcome = await crawlPages({ frontier: await CrawlFrontier.load(audit), site, fetcher, requestsBefore });
 	if (outcome === "stopped") return "cancelled";
 	if (outcome === "paused") return "continuing";
-	return finishFullAudit(audit.id, requestsBefore + fetcher.used, audit.blockedReason);
+	return finishFullAudit(slice, requestsBefore + fetcher.used, audit.blockedReason, site);
 }
 
 async function runFullAudit(slice: Slice): Promise<SiteAuditOutcome> {

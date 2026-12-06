@@ -15,6 +15,18 @@ export const MIN_COMPARED_WORDS = 40;
 export const MAX_PAGE_LINKS = 1000;
 
 const SHINGLE_WORDS = 5;
+
+/** More than any real page's address, title and H1 name between them. */
+export const MAX_PLACE_TERMS = 24;
+
+const MASK = "·";
+
+// Masking a word that every page's title shares changes nothing; masking one only some titles share makes them look less alike, so function words are left alone.
+const FUNCTION_WORDS = new Set(
+	"a an and are as at be by for from has have how in is it its me near of on or our the their this to us we what when where who why with you your".split(
+		" ",
+	),
+);
 const MIN_LAYOUT_TOKENS = 5;
 
 const DROPPED = "script, style, noscript, template, svg, canvas, iframe, object, embed";
@@ -35,6 +47,10 @@ export interface PageSignals {
 	textSignature: number[] | null;
 	/** MinHash of the main area's element structure, to tell which pages share a template. */
 	layoutSignature: number[] | null;
+	/** The words the page names itself by, in its address, title and H1: on a city page, the city among them. */
+	placeTerms: string[];
+	/** As `textSignature`, with the page's `placeTerms` masked, so pages that differ only by the place they name match. */
+	placeSignature: number[] | null;
 }
 
 // FNV-1a, then a murmur3 finalizer per seed: one cheap hash family standing in for independent permutations.
@@ -149,6 +165,18 @@ function mainWords(root: Element): string[] {
 	return words(root.textContent ?? "");
 }
 
+/** The words of a page's address, title and H1, less function words: what the page says it's about, such as a service and a city. */
+export function placeTerms(url: string, title: string, h1: string): string[] {
+	let path = "";
+	try {
+		path = decodeURIComponent(new URL(url).pathname);
+	} catch {
+		path = url;
+	}
+	const terms = new Set([...words(path), ...words(title), ...words(h1)].filter((word) => !FUNCTION_WORDS.has(word)));
+	return [...terms].slice(0, MAX_PLACE_TERMS);
+}
+
 /** The signals of a page that answered with HTML; null for any other page. */
 export function pageSignals(page: PageArtifacts): PageSignals | null {
 	const response = page.html;
@@ -159,6 +187,9 @@ export function pageSignals(page: PageArtifacts): PageSignals | null {
 	const layout = root ? layoutTokens(root) : new Set<string>();
 	const text = root ? mainWords(root) : [];
 	const enough = text.length >= MIN_COMPARED_WORDS;
+	const h1 = page.parsed?.headings.find((heading) => heading.level === 1)?.text ?? "";
+	const terms = placeTerms(response.url, page.parsed?.title ?? "", h1);
+	const masked = new Set(terms);
 
 	return {
 		canonicalUrl,
@@ -167,5 +198,9 @@ export function pageSignals(page: PageArtifacts): PageSignals | null {
 		textHash: enough ? createHash("sha256").update(text.join(" ")).digest("hex") : null,
 		textSignature: enough ? minHash(shingles(text), TEXT_SIGNATURE_SIZE) : null,
 		layoutSignature: layout.size >= MIN_LAYOUT_TOKENS ? minHash(layout, LAYOUT_SIGNATURE_SIZE) : null,
+		placeTerms: terms,
+		placeSignature: enough
+			? minHash(shingles(text.map((word) => (masked.has(word) ? MASK : word))), TEXT_SIGNATURE_SIZE)
+			: null,
 	};
 }

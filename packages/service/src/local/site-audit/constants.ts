@@ -62,3 +62,6 @@ export const FULL_SITE_AUDIT_JOB_OPTIONS = {
 	heartbeatSeconds: 60,
 	expireInSeconds: 30 * 60,
 } as const;
+
+/** How long a full audit's last job may spend fetching the pages its doorway judge reads. */
+export const DOORWAY_FETCH_SECONDS = 90;

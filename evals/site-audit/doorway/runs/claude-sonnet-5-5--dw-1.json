@@ -1,0 +1,4088 @@
+{
+	"judge": {
+		"model": "claude-sonnet-5-5",
+		"promptVersion": "dw-1"
+	},
+	"runs": [
+		{
+			"ranAt": "2026-12-06T02:41:52.429Z",
+			"costUsd": 0.9500424000000001,
+			"outcomes": {
+				"electrical-1": "doorway",
+				"electrical-3": "not-area-pages",
+				"electrical-5": "doorway",
+				"electrical-4": "doorway",
+				"electrical-2": "doorway",
+				"electrical-6": "doorway",
+				"electrical-9": "not-area-pages",
+				"electrical-7": "doorway",
+				"electrical-8": "doorway",
+				"electrical-10": "doorway",
+				"electrical-11": "doorway",
+				"garage-doors-1": "not-area-pages",
+				"garage-doors-3": "doorway",
+				"garage-doors-2": "area-specific",
+				"garage-doors-4": "not-area-pages",
+				"handyman-1": "doorway",
+				"house-cleaning-2": "not-area-pages",
+				"handyman-2": "doorway",
+				"house-cleaning-1": "doorway",
+				"hvac-2": "doorway",
+				"house-cleaning-3": "partial",
+				"hvac-3": "area-specific",
+				"hvac-1": "doorway",
+				"landscaping-1": "area-specific",
+				"pest-control-2": "doorway",
+				"pest-control-1": "doorway",
+				"hvac-4": "area-specific",
+				"plumbing-1": "doorway",
+				"pest-control-3": "doorway",
+				"plumbing-3": "doorway",
+				"plumbing-2": "doorway",
+				"plumbing-6": "doorway",
+				"plumbing-7": "doorway",
+				"plumbing-4": "area-specific",
+				"plumbing-5": "area-specific",
+				"plumbing-8": "doorway",
+				"plumbing-11": "doorway",
+				"plumbing-10": "doorway",
+				"plumbing-9": "doorway",
+				"plumbing-12": "doorway",
+				"pool-service-2": "doorway",
+				"pool-service-1": "area-specific",
+				"roofing-1": "doorway",
+				"roofing-3": "doorway",
+				"roofing-2": "doorway",
+				"roofing-4": "area-specific",
+				"roofing-5": "doorway",
+				"tree-service-1": "doorway",
+				"tree-service-2": "doorway",
+				"roofing-6": "partial",
+				"water-damage-1": "partial",
+				"water-damage-2": "doorway"
+			},
+			"details": {
+				"electrical-1": {
+					"areaPages": true,
+					"reason": "Six city pages for the same HVAC/plumbing company, each aimed at a different Utah city, built on one template with a swapped place name. Each has only a short unique paragraph of generic seasonal claims and neighborhood name lists.",
+					"pages": [
+						{
+							"place": "American Fork, UT",
+							"areaSpecific": false,
+							"reason": "Only generic growth and temperature-swing remarks plus a list of neighborhoods; no jobs, codes or local problems tied to the service.",
+							"quote": null
+						},
+						{
+							"place": "Clearfield, UT",
+							"areaSpecific": false,
+							"reason": "Mentions Hill Air Force Base and neighborhood names, but nothing about work done or service issues there.",
+							"quote": null
+						},
+						{
+							"place": "Holladay, UT",
+							"areaSpecific": false,
+							"reason": "Generic seasonal language and a neighborhood list; no local service detail.",
+							"quote": null
+						},
+						{
+							"place": "Magna, UT",
+							"areaSpecific": false,
+							"reason": "Generic Utah seasons and a list of areas; nothing specific to Magna service work.",
+							"quote": null
+						},
+						{
+							"place": "Sandy, UT",
+							"areaSpecific": false,
+							"reason": "Foothill mention and neighborhood names, but no concrete local problem, job or term.",
+							"quote": null
+						},
+						{
+							"place": "Spanish Fork, UT",
+							"areaSpecific": false,
+							"reason": "Generic climate comments with no local jobs, codes or service differences.",
+							"quote": null
+						}
+					]
+				},
+				"electrical-3": {
+					"areaPages": false,
+					"reason": "The six pages are copies of the same homepage content under different product URLs (battery, genset barrier, kit, regulator and so on), with no place swapped in. They differ by product URL, not by location, so they are not area pages.",
+					"pages": [
+						{
+							"place": null,
+							"areaSpecific": false,
+							"reason": "Identical homepage copy under a product URL with no place targeting.",
+							"quote": null
+						},
+						{
+							"place": null,
+							"areaSpecific": false,
+							"reason": "Identical homepage copy under a product URL with no place targeting.",
+							"quote": null
+						},
+						{
+							"place": null,
+							"areaSpecific": false,
+							"reason": "Identical homepage copy under a product URL with no place targeting.",
+							"quote": null
+						},
+						{
+							"place": null,
+							"areaSpecific": false,
+							"reason": "Identical homepage copy under a product URL with no place targeting.",
+							"quote": null
+						},
+						{
+							"place": null,
+							"areaSpecific": false,
+							"reason": "Identical homepage copy under a product URL with no place targeting.",
+							"quote": null
+						},
+						{
+							"place": null,
+							"areaSpecific": false,
+							"reason": "Identical homepage copy under a product URL with no place targeting.",
+							"quote": null
+						}
+					]
+				},
+				"electrical-5": {
+					"areaPages": true,
+					"reason": "Six service-area pages for one Charlotte-area electrician that share identical text with only the town name swapped; each targets a different town, so they are area pages.",
+					"pages": [
+						{
+							"place": "Ballantyne",
+							"areaSpecific": false,
+							"reason": "Only the place name is swapped into generic template text, with no local detail.",
+							"quote": null
+						},
+						{
+							"place": "Cornelius",
+							"areaSpecific": false,
+							"reason": "Only the place name is swapped into generic template text, with no local detail.",
+							"quote": null
+						},
+						{
+							"place": "Indian Trail",
+							"areaSpecific": false,
+							"reason": "Only the place name is swapped into generic template text, with no local detail.",
+							"quote": null
+						},
+						{
+							"place": "Locust",
+							"areaSpecific": false,
+							"reason": "Only the place name is swapped into generic template text, with no local detail.",
+							"quote": null
+						},
+						{
+							"place": "Mt. Pleasant",
+							"areaSpecific": false,
+							"reason": "Its own lines are just the template sentences with Mt. Pleasant inserted, adding nothing true of the place.",
+							"quote": null
+						},
+						{
+							"place": "Unionville",
+							"areaSpecific": false,
+							"reason": "Only the place name is swapped into generic template text, with no local detail.",
+							"quote": null
+						}
+					]
+				},
+				"electrical-4": {
+					"areaPages": true,
+					"reason": "Six city pages for a Madison HVAC company, each with the same template and only the town name swapped, so they are aimed at different places. Three pages add only generic copy and three have no unique text at all.",
+					"pages": [
+						{
+							"place": "Cambridge",
+							"areaSpecific": false,
+							"reason": "No text of its own beyond the swapped town name.",
+							"quote": null
+						},
+						{
+							"place": "DeForest",
+							"areaSpecific": false,
+							"reason": "No text of its own beyond the swapped town name.",
+							"quote": null
+						},
+						{
+							"place": "Marshall",
+							"areaSpecific": false,
+							"reason": "No text of its own beyond the swapped town name.",
+							"quote": null
+						},
+						{
+							"place": "Monona",
+							"areaSpecific": false,
+							"reason": "Generic HVAC copy with the town name swapped in; claims of local climate knowledge give no specifics, and the nearby places are only a list.",
+							"quote": null
+						},
+						{
+							"place": "Stoughton",
+							"areaSpecific": false,
+							"reason": "Generic template copy with the town name swapped in and a list of nearby towns, with no local detail.",
+							"quote": null
+						},
+						{
+							"place": "Verona",
+							"areaSpecific": false,
+							"reason": "Generic seasonal and service copy with the town name swapped in, with no concrete local detail.",
+							"quote": null
+						}
+					]
+				},
+				"electrical-2": {
+					"areaPages": true,
+					"reason": "Six location pages for one Tulsa-area electrician, each aimed at a different community (Berryhill, Catoosa, Glenpool, Kiefer, South Broken Arrow, Turley), so they are area pages. Only Berryhill and Turley have their own text; the other four are just the shared template with the place name swapped.",
+					"pages": [
+						{
+							"place": "Berryhill",
+							"areaSpecific": true,
+							"reason": "It describes Berryhill's larger lots, detached buildings, open-land storm exposure and older homes, tied to electrical needs, which is real local content.",
+							"quote": "Properties in Berryhill often include workshops, garages, sheds, or additional structures that require reliable power."
+						},
+						{
+							"place": "Catoosa",
+							"areaSpecific": false,
+							"reason": "It has only the shared template with the place name swapped and nothing specific to Catoosa.",
+							"quote": null
+						},
+						{
+							"place": "Glenpool",
+							"areaSpecific": false,
+							"reason": "It has only the shared template with the place name swapped and nothing specific to Glenpool.",
+							"quote": null
+						},
+						{
+							"place": "Kiefer",
+							"areaSpecific": false,
+							"reason": "It has only the shared template with the place name swapped and nothing specific to Kiefer.",
+							"quote": null
+						},
+						{
+							"place": "South Broken Arrow",
+							"areaSpecific": false,
+							"reason": "It has only the shared template with the place name swapped and nothing specific to South Broken Arrow.",
+							"quote": null
+						},
+						{
+							"place": "Turley",
+							"areaSpecific": true,
+							"reason": "It covers Turley's mix of rural and unincorporated properties, older homes, outbuildings and storm exposure, tied to electrical work.",
+							"quote": "Many properties in Turley include detached garages, workshops, sheds, or additions that need reliable power."
+						}
+					]
+				},
+				"electrical-6": {
+					"areaPages": true,
+					"reason": "Three city pages (Alpine, Lindon, Riverton) for the same electrician, built from one template with only the town name changed. Each is aimed at a different place, so they are area pages.",
+					"pages": [
+						{
+							"place": "Alpine",
+							"areaSpecific": false,
+							"reason": "Only generic phrases about 'luxury homes, established neighborhoods' and the name swapped in, with no specific jobs, codes or local problems.",
+							"quote": null
+						},
+						{
+							"place": "Lindon",
+							"areaSpecific": false,
+							"reason": "Generic description of neighborhoods and commercial districts that fits any Utah County town; no specific local work or facts.",
+							"quote": null
+						},
+						{
+							"place": "Riverton",
+							"areaSpecific": false,
+							"reason": "Adds only a sentence about older homes and knob-and-tube wiring, which repeats the shared FAQ answer and gives no Riverton-specific detail.",
+							"quote": null
+						}
+					]
+				},
+				"electrical-9": {
+					"areaPages": false,
+					"reason": "The four entries are two URLs, each listed twice, with identical text about 24/7 electrical response in the Sacramento area. They are duplicates of one page, not pages aimed at different places.",
+					"pages": [
+						{
+							"place": null,
+							"areaSpecific": false,
+							"reason": "Duplicate of the same content under a long URL, not a place-targeted page.",
+							"quote": null
+						},
+						{
+							"place": null,
+							"areaSpecific": false,
+							"reason": "Same text as the other pages at a shorter URL, with no place swap.",
+							"quote": null
+						},
+						{
+							"place": null,
+							"areaSpecific": false,
+							"reason": "Exact copy of page 1, not a place-targeted page.",
+							"quote": null
+						},
+						{
+							"place": null,
+							"areaSpecific": false,
+							"reason": "Exact copy of page 2, not a place-targeted page.",
+							"quote": null
+						}
+					]
+				},
+				"electrical-7": {
+					"areaPages": true,
+					"reason": "Six service-area pages for an electrician, each for a different NC town, with identical template text where only the town name changes. They are area pages, but none adds anything specific to its town.",
+					"pages": [
+						{
+							"place": "Charlotte",
+							"areaSpecific": false,
+							"reason": "Only the town name is swapped into generic sentences, with no local jobs, conditions, codes or crew details.",
+							"quote": null
+						},
+						{
+							"place": "Cherryville",
+							"areaSpecific": false,
+							"reason": "Only the town name is swapped into generic sentences, with no local jobs, conditions, codes or crew details.",
+							"quote": null
+						},
+						{
+							"place": "Gastonia",
+							"areaSpecific": false,
+							"reason": "Only the town name is swapped into generic sentences, with no local jobs, conditions, codes or crew details.",
+							"quote": null
+						},
+						{
+							"place": "Huntersville",
+							"areaSpecific": false,
+							"reason": "Its only own line is the template heading with the town name misspelled, which adds nothing local.",
+							"quote": null
+						},
+						{
+							"place": "Matthews",
+							"areaSpecific": false,
+							"reason": "Only the town name is swapped into generic sentences, with no local jobs, conditions, codes or crew details.",
+							"quote": null
+						},
+						{
+							"place": "Mooresville",
+							"areaSpecific": false,
+							"reason": "Only the town name is swapped into generic sentences, with no local jobs, conditions, codes or crew details.",
+							"quote": null
+						}
+					]
+				},
+				"electrical-8": {
+					"areaPages": true,
+					"reason": "Six location pages for a franchise electrician, each aimed at a different Ohio town with the same template and only the town name swapped. The pages are area pages.",
+					"pages": [
+						{
+							"place": "Ada",
+							"areaSpecific": false,
+							"reason": "Ada's own text repeats generic template copy with the town name swapped in and offers no real local detail.",
+							"quote": null
+						},
+						{
+							"place": "Butler",
+							"areaSpecific": false,
+							"reason": "Butler has a nearby-town list and customer reviews that are not tied to Butler, so nothing here is specific to the town.",
+							"quote": null
+						},
+						{
+							"place": "Holland",
+							"areaSpecific": false,
+							"reason": "Holland's only unique content is a list of nearby towns, which does not count as local content.",
+							"quote": null
+						},
+						{
+							"place": "Marengo",
+							"areaSpecific": false,
+							"reason": "Marengo has no unique text beyond the swapped place name.",
+							"quote": null
+						},
+						{
+							"place": "Portage",
+							"areaSpecific": false,
+							"reason": "Portage has no unique text beyond the swapped place name.",
+							"quote": null
+						},
+						{
+							"place": "Sunbury",
+							"areaSpecific": false,
+							"reason": "Sunbury has no unique text beyond the swapped place name.",
+							"quote": null
+						}
+					]
+				},
+				"electrical-10": {
+					"areaPages": true,
+					"reason": "Five Brightwater Electric pages under /service-area/hillsborough-county/, each for a different Florida community and sharing the same template with only the place name swapped, so they are area pages.",
+					"pages": [
+						{
+							"place": "Apollo Beach, FL",
+							"areaSpecific": false,
+							"reason": "It has no text of its own beyond the template with the place name swapped in.",
+							"quote": null
+						},
+						{
+							"place": "East Lake, FL",
+							"areaSpecific": false,
+							"reason": "It has no text of its own beyond the template with the place name swapped in.",
+							"quote": null
+						},
+						{
+							"place": "New Tampa, FL",
+							"areaSpecific": false,
+							"reason": "It has no text of its own beyond the template with the place name swapped in.",
+							"quote": null
+						},
+						{
+							"place": "Plant City, FL",
+							"areaSpecific": false,
+							"reason": "Its own lines are generic service descriptions with the town name only in a gallery line and the closing sentence, and nothing says anything true of Plant City.",
+							"quote": null
+						},
+						{
+							"place": "University, FL",
+							"areaSpecific": false,
+							"reason": "It has generic text with the place name swapped in, plus an unsupported claim of local codes and a 'University area' experience line, with no real local detail such as specific codes, jobs or housing.",
+							"quote": null
+						}
+					]
+				},
+				"electrical-11": {
+					"areaPages": true,
+					"reason": "Six service-area pages for an electrician that are identical apart from the place name in titles, URLs and a few swapped words, so each targets a different city. None adds any local content.",
+					"pages": [
+						{
+							"place": "Ankeny",
+							"areaSpecific": false,
+							"reason": "No own text beyond the swapped place name; everything else is shared template content.",
+							"quote": null
+						},
+						{
+							"place": "Cedar Rapids & Iowa City",
+							"areaSpecific": false,
+							"reason": "Only a single tagline line with the city names swapped in, with no local detail.",
+							"quote": null
+						},
+						{
+							"place": "Fort Dodge",
+							"areaSpecific": false,
+							"reason": "No own text beyond the swapped place name; fully templated.",
+							"quote": null
+						},
+						{
+							"place": "Le Claire",
+							"areaSpecific": false,
+							"reason": "No own text beyond the swapped place name; fully templated.",
+							"quote": null
+						},
+						{
+							"place": "Omaha",
+							"areaSpecific": false,
+							"reason": "Only a map image of Nebraska, which does not count as local content.",
+							"quote": null
+						},
+						{
+							"place": "Urbandale",
+							"areaSpecific": false,
+							"reason": "No own text beyond the swapped place name; fully templated.",
+							"quote": null
+						}
+					]
+				},
+				"garage-doors-1": {
+					"areaPages": false,
+					"reason": "These are blog posts on different garage door topics (maintenance, emergencies, springs, replacement, smart tech, noises) whose only shared text is site navigation and footer; they are not aimed at different places, so they are not area pages.",
+					"pages": [
+						{
+							"place": null,
+							"areaSpecific": false,
+							"reason": "A topic-based blog post on maintenance, not aimed at a place.",
+							"quote": null
+						},
+						{
+							"place": null,
+							"areaSpecific": false,
+							"reason": "A topic-based blog post on holiday emergencies, not aimed at a place.",
+							"quote": null
+						},
+						{
+							"place": "Mesa",
+							"areaSpecific": false,
+							"reason": "A topic post that mentions Mesa in its title, but the group is not a set of area pages and no local text is shown.",
+							"quote": null
+						},
+						{
+							"place": "Mesa",
+							"areaSpecific": false,
+							"reason": "A topic post that mentions Mesa in its title, but the group is not a set of area pages and no local text is shown.",
+							"quote": null
+						},
+						{
+							"place": "Mesa",
+							"areaSpecific": false,
+							"reason": "A topic post that mentions Mesa in its title, but the group is not a set of area pages and no local text is shown.",
+							"quote": null
+						},
+						{
+							"place": null,
+							"areaSpecific": false,
+							"reason": "A topic-based blog post on noises, not aimed at a place.",
+							"quote": null
+						}
+					]
+				},
+				"garage-doors-3": {
+					"areaPages": true,
+					"reason": "Six garage door repair pages, each for a different Utah city (Alpine, Cottonwood Heights, Mapleton, Park City, South Jordan, Tooele), sharing one template with only the place name swapped, so they are area pages. The only page-specific text is lists of nearby towns, which doesn't count as local content.",
+					"pages": [
+						{
+							"place": "Alpine",
+							"areaSpecific": false,
+							"reason": "Its only unique text is a list of nearby towns; everything else is the shared template with the name swapped.",
+							"quote": null
+						},
+						{
+							"place": "Cottonwood Heights",
+							"areaSpecific": false,
+							"reason": "Its only unique text is a list of nearby cities, with no local jobs, conditions or terms.",
+							"quote": null
+						},
+						{
+							"place": "Mapleton",
+							"areaSpecific": false,
+							"reason": "Its only unique text is a list of neighboring towns, which adds nothing specific to Mapleton.",
+							"quote": null
+						},
+						{
+							"place": "Park City",
+							"areaSpecific": false,
+							"reason": "It has no unique text; every line is shared template content.",
+							"quote": null
+						},
+						{
+							"place": "South Jordan",
+							"areaSpecific": false,
+							"reason": "Its only unique text is a list of nearby towns, with no local detail.",
+							"quote": null
+						},
+						{
+							"place": "Tooele",
+							"areaSpecific": false,
+							"reason": "It has no unique text; every line is shared template content.",
+							"quote": null
+						}
+					]
+				},
+				"garage-doors-2": {
+					"areaPages": true,
+					"reason": "Six pages for the same garage door repair service, each aimed at a different Grand Rapids-area town (Allendale, Byron Center, Cutlerville, Grandville, Kentwood, Walker), so they are area pages. Each has its own substantial local content tied to housing, geography and the service.",
+					"pages": [
+						{
+							"place": "Allendale",
+							"areaSpecific": true,
+							"reason": "Covers GVSU student rentals with landlord turnaround needs and the rural pole barns around Allendale, tied to the repair work.",
+							"quote": "For Allendale rentals we prioritize broken springs and security-risk calls, and we give the owner the price before any work starts"
+						},
+						{
+							"place": "Byron Center",
+							"areaSpecific": true,
+							"reason": "Describes Byron Center's mix of newer subdivisions and farm properties with pole barns, and the garage door problems each produces.",
+							"quote": "In the newer subdivisions, doors are usually insulated steel with a Wi-Fi opener, and the common calls are opener repairs"
+						},
+						{
+							"place": "Cutlerville",
+							"areaSpecific": true,
+							"reason": "Describes Cutlerville's postwar ranch homes, manufactured-home communities and an 8-minute response time from the shop down Division.",
+							"quote": "Cutlerville's housing leans toward modest postwar ranch homes: tidy single and double doors, often still running their original torsion spring and hardware."
+						},
+						{
+							"place": "Grandville",
+							"areaSpecific": true,
+							"reason": "Distinguishes older downtown single doors from 1980s-2000s subdivision double doors, and notes moisture near the Grand River affecting parts.",
+							"quote": "Near the Grand River and the lower-lying north edge, attached garages take on extra moisture, which is rough on rollers, hinges, and steel cables…"
+						},
+						{
+							"place": "Kentwood",
+							"areaSpecific": true,
+							"reason": "Ties Kentwood's 1960s-1990s housing stock and newer airport-area builds to the spring, cable and opener calls the company sees.",
+							"quote": "A big share of the city is 1960s through 1990s subdivisions: solid single-family homes with attached two-car garages where the original torsion spring, cables,…"
+						},
+						{
+							"place": "Walker",
+							"areaSpecific": true,
+							"reason": "Covers Walker's commercial and industrial corridor along Alpine Avenue with overhead doors on shops and warehouses, plus older neighborhoods and rural edges.",
+							"quote": "Along the Alpine Ave corridor and the industrial pockets nearby, we handle the sectional overhead doors on shops and warehouses"
+						}
+					]
+				},
+				"garage-doors-4": {
+					"areaPages": false,
+					"reason": "The pages are a mix of a builder page, a seasonal care blog post, two repair pages (Kuna and Meridian), a roller comparison blog post and a specials page. Only pages 3 and 4 are aimed at specific places, and they are a pair of city pages, while the rest differ by topic, so the group is not a set of area pages.",
+					"pages": [
+						{
+							"place": null,
+							"areaSpecific": false,
+							"reason": "A topic page about manufacturer garage door builders, not aimed at a place.",
+							"quote": null
+						},
+						{
+							"place": "Boise",
+							"areaSpecific": false,
+							"reason": "A seasonal maintenance guide for the Boise area, but it is a single topical article, not one of a set of place-swapped pages.",
+							"quote": null
+						},
+						{
+							"place": "Kuna",
+							"areaSpecific": false,
+							"reason": "A Kuna repair page, but the pages are not a set of area pages; the Kuna name is swapped into generic service text and a nearby-towns list.",
+							"quote": null
+						},
+						{
+							"place": "Meridian",
+							"areaSpecific": false,
+							"reason": "A Meridian repair page, but the pages are not a set of area pages; it adds only a headquarters claim and generic text.",
+							"quote": null
+						},
+						{
+							"place": null,
+							"areaSpecific": false,
+							"reason": "A generic blog article comparing roller types, not aimed at a place.",
+							"quote": null
+						},
+						{
+							"place": null,
+							"areaSpecific": false,
+							"reason": "A specials page with discounts, not aimed at a place.",
+							"quote": null
+						}
+					]
+				},
+				"handyman-1": {
+					"areaPages": true,
+					"reason": "Six pages from one contractor, each for a different Ontario city (Barrie, Burlington, Mississauga twice, Oakville, Toronto), though they differ in service. Each is aimed at a place, so these are area pages; most are generic copy with the city name swapped in.",
+					"pages": [
+						{
+							"place": "Barrie",
+							"areaSpecific": true,
+							"reason": "Barrie gets mostly generic painting copy with the name swapped in, though the FAQ gives Barrie-specific pricing and notes on paint lifespan in local sun, moisture, snow and wind.",
+							"quote": "Interior painting in Barrie often starts around $400–$800 for a standard room, while a full interior repaint for a 1,200 sq. ft. home may…"
+						},
+						{
+							"place": "Burlington",
+							"areaSpecific": false,
+							"reason": "Generic painting copy with Burlington swapped in; nothing about local conditions, jobs or terms.",
+							"quote": null
+						},
+						{
+							"place": "Mississauga",
+							"areaSpecific": false,
+							"reason": "Generic ceiling service descriptions with the city name inserted; no local jobs, codes or conditions.",
+							"quote": null
+						},
+						{
+							"place": "Mississauga",
+							"areaSpecific": false,
+							"reason": "Generic interior painting text with Mississauga swapped in and a list of nearby cities.",
+							"quote": null
+						},
+						{
+							"place": "Oakville",
+							"areaSpecific": false,
+							"reason": "Generic handyman service blurbs with Oakville inserted; nothing specific to Oakville.",
+							"quote": null
+						},
+						{
+							"place": "Toronto",
+							"areaSpecific": true,
+							"reason": "Includes Toronto's fence height rules under the municipal Fence By-law, which is locally relevant to fence building.",
+							"quote": "The height restrictions for fences in Toronto, Canada, are outlined in the Toronto Municipal Code, Chapter 447, Fence By-law."
+						}
+					]
+				},
+				"house-cleaning-2": {
+					"areaPages": false,
+					"reason": "The pages are different cleaning services (commercial, post-construction, residential, window) on one site, not pages aimed at different places. The only place name is a single Burlington, VT mention on the residential page.",
+					"pages": [
+						{
+							"place": null,
+							"areaSpecific": false,
+							"reason": "Service page for commercial cleaning, not aimed at a place.",
+							"quote": null
+						},
+						{
+							"place": null,
+							"areaSpecific": false,
+							"reason": "Service page for post-construction cleaning, not aimed at a place.",
+							"quote": null
+						},
+						{
+							"place": null,
+							"areaSpecific": false,
+							"reason": "Service page for residential cleaning; the Burlington, VT mention is a passing service-area line, not a place-targeted page.",
+							"quote": null
+						},
+						{
+							"place": null,
+							"areaSpecific": false,
+							"reason": "Service page for window cleaning, not aimed at a place.",
+							"quote": null
+						}
+					]
+				},
+				"handyman-2": {
+					"areaPages": true,
+					"reason": "Six handyman pages, each for a different Colorado city or area, built from one template with the place swapped in. They are area pages, so the decision for each is whether it adds anything real for that place.",
+					"pages": [
+						{
+							"place": "Castle Rock",
+							"areaSpecific": false,
+							"reason": "Only the city name is swapped into generic text; the one distinct claim, no travel fees, is a bare service-term statement with no local detail.",
+							"quote": null
+						},
+						{
+							"place": "Colorado Springs",
+							"areaSpecific": false,
+							"reason": "It mostly lists neighborhoods and developments, with no detail of work done there or local problems.",
+							"quote": null
+						},
+						{
+							"place": "Falcon",
+							"areaSpecific": false,
+							"reason": "It names developments such as Meridian Ranch and Paint Brush Hills, but only as a list with no local job or problem detail.",
+							"quote": null
+						},
+						{
+							"place": "Manitou Springs",
+							"areaSpecific": true,
+							"reason": "It covers historic homes with age-related repair needs and hillside or mountain properties needing careful access, which relate to the service in this place.",
+							"quote": "Many homes in Manitou Springs have unique character and age-related challenges."
+						},
+						{
+							"place": "Monument",
+							"areaSpecific": false,
+							"reason": "It lists neighborhoods and Highway 105 developments but adds no local work or problem detail.",
+							"quote": null
+						},
+						{
+							"place": "Security-Widefield",
+							"areaSpecific": false,
+							"reason": "It lists streets and neighborhoods but adds no local work, problems or terms.",
+							"quote": null
+						}
+					]
+				},
+				"house-cleaning-1": {
+					"areaPages": true,
+					"reason": "Six Fernwood Clean city pages (Brookfield, Delafield, Greenfield, Mukwonago, Palmyra, Summit) share one template with the city name swapped, so each targets a different place. Each adds only local filler about parks, restaurants and attractions, with nothing about cleaning in that place.",
+					"pages": [
+						{
+							"place": "Brookfield, WI",
+							"areaSpecific": false,
+							"reason": "Its own text covers parks, a arts center and wine, which is tourism filler with no link to cleaning jobs or local conditions.",
+							"quote": null
+						},
+						{
+							"place": "Delafield, WI",
+							"areaSpecific": false,
+							"reason": "It describes Lapham Peak, Nagawicka Lake and downtown shops, which is filler unrelated to the cleaning service.",
+							"quote": null
+						},
+						{
+							"place": "Greenfield, WI",
+							"areaSpecific": false,
+							"reason": "It lists Konkel Park and other parks, which is filler with no cleaning-related local detail.",
+							"quote": null
+						},
+						{
+							"place": "Mukwonago, WI",
+							"areaSpecific": false,
+							"reason": "It describes county parks and park permits, which is not relevant to cleaning homes there.",
+							"quote": null
+						},
+						{
+							"place": "Palmyra, WI",
+							"areaSpecific": false,
+							"reason": "It lists parks and restaurants, which is filler with nothing about cleaning work in Palmyra.",
+							"quote": null
+						},
+						{
+							"place": "Summit, WI",
+							"areaSpecific": false,
+							"reason": "It covers the state forest, a golf club and restaurants, which is filler unrelated to the service.",
+							"quote": null
+						}
+					]
+				},
+				"hvac-2": {
+					"areaPages": true,
+					"reason": "Six service-area pages for different cities across TN, KY and AL that share one template with only the place name swapped. They are aimed at different places, so these are area pages.",
+					"pages": [
+						{
+							"place": "Bowling Green, KY",
+							"areaSpecific": false,
+							"reason": "Only the city name and a ZIP/phone line differ; no local content.",
+							"quote": null
+						},
+						{
+							"place": "Clarksville, TN",
+							"areaSpecific": false,
+							"reason": "Every line is shared template text with the name swapped.",
+							"quote": null
+						},
+						{
+							"place": "Columbia, TN",
+							"areaSpecific": false,
+							"reason": "Only the city name and a ZIP/phone line differ; no local content.",
+							"quote": null
+						},
+						{
+							"place": "Franklin, TN",
+							"areaSpecific": false,
+							"reason": "It labels the corporate office, but the only added text is a generic intro naming Williamson County, with no service-relevant local detail.",
+							"quote": null
+						},
+						{
+							"place": "Huntsville, AL",
+							"areaSpecific": false,
+							"reason": "Only an address line differs; the body is the generic template.",
+							"quote": null
+						},
+						{
+							"place": "Murfreesboro, TN",
+							"areaSpecific": false,
+							"reason": "Only the city name and a ZIP/phone line differ; no local content.",
+							"quote": null
+						}
+					]
+				},
+				"house-cleaning-3": {
+					"areaPages": true,
+					"reason": "Six house-cleaning location pages for different Hudson County NJ places (Downtown Jersey City, Edgewater, Jersey City, Newport, Union City, Weehawken) built from one template with the place swapped, so they are area pages. Most local content is neighborhood description and landmarks, with a few housing-type details tied to the cleaning service.",
+					"pages": [
+						{
+							"place": "Downtown Jersey City",
+							"areaSpecific": false,
+							"reason": "Mostly landmarks, restaurants and PATH commute filler, plus a Hoboken paragraph copied in; no concrete local jobs or conditions beyond generic commuter-lifestyle claims.",
+							"quote": null
+						},
+						{
+							"place": "Edgewater",
+							"areaSpecific": true,
+							"reason": "Mentions cleaning waterfront condos, townhomes and River Road high-rises, tying the service to the local housing stock, though thinly.",
+							"quote": "weekly upkeep in a River Road high rise to a top to bottom deep clean"
+						},
+						{
+							"place": "Jersey City",
+							"areaSpecific": false,
+							"reason": "Text is generic cleaning copy and an Airbnb section with only the city name swapped in; nothing specific to Jersey City.",
+							"quote": null
+						},
+						{
+							"place": "Newport",
+							"areaSpecific": true,
+							"reason": "Describes luxury waterfront towers and tailors service to high-rise residents and travelers, relevant to cleaning there.",
+							"quote": "From weekly upkeep in a Newport tower to a top-to-bottom deep clean before guests arrive"
+						},
+						{
+							"place": "Union City",
+							"areaSpecific": true,
+							"reason": "Mentions cleaning Palisade Avenue walk-ups, a housing type tied to the service, alongside mostly tourism filler.",
+							"quote": "a weekly refresh in a Palisade Avenue walk-up to a top-to-bottom deep clean for a growing family"
+						},
+						{
+							"place": "Weehawken",
+							"areaSpecific": true,
+							"reason": "Ties service to historic homes on Boulevard East and Port Imperial waterfront townhouses, local housing types relevant to cleaning.",
+							"quote": "a full deep clean of a historic home on Boulevard East"
+						}
+					]
+				},
+				"hvac-3": {
+					"areaPages": true,
+					"reason": "Six heat pump pages for different Maine towns built from one template, so they are area pages. Each also adds its own local housing, fuel, utility and permitting content, which decides the per-page verdicts.",
+					"pages": [
+						{
+							"place": "Auburn",
+							"areaSpecific": true,
+							"reason": "Gives Auburn-specific housing age, heating fuel mix, the city Electrical Department inspection and CMP as the utility, all tied to heat pump work.",
+							"quote": "Housing here skews old: 38.1% of homes predate 1940 and 56.9% predate 1960"
+						},
+						{
+							"place": "Brunswick",
+							"areaSpecific": true,
+							"reason": "Covers Brunswick's mix of housing types, Maine Natural Gas availability, and the Federal Street Historic District's effect on where equipment goes.",
+							"quote": "Maine Natural Gas runs distribution lines in town, and about 21% of households heat with utility gas."
+						},
+						{
+							"place": "Kennebunk",
+							"areaSpecific": true,
+							"reason": "Describes Kennebunk's historic homes, its heating fuels, and Kennebunk Light & Power as the electric utility, which affects running costs, plus install practices for historic houses.",
+							"quote": "Which utility bills your address affects the running-cost math for heat pumps, so it is worth having a recent electric bill handy at the…"
+						},
+						{
+							"place": "Naples",
+							"areaSpecific": true,
+							"reason": "Explains Naples' newer lake-country housing, heavy oil and propane use, no gas distributor, and lakeside cooling and dehumidification needs.",
+							"quote": "State utility regulators list no natural-gas distributor for Naples."
+						},
+						{
+							"place": "South Berwick",
+							"areaSpecific": true,
+							"reason": "Includes the local code office rule that single-family homes need no electrical permit, plus local fuel and housing details.",
+							"quote": "South Berwick's code office states plainly that single-family homes need no electrical permit or inspection at all"
+						},
+						{
+							"place": "Wells",
+							"areaSpecific": true,
+							"reason": "Covers Wells' high seasonal housing share, propane and oil use, very low utility gas use, and Kennebunk Light & Power service in parts of town.",
+							"quote": "Utility gas is only about 1%, even though Unitil includes Wells in its list of Maine gas communities"
+						}
+					]
+				},
+				"hvac-1": {
+					"areaPages": true,
+					"reason": "Six pages from one Oklahoma HVAC/plumbing/electrical company, each pairing a service with a city (Arcadia, Jones, Piedmont) from the same template. The place changes along with the service, so they are area pages. Local content is mostly swapped-in names, with a few real local details.",
+					"pages": [
+						{
+							"place": "Arcadia",
+							"areaSpecific": false,
+							"reason": "Local text is generic climate talk plus a proximity line to the Edmond base, and nothing about actual jobs or local conditions specific to Arcadia.",
+							"quote": null
+						},
+						{
+							"place": "Jones",
+							"areaSpecific": false,
+							"reason": "Mentions Jones's position east of Edmond along the Deep Fork, but the hard water and clay soil lines are boilerplate shared with other pages, so the page adds little that is truly local.",
+							"quote": null
+						},
+						{
+							"place": "Arcadia",
+							"areaSpecific": false,
+							"reason": "Only generic winter climate text and the same proximity line, with no local jobs or details.",
+							"quote": null
+						},
+						{
+							"place": "Jones",
+							"areaSpecific": false,
+							"reason": "Only generic climate and heat pump content with the shared Deep Fork proximity line.",
+							"quote": null
+						},
+						{
+							"place": "Jones",
+							"areaSpecific": true,
+							"reason": "Describes Jones's older homes with panels sized for older loads and spring storm surges, tied to the electrical service, and the shared text adds Deep Fork storms and rural-service needs.",
+							"quote": "Jones electrical systems face frequent spring storm surges and grid hits, and older homes here often run panels never sized for today's HVAC, EV,…"
+						},
+						{
+							"place": "Piedmont",
+							"areaSpecific": true,
+							"reason": "Describes Piedmont's larger properties and well-water systems and the needs they create, though it is largely a template paragraph reused from other pages.",
+							"quote": "Piedmont's larger properties and well-water systems create specific needs: robust water filtration and softening, standby generators for properties farther from quick utility repairs"
+						}
+					]
+				},
+				"landscaping-1": {
+					"areaPages": true,
+					"reason": "Six city pages for one Oregon landscaper (Beaverton, Hillsboro, Portland, Sherwood, Tigard, Tualatin) built on one template, each aimed at a different place. Each also adds its own paragraphs on local soil, terrain, neighborhoods, permits and projects.",
+					"pages": [
+						{
+							"place": "Beaverton",
+							"areaSpecific": true,
+							"reason": "Gives the headquarters location and clay-heavy local soil drainage, plus named neighborhoods and a Beaverton project.",
+							"quote": "a crew that already knows how the clay-heavy soil around Beaverton drains in a wet February"
+						},
+						{
+							"place": "Hillsboro",
+							"areaSpecific": true,
+							"reason": "Covers newer builder-grade yards over compacted fill, named Hillsboro neighborhoods, and Clean Water Services and city permit rules.",
+							"quote": "A lot of Hillsboro homes are newer builds with a bare-bones backyard"
+						},
+						{
+							"place": "Portland",
+							"areaSpecific": true,
+							"reason": "Describes West Hills slopes versus flat eastside lots, hillside and landslide-prone permit requirements, and a terracing project.",
+							"quote": "hillside or landslide-prone lots can carry extra requirements"
+						},
+						{
+							"place": "Sherwood",
+							"areaSpecific": true,
+							"reason": "Covers fast-growth newer subdivisions with builder grading, fence height and HOA rules, and Old Town.",
+							"quote": "Fence height limits and taller retaining walls are generally covered by City of Sherwood rules, and many newer neighborhoods also have HOA guidelines."
+						},
+						{
+							"place": "Tigard",
+							"areaSpecific": true,
+							"reason": "Covers Bull Mountain slopes, yards sloping toward the house, and named neighborhoods with walls built for those conditions.",
+							"quote": "Plenty of Tigard backyards slope toward the house or toward the neighbors, and that changes how everything gets built."
+						},
+						{
+							"place": "Tualatin",
+							"areaSpecific": true,
+							"reason": "Covers flat, slow-draining ground near the Tualatin River, river and wetland permit requirements, and local neighborhoods.",
+							"quote": "A lot of Tualatin ground is flat and slow to drain, which means water has to be planned for, not hoped away."
+						}
+					]
+				},
+				"pest-control-2": {
+					"areaPages": true,
+					"reason": "Three pest control pages for the same company, each aimed at a different place (Abita Springs, Jefferson Parish, St. John the Baptist Parish), built from one template, so they are area pages. None adds pest or service detail specific to its place.",
+					"pages": [
+						{
+							"place": "Abita Springs, LA",
+							"areaSpecific": false,
+							"reason": "It names the serving branch and gives facts about the pavilion and parish, which are geography and history, not pest problems, jobs or terms in Abita Springs.",
+							"quote": null
+						},
+						{
+							"place": "Jefferson Parish, LA",
+							"areaSpecific": false,
+							"reason": "It has a branch name, a list of nearby towns and a fact about the parish's size and a national park, none tied to local pest work.",
+							"quote": null
+						},
+						{
+							"place": "St. John the Baptist Parish, LA",
+							"areaSpecific": false,
+							"reason": "It describes the river and lakes and the serving branch, but says nothing about local pest conditions, jobs or service terms.",
+							"quote": null
+						}
+					]
+				},
+				"pest-control-1": {
+					"areaPages": true,
+					"reason": "Six state-level service-area pages (Georgia, Kansas, Nevada, Oklahoma, Tennessee, Utah) share one template and differ only in the state name and a short list of city names, so they are aimed at different places.",
+					"pages": [
+						{
+							"place": "Georgia",
+							"areaSpecific": false,
+							"reason": "Only a list of cities (Alpharetta, Buford) is unique, with no local pest information or jobs.",
+							"quote": null
+						},
+						{
+							"place": "Kansas",
+							"areaSpecific": false,
+							"reason": "Every line is shared, so there is no Kansas-specific content at all.",
+							"quote": null
+						},
+						{
+							"place": "Nevada",
+							"areaSpecific": false,
+							"reason": "Only a list of cities (Las Vegas, Mesquite) differs, which adds nothing about local pest issues.",
+							"quote": null
+						},
+						{
+							"place": "Oklahoma",
+							"areaSpecific": false,
+							"reason": "Only the city name Tulsa differs, with no local detail.",
+							"quote": null
+						},
+						{
+							"place": "Tennessee",
+							"areaSpecific": false,
+							"reason": "Only city names (Chattanooga, Knoxville) and a contact line differ, with no local pest content.",
+							"quote": null
+						},
+						{
+							"place": "Utah",
+							"areaSpecific": false,
+							"reason": "Only a list of cities (St. George, Salt Lake City) is unique, which is just a place list.",
+							"quote": null
+						}
+					]
+				},
+				"hvac-4": {
+					"areaPages": true,
+					"reason": "Six city pages for one Maine HVAC company, each aimed at a different town on a shared template. Each page also has its own local housing, climate and equipment sections, so they are area pages.",
+					"pages": [
+						{
+							"place": "Arundel",
+							"areaSpecific": true,
+							"reason": "Describes Arundel's semi-rural housing, barns and outbuildings, exposed lots, and oil/propane heating, with a matching FAQ on heating detached barns.",
+							"quote": "Barns, outbuildings, and detached garages are common, and some owners want comfort extended into those spaces."
+						},
+						{
+							"place": "Brunswick",
+							"areaSpecific": true,
+							"reason": "Covers Brunswick's historic homes near Bowdoin, Brunswick Landing and Cook's Corner, and radiator-heated houses with no ductwork, tied to service choices.",
+							"quote": "Downtown and campus-area homes in Brunswick frequently run on oil or gas boilers with cast-iron radiators or baseboard, and many older houses have no…"
+						},
+						{
+							"place": "Gray",
+							"areaSpecific": true,
+							"reason": "Gives Gray's inland winters, rural and subdivision housing, and oil/propane/wood heating, leading to oil-to-heat-pump conversion advice.",
+							"quote": "Heating in Gray runs heavily on oil and propane, with older furnaces and boilers common in the village and farmhouses"
+						},
+						{
+							"place": "Lewiston",
+							"areaSpecific": true,
+							"reason": "Details Lewiston's mill-era triple-deckers, Little Canada, steam and hot-water boilers, and landlord work.",
+							"quote": "rows of late-1800s and early-1900s multi-family triple-deckers and tenement-style buildings in neighborhoods like Little Canada and the downtown core"
+						},
+						{
+							"place": "Scarborough",
+							"areaSpecific": true,
+							"reason": "Explains Scarborough's split between coastal salt-air properties and inland new builds, with equipment choices for each, such as corrosion-resistant units near Prouts Neck and Higgins Beach.",
+							"quote": "specifying corrosion-resistant units for the shorefront and cold-climate-rated systems sized for the larger inland houses"
+						},
+						{
+							"place": "Wells",
+							"areaSpecific": true,
+							"reason": "Covers Wells' beach cottages near Wells Beach and Drakes Island, salt air, seasonal-to-year-round conversions, and inland oil/propane homes.",
+							"quote": "Homes near Wells Beach, Drakes Island, and the marshes sit in salt-laden coastal air that corrodes standard outdoor units faster."
+						}
+					]
+				},
+				"plumbing-1": {
+					"areaPages": true,
+					"reason": "Six service-area pages for one Nashville plumber that differ only by the place name in a heading and the service-area list; they are aimed at different places, but none adds any local content.",
+					"pages": [
+						{
+							"place": "Aberdeen Park",
+							"areaSpecific": false,
+							"reason": "Only the place name is swapped in; no own text about local jobs, problems or terms.",
+							"quote": null
+						},
+						{
+							"place": "Adams Grove",
+							"areaSpecific": false,
+							"reason": "Only the place name is swapped in; no own text about local jobs, problems or terms.",
+							"quote": null
+						},
+						{
+							"place": "Brentwood",
+							"areaSpecific": false,
+							"reason": "Only the place name is swapped in; no own text about local jobs, problems or terms.",
+							"quote": null
+						},
+						{
+							"place": "Franklin",
+							"areaSpecific": false,
+							"reason": "Only the place name is swapped in; no own text about local jobs, problems or terms.",
+							"quote": null
+						},
+						{
+							"place": "Hermitage",
+							"areaSpecific": false,
+							"reason": "Only the place name is swapped in; no own text about local jobs, problems or terms.",
+							"quote": null
+						},
+						{
+							"place": "Oak Hill",
+							"areaSpecific": false,
+							"reason": "Only the place name is swapped in; no own text about local jobs, problems or terms.",
+							"quote": null
+						}
+					]
+				},
+				"pest-control-3": {
+					"areaPages": true,
+					"reason": "These are franchise pest-control location pages, one per Pennsylvania town, built from one template with the town name swapped in. Each targets a different place, so they are area pages.",
+					"pages": [
+						{
+							"place": "Adamsburg",
+							"areaSpecific": false,
+							"reason": "Every line is shared template text with the town name swapped in, plus a list of nearby towns.",
+							"quote": null
+						},
+						{
+							"place": "Carnegie",
+							"areaSpecific": false,
+							"reason": "Every line is shared template text with the town name swapped in, plus a list of nearby towns.",
+							"quote": null
+						},
+						{
+							"place": "Harrison City",
+							"areaSpecific": false,
+							"reason": "Its own text is generic pest-control copy and FAQs with the town name inserted, and nothing describes Harrison City conditions or jobs.",
+							"quote": null
+						},
+						{
+							"place": "Leetsdale",
+							"areaSpecific": false,
+							"reason": "The only own line is one extra town in the area list, so nothing local is said.",
+							"quote": null
+						},
+						{
+							"place": "Railroad",
+							"areaSpecific": false,
+							"reason": "Its own text has generic reviews, offers and a town list. One review mentions Lancaster County and a wooded 2.5-acre property, but that county is not Railroad and the review is not about Railroad.",
+							"quote": null
+						},
+						{
+							"place": "Thorndale",
+							"areaSpecific": false,
+							"reason": "Its own text is generic reviews, coupons and a town list, with no Thorndale-specific detail.",
+							"quote": null
+						}
+					]
+				},
+				"plumbing-3": {
+					"areaPages": true,
+					"reason": "Six Valewood location pages (Arvada, Boulder, Centennial, Golden, Northglenn, Thornton) each target a different city with the same services, company claims and boilerplate. Only the place name changes.",
+					"pages": [
+						{
+							"place": "Arvada",
+							"areaSpecific": false,
+							"reason": "Claims to understand Arvada homes, but only in generic terms (aging plumbing, rising electrical demand); no specific local jobs, codes or facts.",
+							"quote": null
+						},
+						{
+							"place": "Boulder",
+							"areaSpecific": false,
+							"reason": "Generic service lists and company claims with Boulder swapped in; nothing specific to Boulder.",
+							"quote": null
+						},
+						{
+							"place": "Centennial",
+							"areaSpecific": false,
+							"reason": "Long generic electrical, plumbing and HVAC copy with the town name inserted; no Centennial-specific detail.",
+							"quote": null
+						},
+						{
+							"place": "Golden",
+							"areaSpecific": false,
+							"reason": "Mentions older Golden homes needing electrical upgrades, but that is a generic claim with no real local detail.",
+							"quote": null
+						},
+						{
+							"place": "Northglenn",
+							"areaSpecific": false,
+							"reason": "Generic company overview and service list with Northglenn swapped in; the Denver area references are not specific to Northglenn.",
+							"quote": null
+						},
+						{
+							"place": "Thornton",
+							"areaSpecific": false,
+							"reason": "Generic services and company claims with Thornton inserted; 'local winters' is not specific to Thornton.",
+							"quote": null
+						}
+					]
+				},
+				"plumbing-2": {
+					"areaPages": true,
+					"reason": "These are service-area pages for one plumbing/HVAC company, sharing a template and reviews, with pages for Clearfield, Layton, Ogden, Riverton and Summit County plus a parent page. Most are aimed at different places, so areaPages is true.",
+					"pages": [
+						{
+							"place": null,
+							"areaSpecific": false,
+							"reason": "This is the generic parent service-area page listing counties, with no content for any particular place.",
+							"quote": null
+						},
+						{
+							"place": "Clearfield, UT",
+							"areaSpecific": false,
+							"reason": "It mostly swaps in the city name, and its only local facts (Hill Air Force Base, suburban bedroom community, nearby towns) are filler unrelated to the service.",
+							"quote": null
+						},
+						{
+							"place": "Layton, UT",
+							"areaSpecific": false,
+							"reason": "The text is generic service descriptions with Layton's name inserted and no local detail.",
+							"quote": null
+						},
+						{
+							"place": "Ogden, UT",
+							"areaSpecific": false,
+							"reason": "The text is generic service copy with Ogden's name substituted and nothing specific to the area.",
+							"quote": null
+						},
+						{
+							"place": "Riverton, UT",
+							"areaSpecific": false,
+							"reason": "It has generic service lists with the name swapped in; the older-homes remark is generic, not tied to Riverton.",
+							"quote": null
+						},
+						{
+							"place": "Summit County, UT",
+							"areaSpecific": true,
+							"reason": "It is mostly generic copy with place names, but it ties snow melt driveways to Summit County's winters and lists local towns served, which is thin; the snow-melt driveway offering is the only service-relevant local angle.",
+							"quote": "Our snow melt driveway services—available to Summit County residents and business owners—eliminate the hassle of shoveling your driveway"
+						}
+					]
+				},
+				"plumbing-6": {
+					"areaPages": true,
+					"reason": "Six service-area pages for one Spokane-area plumber, each targeting a different town with identical template text and only the place name swapped, so they are area pages.",
+					"pages": [
+						{
+							"place": "Airway Heights",
+							"areaSpecific": false,
+							"reason": "All text is shared template with the place name swapped; no local detail.",
+							"quote": null
+						},
+						{
+							"place": "Colbert",
+							"areaSpecific": false,
+							"reason": "All text is shared template with the place name swapped; no local detail.",
+							"quote": null
+						},
+						{
+							"place": "Liberty Lake",
+							"areaSpecific": false,
+							"reason": "All text is shared template with the place name swapped; no local detail.",
+							"quote": null
+						},
+						{
+							"place": "Newman Lake",
+							"areaSpecific": false,
+							"reason": "Its only own line is the generic technician paragraph with the town name inserted, which says nothing local.",
+							"quote": null
+						},
+						{
+							"place": "Otis Orchards",
+							"areaSpecific": false,
+							"reason": "All text is shared template with the place name swapped; no local detail.",
+							"quote": null
+						},
+						{
+							"place": "Spokane Valley",
+							"areaSpecific": false,
+							"reason": "All text is shared template with the place name swapped; no local detail.",
+							"quote": null
+						}
+					]
+				},
+				"plumbing-7": {
+					"areaPages": true,
+					"reason": "Six pages for the same plumbing company, each aimed at a different Washington town (Chattaroy, Clayton, Four Lakes, Liberty Lake, Reardon, Spokane) with identical text apart from the place name, so they are area pages.",
+					"pages": [
+						{
+							"place": "Chattaroy",
+							"areaSpecific": false,
+							"reason": "Only the town name is swapped into the footer and headings; the single Spokane Valley location is the same everywhere and nothing local to Chattaroy is described.",
+							"quote": null
+						},
+						{
+							"place": "Clayton",
+							"areaSpecific": false,
+							"reason": "Every line is shared template text with the place name swapped, and there is no Clayton-specific content.",
+							"quote": null
+						},
+						{
+							"place": "Four Lakes",
+							"areaSpecific": false,
+							"reason": "Only the town name is swapped into the footer boilerplate and headings; there is no local detail about Four Lakes.",
+							"quote": null
+						},
+						{
+							"place": "Liberty Lake",
+							"areaSpecific": false,
+							"reason": "Only the town name is swapped into the footer boilerplate and headings; there is no local detail about Liberty Lake.",
+							"quote": null
+						},
+						{
+							"place": "Reardon",
+							"areaSpecific": false,
+							"reason": "Every line is shared template text with the place name swapped, and there is no Reardon-specific content.",
+							"quote": null
+						},
+						{
+							"place": "Spokane",
+							"areaSpecific": false,
+							"reason": "Every line is shared template text with the place name swapped, and there is no Spokane-specific content.",
+							"quote": null
+						}
+					]
+				},
+				"plumbing-4": {
+					"areaPages": true,
+					"reason": "Six ZIP-code pages for different places (Bardstown, Pewee Valley, South Louisville, Louisville East End, Corydon IN) on one template; each aims at a different place, so they are area pages. Each page also carries substantial own text tied to local housing, soil, water and utilities.",
+					"pages": [
+						{
+							"place": "Bardstown (40004)",
+							"areaSpecific": true,
+							"reason": "Describes historic homes near Court Square, karst limestone, clay, hard water and well/septic properties in Nelson County, tied to plumbing failures.",
+							"quote": "Nelson County sits on karst limestone, which is rock full of cracks, caves, and sinkholes."
+						},
+						{
+							"place": "Pewee Valley (40056)",
+							"areaSpecific": true,
+							"reason": "Covers Victorian-era homes, the historic district's old trees and roots, Oldham County limestone and clay, and well/septic homes.",
+							"quote": "On the deep lots around the historic district, a long sewer line passes under even more trees, which gives roots more chances to get…"
+						},
+						{
+							"place": "South Louisville (40208)",
+							"areaSpecific": true,
+							"reason": "Details student rentals near UofL, shotgun homes, galvanized lines, semester move-in call spikes and Derby-week checks specific to the area.",
+							"quote": "We see a rise in calls around semester move-in and move-out each year, when landlords want leaks fixed and drains cleared before new tenants…"
+						},
+						{
+							"place": "Jacobs and Hazelwood, Louisville (40215)",
+							"areaSpecific": true,
+							"reason": "Describes post-war ranches, slab and crawl space leaks, and water heaters in cramped utility closets common to this area.",
+							"quote": "Many ranches tucked their tanks into tight utility closets or hallway nooks that were sized for smaller units."
+						},
+						{
+							"place": "Middletown and East End, Louisville (40245)",
+							"areaSpecific": true,
+							"reason": "Covers East End ranches and large newer homes with finished basements, ejector and sump pumps, MSD sewer lateral responsibility, and local clay and limestone.",
+							"quote": "Most homes in 40245 are on Louisville Water and MSD sewer. Here’s one detail many homeowners don’t know: the sewer lateral usually belongs to…"
+						},
+						{
+							"place": "Corydon, IN (47112)",
+							"areaSpecific": true,
+							"reason": "Focuses on frozen pipes in crawl spaces and manufactured homes, shallow lines in rocky limestone ground, and well/septic homes in Harrison County.",
+							"quote": "Rocky soil makes it harder to bury water lines deep, so some lines run shallower than they should."
+						}
+					]
+				},
+				"plumbing-5": {
+					"areaPages": true,
+					"reason": "Six service-area pages for different Wake County towns built on one template, each with its own local paragraph. They are aimed at different places, so areaPages is true.",
+					"pages": [
+						{
+							"place": "Apex",
+							"areaSpecific": true,
+							"reason": "Describes Apex's housing mix (historic downtown, 1990s subdivisions, new construction) and ties it to the services needed, with drive time.",
+							"quote": "historic homes downtown, 1990s subdivisions off Ten-Ten Road and US-64, and brand-new neighborhoods still under construction toward Holly Springs and New Hill."
+						},
+						{
+							"place": "Cary",
+							"areaSpecific": true,
+							"reason": "Explains that Cary homes from the 1980s to early 2000s are on second or third HVAC systems and have aging water heaters, and names neighborhoods.",
+							"quote": "Much of the town was built between the 1980s and early 2000s, which means a lot of homes are on their second or third…"
+						},
+						{
+							"place": "Fuquay-Varina",
+							"areaSpecific": true,
+							"reason": "Covers well pump and septic issues on properties outside town limits, the two historic downtowns and local roads, tied to services.",
+							"quote": "well pump and septic issues on properties outside town limits, AC and heat pump replacements, and generator installs."
+						},
+						{
+							"place": "Holly Springs",
+							"areaSpecific": true,
+							"reason": "Names local neighborhoods and explains that a newly built town has first-generation HVAC and water heaters reaching replacement age.",
+							"quote": "A town this new means a wave of first-generation HVAC systems and water heaters hitting replacement age at once."
+						},
+						{
+							"place": "Rolesville",
+							"areaSpecific": true,
+							"reason": "Ties Rolesville's rapid recent growth and newer housing to first-generation systems nearing replacement and demand for generators and EV chargers, though it is fairly generic.",
+							"quote": "most of its homes were built in the last twenty years."
+						},
+						{
+							"place": "Wendell",
+							"areaSpecific": true,
+							"reason": "Describes Wendell's mix of older downtown homes, Wendell Falls and rural properties, with well pump and septic work relevant to the service.",
+							"quote": "It pairs a historic downtown and older homes with Wendell Falls, one of the largest new communities in the county, and rural properties in…"
+						}
+					]
+				},
+				"plumbing-8": {
+					"areaPages": true,
+					"reason": "Four pages for Louisville-area places (Buechel, Middletown, Okolona, St Matthews) share one plumbing template with only the place name swapped; each adds only generic filler about the place, so they are area pages.",
+					"pages": [
+						{
+							"place": "Buechel",
+							"areaSpecific": false,
+							"reason": "Own text is generic neighborhood description, tourist attractions, a restaurant and a Wikipedia link, with nothing about plumbing work in Buechel.",
+							"quote": null
+						},
+						{
+							"place": "Middletown",
+							"areaSpecific": false,
+							"reason": "Own text covers population, history, parks and events, which is filler unrelated to plumbing service there.",
+							"quote": null
+						},
+						{
+							"place": "Okolona",
+							"areaSpecific": false,
+							"reason": "Own text is generic neighborhood description, attractions and commute info, with no local plumbing detail or jobs.",
+							"quote": null
+						},
+						{
+							"place": "St Matthews",
+							"areaSpecific": false,
+							"reason": "Own text is about population, the Gaslight Festival, malls and parks, unrelated to plumbing there.",
+							"quote": null
+						}
+					]
+				},
+				"plumbing-11": {
+					"areaPages": true,
+					"reason": "The three pages are the same backflow prevention page with only the place name (Bon Air, Highland Springs, West End) swapped, so each targets a different area; none adds any local content.",
+					"pages": [
+						{
+							"place": "Bon Air",
+							"areaSpecific": false,
+							"reason": "The page has no text of its own, and Bon Air appears only as a swapped name in generic sentences.",
+							"quote": null
+						},
+						{
+							"place": "Highland Springs",
+							"areaSpecific": false,
+							"reason": "The page has no text of its own, and Highland Springs appears only as a swapped name in generic sentences.",
+							"quote": null
+						},
+						{
+							"place": "West End",
+							"areaSpecific": false,
+							"reason": "The page has no text of its own, and West End appears only as a swapped name in generic sentences.",
+							"quote": null
+						}
+					]
+				},
+				"plumbing-10": {
+					"areaPages": true,
+					"reason": "Four franchise location pages for one plumbing company, each for a different Ohio town, built from one template with only the place name, nearby-town lists and some reviews changing. Pages are aimed at different places, so areaPages is true.",
+					"pages": [
+						{
+							"place": "Adamsville",
+							"areaSpecific": false,
+							"reason": "Only the name is swapped and a list of nearby towns is added; no local jobs, conditions or terms.",
+							"quote": null
+						},
+						{
+							"place": "Hanoverton",
+							"areaSpecific": false,
+							"reason": "Adds a long list of towns, phone number and reviews that never mention Hanoverton or local conditions, so nothing is specific to the place.",
+							"quote": null
+						},
+						{
+							"place": "Lockbourne",
+							"areaSpecific": false,
+							"reason": "Every line is the shared template with the place name swapped in; nothing local.",
+							"quote": null
+						},
+						{
+							"place": "New Albany",
+							"areaSpecific": false,
+							"reason": "Every line is the shared template with the place name swapped in; nothing local.",
+							"quote": null
+						}
+					]
+				},
+				"plumbing-9": {
+					"areaPages": true,
+					"reason": "Six city pages for one Ohio plumber share the same template and differ mainly in the city name and a paragraph of city trivia, so they are aimed at different places.",
+					"pages": [
+						{
+							"place": "Beavercreek",
+							"areaSpecific": false,
+							"reason": "Its own text is park descriptions, population and a services list with the city name swapped in, and nothing about plumbing in Beavercreek.",
+							"quote": null
+						},
+						{
+							"place": "Brookville",
+							"areaSpecific": false,
+							"reason": "It offers town history, population and a tornado mention, none of it tied to plumbing work there, and the services paragraph is generic.",
+							"quote": null
+						},
+						{
+							"place": "Kettering",
+							"areaSpecific": false,
+							"reason": "It is local trivia about Charles Kettering, parks and a concert venue, with generic plumbing text and no local plumbing detail.",
+							"quote": null
+						},
+						{
+							"place": "Miamisburg",
+							"areaSpecific": false,
+							"reason": "It covers town history and industry, which is filler unrelated to the plumbing service, and the rest is generic.",
+							"quote": null
+						},
+						{
+							"place": "Riverside",
+							"areaSpecific": false,
+							"reason": "It gives the city's aviation museum, its merger history and neighboring areas, with nothing on plumbing jobs or conditions in Riverside.",
+							"quote": null
+						},
+						{
+							"place": "Trenton",
+							"areaSpecific": false,
+							"reason": "It has city facts and parks but no local plumbing information, and the rest is generic claims.",
+							"quote": null
+						}
+					]
+				},
+				"plumbing-12": {
+					"areaPages": true,
+					"reason": "These are state-level location directory pages (Alaska, Connecticut, Iowa, Mississippi, Utah) sharing one template, each differing only by the state name and a list of towns served. They target different places, so they are area pages, but none adds anything beyond a list of towns.",
+					"pages": [
+						{
+							"place": "Alaska",
+							"areaSpecific": false,
+							"reason": "Only the state name is swapped in and two towns are listed (Kenai, Soldotna), with no local content.",
+							"quote": null
+						},
+						{
+							"place": "Connecticut",
+							"areaSpecific": false,
+							"reason": "It has only a long list of Connecticut towns, with no local detail on plumbing or jobs.",
+							"quote": null
+						},
+						{
+							"place": "Iowa",
+							"areaSpecific": false,
+							"reason": "It has only a list of Iowa cities, with no local detail on plumbing or jobs.",
+							"quote": null
+						},
+						{
+							"place": "Mississippi",
+							"areaSpecific": false,
+							"reason": "It has only a list of Mississippi towns, with no local detail on plumbing or jobs.",
+							"quote": null
+						},
+						{
+							"place": "Utah",
+							"areaSpecific": false,
+							"reason": "It has only a list of Utah cities, with no local detail on plumbing or jobs.",
+							"quote": null
+						}
+					]
+				},
+				"pool-service-2": {
+					"areaPages": true,
+					"reason": "Four suburb pages (Dutton Park, Holland Park, Norman Park, Sinnamon Park) for the same mobile pool service, differing only by the suburb name, so they are area pages.",
+					"pages": [
+						{
+							"place": "Dutton Park",
+							"areaSpecific": false,
+							"reason": "Only the suburb name and a generic 'South Brisbane conditions' phrase differ; no real local detail.",
+							"quote": null
+						},
+						{
+							"place": "Holland Park",
+							"areaSpecific": false,
+							"reason": "Identical to the template with only the suburb name swapped in.",
+							"quote": null
+						},
+						{
+							"place": "Norman Park",
+							"areaSpecific": false,
+							"reason": "Identical to the template with only the suburb name swapped in.",
+							"quote": null
+						},
+						{
+							"place": "Sinnamon Park",
+							"areaSpecific": false,
+							"reason": "Identical to the template with only the suburb name swapped in.",
+							"quote": null
+						}
+					]
+				},
+				"pool-service-1": {
+					"areaPages": true,
+					"reason": "Three pages for the same pool company, each aimed at a different Sarasota-area community (Lakewood Ranch, Palmer Ranch, Siesta Key), built from one template with the place swapped, so these are area pages.",
+					"pages": [
+						{
+							"place": "Lakewood Ranch",
+							"areaSpecific": true,
+							"reason": "Has a new-construction section tied to Lakewood Ranch's many brand-new pools, with startup services such as plaster curing and equipment commissioning.",
+							"quote": "Lakewood Ranch is one of the fastest-growing master-planned communities in the country, and many of its pools are brand new."
+						},
+						{
+							"place": "Palmer Ranch",
+							"areaSpecific": true,
+							"reason": "Ties the renovation pitch to Palmer Ranch's housing stock, built in the 1990s and 2000s, so pools there are aging, though the claim is brief and fairly generic.",
+							"quote": "Many of the beautiful homes in Palmer Ranch were built in the 1990s and 2000s."
+						},
+						{
+							"place": "Siesta Key",
+							"areaSpecific": true,
+							"reason": "Addresses coastal conditions on Siesta Key, namely salt air wearing on pool surfaces and equipment, and links them to the renovation work.",
+							"quote": "Coastal environments can be tough on pool surfaces and equipment. If your Siesta Key pool is showing its age"
+						}
+					]
+				},
+				"roofing-1": {
+					"areaPages": true,
+					"reason": "Three county pages for the same Ohio roofer, identical except for the county name and a list of nearby counties and cities. They target different places, so these are area pages.",
+					"pages": [
+						{
+							"place": "Delaware County, Ohio",
+							"areaSpecific": false,
+							"reason": "Its only unique text is a list of nearby counties and cities, with no local jobs, conditions or terms.",
+							"quote": null
+						},
+						{
+							"place": "Franklin County, Ohio",
+							"areaSpecific": false,
+							"reason": "Its only unique text is a list of nearby counties and cities, with no local detail relevant to roofing.",
+							"quote": null
+						},
+						{
+							"place": "Muskingham County, Ohio",
+							"areaSpecific": false,
+							"reason": "Its only unique text is a list of nearby cities and counties, with nothing specific to roofing work there.",
+							"quote": null
+						}
+					]
+				},
+				"roofing-3": {
+					"areaPages": true,
+					"reason": "Six pages for roof replacement in different cities named Garden City (AL, CO, KS, MN, SC, TX), identical template text with only the state and ZIP codes swapped, so they are aimed at different places.",
+					"pages": [
+						{
+							"place": "Garden City, AL",
+							"areaSpecific": false,
+							"reason": "Only a swapped place name in a generic sentence and a ZIP code list; nothing local to the service.",
+							"quote": null
+						},
+						{
+							"place": "Garden City, CO",
+							"areaSpecific": false,
+							"reason": "Own lines are a generic fastening sentence calling itself 'county-aware' plus ZIP codes, with no actual local detail.",
+							"quote": null
+						},
+						{
+							"place": "Garden City, KS",
+							"areaSpecific": false,
+							"reason": "Adds Wikipedia-style facts about the city, a list of unrelated towns and fake business listings with generic reviews, none tied to roofing in this place.",
+							"quote": null
+						},
+						{
+							"place": "Garden City, MN",
+							"areaSpecific": false,
+							"reason": "A generic testimonial fragment, a swapped place name and a ZIP code, nothing local.",
+							"quote": null
+						},
+						{
+							"place": "Garden City, SC",
+							"areaSpecific": false,
+							"reason": "Population and geography filler, an unrelated town list and placeholder business listings with generic reviews, nothing about local roofing work.",
+							"quote": null
+						},
+						{
+							"place": "Garden City, TX",
+							"areaSpecific": false,
+							"reason": "Generic warranty, testimonial and skylight lines that are not specific to this place, plus a ZIP code.",
+							"quote": null
+						}
+					]
+				},
+				"roofing-2": {
+					"areaPages": true,
+					"reason": "The pages sit under /service-areas/ and each names a different Indiana town (Alexandria, Beech Grove, Fishers, Indianapolis, New Palestine, Plainfield), but they also differ by service. Each is built around a single town, so they count as area pages, and the question is whether each adds anything local.",
+					"pages": [
+						{
+							"place": "Alexandria, IN",
+							"areaSpecific": false,
+							"reason": "It mentions Madison County storms and Alexandria's 'Small Town USA' nickname, but the weather problems described are generic Indiana ones and the rest is a template with the town name swapped in.",
+							"quote": null
+						},
+						{
+							"place": "Beech Grove, IN",
+							"areaSpecific": false,
+							"reason": "The text is generic siding copy with the town name inserted; the 'older homes, established neighborhoods' remarks are vague and there are no real local jobs, codes or details.",
+							"quote": null
+						},
+						{
+							"place": "Fishers, IN",
+							"areaSpecific": false,
+							"reason": "It is generic wind-damage copy with Fishers swapped in and has no local jobs, codes or conditions.",
+							"quote": null
+						},
+						{
+							"place": "Indianapolis, IN",
+							"areaSpecific": false,
+							"reason": "It is generic attic insulation copy with the city name inserted and nothing specific to Indianapolis.",
+							"quote": null
+						},
+						{
+							"place": "New Palestine, IN",
+							"areaSpecific": false,
+							"reason": "It is generic roof repair copy with the town name swapped in and no local detail.",
+							"quote": null
+						},
+						{
+							"place": "Plainfield, IN",
+							"areaSpecific": false,
+							"reason": "It is generic commercial roofing copy; membership in the Indianapolis Apartment Association is company-wide, not specific to Plainfield.",
+							"quote": null
+						}
+					]
+				},
+				"roofing-4": {
+					"areaPages": true,
+					"reason": "Three city pages for one Iowa roofer built from the same template, each aimed at a different town (Adel, Marshalltown, Osceola), so they are area pages. Each has some own text, but how much of it ties to roofing varies.",
+					"pages": [
+						{
+							"place": "Adel",
+							"areaSpecific": true,
+							"reason": "It describes Adel's housing mix (Craftsman homes near the courthouse, newer ranches) and Dallas County coverage, which bears on the roofing work, though the content is thin.",
+							"quote": "There's Craftsman homes near the courthouse and newer $350K ranches on the south side."
+						},
+						{
+							"place": "Marshalltown",
+							"areaSpecific": true,
+							"reason": "It covers the 2018 tornado and 2020 derecho damage in Marshalltown, with local FAQs on repairs that are failing and on insurance for old storm damage.",
+							"quote": "Some properties got quick repairs that are already failing. If your roof was patched after either event and is showing problems"
+						},
+						{
+							"place": "Osceola",
+							"areaSpecific": true,
+							"reason": "It notes Osceola's older housing stock and affordable homes and says the service radius extends south to reach the town, which is a thin but real local detail tied to roofing.",
+							"quote": "The residential core has older housing stock that needs attention, and we extend our southern service radius to cover Osceola."
+						}
+					]
+				},
+				"roofing-5": {
+					"areaPages": true,
+					"reason": "Six Redwing Roofing pages, each for a different South Plains town (Abernathy, Brownfield, Idalou, Levelland, Shallowater, Wolfforth) built on one template, so they are area pages. Each has a few town-flavored paragraphs, but most of that is school mascots and generic weather rather than service-relevant local facts, apart from Wolfforth's review.",
+					"pages": [
+						{
+							"place": "Abernathy",
+							"areaSpecific": false,
+							"reason": "Own text is the template with Abernathy's name, its location on I-27, a high school mascot and generic hail and wind text; none of it is local to the roofing work.",
+							"quote": null
+						},
+						{
+							"place": "Brownfield",
+							"areaSpecific": false,
+							"reason": "Mentions Terry County, cotton-and-oil fields and the Cubs, but that is town color and generic weather, with no local jobs, codes or service terms.",
+							"quote": null
+						},
+						{
+							"place": "Idalou",
+							"areaSpecific": false,
+							"reason": "Only swaps in Idalou, its Wildcats and east-of-Lubbock location around the same generic hail, wind and sun claims.",
+							"quote": null
+						},
+						{
+							"place": "Levelland",
+							"areaSpecific": false,
+							"reason": "Hockley County, South Plains College and the Lobos are filler about the town, not local roofing information.",
+							"quote": null
+						},
+						{
+							"place": "Shallowater",
+							"areaSpecific": false,
+							"reason": "Mascot, FM 179 and a tight-knit-town description are place color; the roofing content is the template's generic weather text.",
+							"quote": null
+						},
+						{
+							"place": "Wolfforth",
+							"areaSpecific": true,
+							"reason": "Includes a real review from a Wolfforth customer about a roof replacement there, plus mentions of new builds near Frenship and Frankford, which is local project detail the other pages lack.",
+							"quote": "I recently hired Redwing Services for a roof replacement in Wolfforth, and I couldn't be happier."
+						}
+					]
+				},
+				"tree-service-1": {
+					"areaPages": true,
+					"reason": "Six pages for different cities named Garden City in different states (AL, CO, KS, MN, SC, TX), all built from one template with only the state and ZIP codes swapped. They target different places, so these are area pages.",
+					"pages": [
+						{
+							"place": "Garden City, Alabama",
+							"areaSpecific": false,
+							"reason": "Only a ZIP code line is unique; everything else is the shared urban-tree template.",
+							"quote": null
+						},
+						{
+							"place": "Garden City, Colorado",
+							"areaSpecific": false,
+							"reason": "Own text is a generic line about neighbors plus a ZIP code, nothing local to the service.",
+							"quote": null
+						},
+						{
+							"place": "Garden City, Kansas",
+							"areaSpecific": false,
+							"reason": "Adds Wikipedia-style city facts, a town list and fake business listings, none of which describe local tree work.",
+							"quote": null
+						},
+						{
+							"place": "Garden City, Minnesota",
+							"areaSpecific": false,
+							"reason": "Only a ZIP code differs; no local content.",
+							"quote": null
+						},
+						{
+							"place": "Garden City, South Carolina",
+							"areaSpecific": false,
+							"reason": "Extra text is generic service copy, census facts, a town list and filler listings, with nothing about local tree conditions or jobs.",
+							"quote": null
+						},
+						{
+							"place": "Garden City, Texas",
+							"areaSpecific": false,
+							"reason": "Own lines are generic service sentences and a ZIP code, with nothing tied to the place.",
+							"quote": null
+						}
+					]
+				},
+				"tree-service-2": {
+					"areaPages": true,
+					"reason": "Six location pages for a tree-care company, each aimed at a different town in a different state, built from one template with the place name swapped. That makes them area pages.",
+					"pages": [
+						{
+							"place": "Abernathy, Texas",
+							"areaSpecific": true,
+							"reason": "It has a local paragraph on Abernathy's hot, humid summers and storms and how they stress trees, plus local diseases such as cotton root rot.",
+							"quote": "Abernathy’s hot, humid summers and severe storms may present to your trees and plants."
+						},
+						{
+							"place": "Califon, New Jersey",
+							"areaSpecific": false,
+							"reason": "It only swaps in a town list, an office name and a short list of pests (japanese beetle, bagworm, scale), with no local detail on the work or conditions.",
+							"quote": null
+						},
+						{
+							"place": "Hastings, Minnesota",
+							"areaSpecific": false,
+							"reason": "It only has a nearby-town list, an office name and a short disease list, which is thin template filler.",
+							"quote": null
+						},
+						{
+							"place": "Los Altos, California",
+							"areaSpecific": true,
+							"reason": "It has a local paragraph on drought, summer heat and temperature swings and how they affect trees, plus local pests like armillaria root rot.",
+							"quote": "Los Altos’s intense summer heat, drought conditions, and harsh winter weather may present to your trees and plants."
+						},
+						{
+							"place": "Riverside, Rhode Island",
+							"areaSpecific": false,
+							"reason": "It only has a nearby-town list, an office name and a pest list, with nothing else specific to Riverside.",
+							"quote": null
+						},
+						{
+							"place": "Sussex, Wisconsin",
+							"areaSpecific": false,
+							"reason": "It only has a nearby-town list, an office name and a short pest list in the template wording.",
+							"quote": null
+						}
+					]
+				},
+				"roofing-6": {
+					"areaPages": true,
+					"reason": "Six roofing location pages for different cities (Des Moines, Kansas City, Liberty, Oklahoma City, Springfield, Swansea) built from one template, so they are area pages. Several add real local data such as county storm logs and local jobs, while others only swap in the place name.",
+					"pages": [
+						{
+							"place": "Des Moines, IA",
+							"areaSpecific": true,
+							"reason": "It has a Polk County storm log with dated local events and an Urbandale office, giving real local storm and location detail.",
+							"quote": "Sep 8, 2026 | Hail | near Ankeny | 1.25 in. | NWS Des Moines"
+						},
+						{
+							"place": "Kansas City, MO",
+							"areaSpecific": true,
+							"reason": "It has a Jackson County storm log with dated events near local places, plus reviews describing hail replacement work.",
+							"quote": "Aug 19, 2026 | Hail | Sugar Creek | 1 in. | NWS Kansas City"
+						},
+						{
+							"place": "Liberty, MO",
+							"areaSpecific": false,
+							"reason": "It is mostly generic copy with the town name inserted; the Clay County weather and siding remarks are vague, and the reviews are generic with no Liberty-specific jobs.",
+							"quote": null
+						},
+						{
+							"place": "Oklahoma City, OK",
+							"areaSpecific": true,
+							"reason": "It has an Oklahoma County storm log with dated local hail and wind events from NWS Norman.",
+							"quote": "Nov 2, 2026 | Hail | near Valley Brook | 1 in. | NWS Norman"
+						},
+						{
+							"place": "Springfield, MO",
+							"areaSpecific": true,
+							"reason": "It shows recent Springfield jobs with photos, a Greene County storm log and local neighborhood context tied to the crew's work.",
+							"quote": "From the older homes near Missouri State to the newer subdivisions south of James River Freeway, our Springfield crew is usually on a roof…"
+						},
+						{
+							"place": "Swansea, IL",
+							"areaSpecific": true,
+							"reason": "It has a St. Clair County storm log with dated local hail and wind events from NWS St. Louis.",
+							"quote": "Apr 2, 2025 | Hail | near Fairview Heights | 1.25 in. | NWS St. Louis"
+						}
+					]
+				},
+				"water-damage-1": {
+					"areaPages": true,
+					"reason": "Four city pages (Ankeny, Clive, Johnston, Waukee) for the same water damage restoration service from one Des Moines office, each aimed at a different place, so they are area pages. Some add real local content, while others only swap in the city name and generic newer-home claims.",
+					"pages": [
+						{
+							"place": "Ankeny",
+							"areaSpecific": false,
+							"reason": "Mostly city history, population and generic newer-home sump pump and plumbing statements; the neighborhood mentions are not tied to specific jobs, local conditions or terms.",
+							"quote": null
+						},
+						{
+							"place": "Clive",
+							"areaSpecific": true,
+							"reason": "Describes Walnut Creek flooding, repetitive flooding near University Boulevard, floodplain buyouts and Category 3 handling, plus distances from the shop, all tied to the service.",
+							"quote": "The city has also documented repetitive flooding in the University Boulevard area, including a significant event in 2018, and has been buying out flood-prone…"
+						},
+						{
+							"place": "Johnston",
+							"areaSpecific": true,
+							"reason": "Includes a described recent water job in neighboring Windsor Heights, though it is not in Johnston itself, plus distances and neighborhood-specific housing and Beaver Creek notes. Together these give some real local detail on the service.",
+							"quote": "In Windsor Heights, Kestrel Services handled water damage in a multi-family HVAC closet. The crew set containment at the closet entrance, removed wet ceiling…"
+						},
+						{
+							"place": "Waukee",
+							"areaSpecific": false,
+							"reason": "Only history, growth figures and generic newer-home plumbing and sump pump statements with the city name swapped in; nothing specific to local conditions or work.",
+							"quote": null
+						}
+					]
+				},
+				"water-damage-2": {
+					"areaPages": true,
+					"reason": "Four franchise location pages for Bristol, Delmont, Latrobe and Telford, PA, built from one template with the town name swapped in. Each differs only by town name and lists of nearby towns, so they are area pages.",
+					"pages": [
+						{
+							"place": "Bristol, PA",
+							"areaSpecific": false,
+							"reason": "Its only unique content is a list of nearby towns; everything else is the shared template with the name swapped.",
+							"quote": null
+						},
+						{
+							"place": "Delmont, PA",
+							"areaSpecific": false,
+							"reason": "Its unique content is the franchise name, a service heading and a list of nearby towns, with no local detail about work or conditions in Delmont.",
+							"quote": null
+						},
+						{
+							"place": "Latrobe, PA",
+							"areaSpecific": false,
+							"reason": "Beyond the franchise address in the footer and a long list of towns, it has no local jobs, conditions or terms specific to Latrobe.",
+							"quote": null
+						},
+						{
+							"place": "Telford, PA",
+							"areaSpecific": false,
+							"reason": "Its only unique content is a list of nearby towns, with nothing specific to Telford.",
+							"quote": null
+						}
+					]
+				}
+			}
+		},
+		{
+			"ranAt": "2026-12-06T02:42:56.884Z",
+			"costUsd": 0.9462188,
+			"outcomes": {
+				"electrical-1": "doorway",
+				"electrical-3": "not-area-pages",
+				"electrical-5": "doorway",
+				"electrical-2": "doorway",
+				"electrical-4": "doorway",
+				"electrical-6": "doorway",
+				"electrical-7": "doorway",
+				"electrical-9": "not-area-pages",
+				"electrical-8": "doorway",
+				"electrical-10": "doorway",
+				"garage-doors-1": "not-area-pages",
+				"electrical-11": "doorway",
+				"garage-doors-3": "doorway",
+				"garage-doors-2": "area-specific",
+				"garage-doors-4": "doorway",
+				"handyman-1": "doorway",
+				"house-cleaning-2": "not-area-pages",
+				"house-cleaning-1": "doorway",
+				"handyman-2": "doorway",
+				"house-cleaning-3": "partial",
+				"hvac-2": "doorway",
+				"hvac-1": "partial",
+				"hvac-3": "area-specific",
+				"hvac-4": "area-specific",
+				"pest-control-2": "doorway",
+				"pest-control-1": "doorway",
+				"landscaping-1": "area-specific",
+				"plumbing-1": "doorway",
+				"plumbing-3": "doorway",
+				"pest-control-3": "doorway",
+				"plumbing-2": "doorway",
+				"plumbing-6": "doorway",
+				"plumbing-7": "doorway",
+				"plumbing-4": "area-specific",
+				"plumbing-5": "area-specific",
+				"plumbing-8": "doorway",
+				"plumbing-10": "doorway",
+				"plumbing-11": "doorway",
+				"plumbing-9": "doorway",
+				"plumbing-12": "doorway",
+				"pool-service-2": "doorway",
+				"pool-service-1": "area-specific",
+				"roofing-1": "doorway",
+				"roofing-2": "doorway",
+				"roofing-4": "area-specific",
+				"roofing-3": "doorway",
+				"roofing-5": "doorway",
+				"tree-service-1": "doorway",
+				"tree-service-2": "doorway",
+				"roofing-6": "partial",
+				"water-damage-1": "partial",
+				"water-damage-2": "doorway"
+			},
+			"details": {
+				"electrical-1": {
+					"areaPages": true,
+					"reason": "Six city pages for one HVAC/plumbing company share the same template and differ mainly by city name, so they are area pages. Each adds only a short blurb with generic seasonal remarks and neighborhood names, with no service-specific local facts.",
+					"pages": [
+						{
+							"place": "American Fork, UT",
+							"areaSpecific": false,
+							"reason": "Mentions growth, temperature swings and subdivision names, but nothing about actual jobs, codes or local problems tied to the service.",
+							"quote": null
+						},
+						{
+							"place": "Clearfield, UT",
+							"areaSpecific": false,
+							"reason": "Only generic claims plus Hill Air Force Base and neighborhood names; no local service detail.",
+							"quote": null
+						},
+						{
+							"place": "Holladay, UT",
+							"areaSpecific": false,
+							"reason": "Generic seasonal language and a list of neighborhoods; no local work or conditions described.",
+							"quote": null
+						},
+						{
+							"place": "Magna, UT",
+							"areaSpecific": false,
+							"reason": "Generic Utah weather statements and neighborhood names swapped into template copy.",
+							"quote": null
+						},
+						{
+							"place": "Sandy, UT",
+							"areaSpecific": false,
+							"reason": "Foothills mention and neighborhood list are filler; no specific local problem or job described.",
+							"quote": null
+						},
+						{
+							"place": "Spanish Fork, UT",
+							"areaSpecific": false,
+							"reason": "Generic climate remarks with no jobs, codes, or local service details.",
+							"quote": null
+						}
+					]
+				},
+				"electrical-3": {
+					"areaPages": false,
+					"reason": "The six pages are copies of the same home-page content under different product URLs (battery, genset barrier, kit, regulator and so on). None is aimed at a different place; the only [PLACE] token sits in a generic service list item.",
+					"pages": [
+						{
+							"place": null,
+							"areaSpecific": false,
+							"reason": "Identical copy of the home page under a product URL, with no place targeting.",
+							"quote": null
+						},
+						{
+							"place": null,
+							"areaSpecific": false,
+							"reason": "Identical copy of the home page under a product URL, with no place targeting.",
+							"quote": null
+						},
+						{
+							"place": null,
+							"areaSpecific": false,
+							"reason": "Identical copy of the home page under a product URL, with no place targeting.",
+							"quote": null
+						},
+						{
+							"place": null,
+							"areaSpecific": false,
+							"reason": "Identical copy of the home page under a product URL, with no place targeting.",
+							"quote": null
+						},
+						{
+							"place": null,
+							"areaSpecific": false,
+							"reason": "Identical copy of the home page under a product URL, with no place targeting.",
+							"quote": null
+						},
+						{
+							"place": null,
+							"areaSpecific": false,
+							"reason": "Identical copy of the home page under a product URL, with no place targeting.",
+							"quote": null
+						}
+					]
+				},
+				"electrical-5": {
+					"areaPages": true,
+					"reason": "Six service-area pages for one Charlotte-area electrician, each aimed at a different town and built from one template with only the place name swapped. Each targets a different place, so these are area pages.",
+					"pages": [
+						{
+							"place": "Ballantyne",
+							"areaSpecific": false,
+							"reason": "Only the place name is swapped into the template; there is no Ballantyne-specific content.",
+							"quote": null
+						},
+						{
+							"place": "Cornelius",
+							"areaSpecific": false,
+							"reason": "Only the place name is swapped into the template; there is no Cornelius-specific content.",
+							"quote": null
+						},
+						{
+							"place": "Indian Trail",
+							"areaSpecific": false,
+							"reason": "Only the place name is swapped into the template; there is no Indian Trail-specific content.",
+							"quote": null
+						},
+						{
+							"place": "Locust",
+							"areaSpecific": false,
+							"reason": "Only the place name is swapped into the template; there is no Locust-specific content.",
+							"quote": null
+						},
+						{
+							"place": "Mt. Pleasant",
+							"areaSpecific": false,
+							"reason": "Its own lines are just the template sentences with Mt. Pleasant substituted, so nothing is local.",
+							"quote": null
+						},
+						{
+							"place": "Unionville",
+							"areaSpecific": false,
+							"reason": "Only the place name is swapped into the template; there is no Unionville-specific content.",
+							"quote": null
+						}
+					]
+				},
+				"electrical-2": {
+					"areaPages": true,
+					"reason": "Six location pages for an electrician, each aimed at a different Tulsa-area town (Berryhill, Catoosa, Glenpool, Kiefer, South Broken Arrow, Turley), so they are area pages. Two have written local sections; four have only the shared template.",
+					"pages": [
+						{
+							"place": "Berryhill",
+							"areaSpecific": true,
+							"reason": "Has local content tying the work to Berryhill's larger lots, detached buildings, older construction and open-land storm exposure.",
+							"quote": "Properties in Berryhill often include workshops, garages, sheds, or additional structures that require reliable power."
+						},
+						{
+							"place": "Catoosa",
+							"areaSpecific": false,
+							"reason": "Only the shared template with the place name swapped in; no local content.",
+							"quote": null
+						},
+						{
+							"place": "Glenpool",
+							"areaSpecific": false,
+							"reason": "Only the shared template with the place name swapped in; no local content.",
+							"quote": null
+						},
+						{
+							"place": "Kiefer",
+							"areaSpecific": false,
+							"reason": "Only the shared template with the place name swapped in; no local content.",
+							"quote": null
+						},
+						{
+							"place": "South Broken Arrow",
+							"areaSpecific": false,
+							"reason": "Only the shared template with the place name swapped in; no local content.",
+							"quote": null
+						},
+						{
+							"place": "Turley",
+							"areaSpecific": true,
+							"reason": "Has local content on Turley's rural and unincorporated mix of older homes, outbuildings and storm exposure affecting electrical work.",
+							"quote": "Many properties in Turley include detached garages, workshops, sheds, or additions that need reliable power."
+						}
+					]
+				},
+				"electrical-4": {
+					"areaPages": true,
+					"reason": "Six pages for the same HVAC services, each aimed at a different Wisconsin town, with a swapped place name and nearby-town lists. So these are area pages.",
+					"pages": [
+						{
+							"place": "Cambridge",
+							"areaSpecific": false,
+							"reason": "The page has no text of its own beyond the swapped place name.",
+							"quote": null
+						},
+						{
+							"place": "DeForest",
+							"areaSpecific": false,
+							"reason": "The page has no text of its own beyond the swapped place name.",
+							"quote": null
+						},
+						{
+							"place": "Marshall",
+							"areaSpecific": false,
+							"reason": "The page has no text of its own beyond the swapped place name.",
+							"quote": null
+						},
+						{
+							"place": "Monona",
+							"areaSpecific": false,
+							"reason": "The page's own text is generic HVAC copy with Monona swapped in, plus a list of nearby places, and no concrete local detail.",
+							"quote": null
+						},
+						{
+							"place": "Stoughton",
+							"areaSpecific": false,
+							"reason": "The page has generic copy with the town name swapped in, a vague mention of history, and a list of nearby towns, but nothing tied to the service.",
+							"quote": null
+						},
+						{
+							"place": "Verona",
+							"areaSpecific": false,
+							"reason": "The page claims knowledge of Verona's climate and home styles but gives no specifics, so it is a template with the name swapped in.",
+							"quote": null
+						}
+					]
+				},
+				"electrical-6": {
+					"areaPages": true,
+					"reason": "Three city pages (Alpine, Lindon, Riverton) for one electrician, built from one template with only the town name and generic filler changed, so they are area pages. None gives verifiable local detail tied to the electrical work.",
+					"pages": [
+						{
+							"place": "Alpine",
+							"areaSpecific": false,
+							"reason": "Mentions luxury homes and north-valley communities, but this is generic description with no jobs, codes or specific local problems.",
+							"quote": null
+						},
+						{
+							"place": "Lindon",
+							"areaSpecific": false,
+							"reason": "Only the name is swapped into generic text about established neighborhoods and Utah County, with nothing specific to Lindon.",
+							"quote": null
+						},
+						{
+							"place": "Riverton",
+							"areaSpecific": false,
+							"reason": "The extra sentence on older Riverton homes and wiring is a rewording of the shared FAQ answer, and the rest is generic template text.",
+							"quote": null
+						}
+					]
+				},
+				"electrical-7": {
+					"areaPages": true,
+					"reason": "Six service-area pages for different North Carolina towns (Charlotte, Cherryville, Gastonia, Huntersville, Matthews, Mooresville) share identical template text with only the place name swapped, so they are area pages.",
+					"pages": [
+						{
+							"place": "Charlotte",
+							"areaSpecific": false,
+							"reason": "Only the town name is swapped into generic template text; no local detail.",
+							"quote": null
+						},
+						{
+							"place": "Cherryville",
+							"areaSpecific": false,
+							"reason": "Only the town name is swapped into generic template text; no local detail.",
+							"quote": null
+						},
+						{
+							"place": "Gastonia",
+							"areaSpecific": false,
+							"reason": "Only the town name is swapped into generic template text; no local detail.",
+							"quote": null
+						},
+						{
+							"place": "Huntersville",
+							"areaSpecific": false,
+							"reason": "Only a place-name heading (even misspelled as Huntsville) differs; no local content.",
+							"quote": null
+						},
+						{
+							"place": "Matthews",
+							"areaSpecific": false,
+							"reason": "Only the town name is swapped into generic template text; no local detail.",
+							"quote": null
+						},
+						{
+							"place": "Mooresville",
+							"areaSpecific": false,
+							"reason": "Only the town name is swapped into generic template text; no local detail.",
+							"quote": null
+						}
+					]
+				},
+				"electrical-9": {
+					"areaPages": false,
+					"reason": "The four entries are two URLs, each listed twice, with identical text about 24/7 electrical response in the Sacramento area. They are duplicates, not pages aimed at different places, so they are not area pages.",
+					"pages": [
+						{
+							"place": null,
+							"areaSpecific": false,
+							"reason": "Duplicate of the same 24/7 response content, not aimed at a distinct place.",
+							"quote": null
+						},
+						{
+							"place": null,
+							"areaSpecific": false,
+							"reason": "Same shared content at a different URL, not a place-specific page.",
+							"quote": null
+						},
+						{
+							"place": null,
+							"areaSpecific": false,
+							"reason": "Exact duplicate of page 1, not a place-specific page.",
+							"quote": null
+						},
+						{
+							"place": null,
+							"areaSpecific": false,
+							"reason": "Exact duplicate of page 2, not a place-specific page.",
+							"quote": null
+						}
+					]
+				},
+				"electrical-8": {
+					"areaPages": true,
+					"reason": "Six city-targeted location pages for one franchise (Mossrock Electric) on the same template, differing only in the place name. Each is aimed at a different Ohio place, so these are area pages.",
+					"pages": [
+						{
+							"place": "Ada",
+							"areaSpecific": false,
+							"reason": "Own text is the template with Ada swapped in, with generic claims about codes, scheduling and emergency service and nothing specific to Ada.",
+							"quote": null
+						},
+						{
+							"place": "Butler",
+							"areaSpecific": false,
+							"reason": "Has a list of nearby towns and reviews that never name Butler, plus the same swapped-name generic copy, so nothing is specific to Butler.",
+							"quote": null
+						},
+						{
+							"place": "Holland",
+							"areaSpecific": false,
+							"reason": "Only adds a list of nearby towns, with no local content.",
+							"quote": null
+						},
+						{
+							"place": "Marengo",
+							"areaSpecific": false,
+							"reason": "Every line is shared template text with no local content.",
+							"quote": null
+						},
+						{
+							"place": "Portage",
+							"areaSpecific": false,
+							"reason": "Every line is shared template text with no local content.",
+							"quote": null
+						},
+						{
+							"place": "Sunbury",
+							"areaSpecific": false,
+							"reason": "Every line is shared template text with no local content.",
+							"quote": null
+						}
+					]
+				},
+				"electrical-10": {
+					"areaPages": true,
+					"reason": "Five Brightwater Electric pages each target a different Hillsborough County city or community with the same template and only the place name swapped, so they are area pages.",
+					"pages": [
+						{
+							"place": "Apollo Beach, FL",
+							"areaSpecific": false,
+							"reason": "The page has no text of its own, only the shared template with the place name swapped.",
+							"quote": null
+						},
+						{
+							"place": "East Lake, FL",
+							"areaSpecific": false,
+							"reason": "The page has no text of its own, only the shared template with the place name swapped.",
+							"quote": null
+						},
+						{
+							"place": "New Tampa, FL",
+							"areaSpecific": false,
+							"reason": "The page has no text of its own, only the shared template with the place name swapped.",
+							"quote": null
+						},
+						{
+							"place": "Plant City, FL",
+							"areaSpecific": false,
+							"reason": "Its own lines are generic service descriptions with the town name inserted, and nothing is true of Plant City specifically; the Florida storm-season mention is statewide.",
+							"quote": null
+						},
+						{
+							"place": "University, FL",
+							"areaSpecific": false,
+							"reason": "Its own lines are rewritten generic copy with the name swapped in; the claim about local codes and the older-homes remark have no concrete local detail, so nothing real is specific to University.",
+							"quote": null
+						}
+					]
+				},
+				"garage-doors-1": {
+					"areaPages": false,
+					"reason": "These are blog posts on different garage door topics (maintenance, emergencies, springs, replacement, smart tech, noises) that share only site navigation and footer text. They differ by topic, not by target place, so they are not area pages.",
+					"pages": [
+						{
+							"place": null,
+							"areaSpecific": false,
+							"reason": "Topic-based blog post with no place focus; only shared navigation text is captured.",
+							"quote": null
+						},
+						{
+							"place": null,
+							"areaSpecific": false,
+							"reason": "Topic-based blog post about holiday emergencies, not aimed at a place.",
+							"quote": null
+						},
+						{
+							"place": "Mesa",
+							"areaSpecific": false,
+							"reason": "Titled for Mesa but no own text is visible, and it differs by topic from the others, so it is not an area page.",
+							"quote": null
+						},
+						{
+							"place": "Mesa",
+							"areaSpecific": false,
+							"reason": "Mesa appears in the title, but the page differs by topic and no local content is shown.",
+							"quote": null
+						},
+						{
+							"place": "Mesa",
+							"areaSpecific": false,
+							"reason": "Mesa appears in the title, but the page differs by topic and no local content is shown.",
+							"quote": null
+						},
+						{
+							"place": null,
+							"areaSpecific": false,
+							"reason": "Topic-based blog post about noises with no place focus.",
+							"quote": null
+						}
+					]
+				},
+				"electrical-11": {
+					"areaPages": true,
+					"reason": "Six service-area pages for an electrician that are identical apart from the place name in titles, hero line and image alts, so they are aimed at different places. None adds any local content.",
+					"pages": [
+						{
+							"place": "Ankeny, IA",
+							"areaSpecific": false,
+							"reason": "No own text beyond the swapped place name in the title; everything else is shared.",
+							"quote": null
+						},
+						{
+							"place": "Cedar Rapids & Iowa City",
+							"areaSpecific": false,
+							"reason": "Only the hero line names the cities; there is no local detail.",
+							"quote": null
+						},
+						{
+							"place": "Fort Dodge",
+							"areaSpecific": false,
+							"reason": "No own text beyond the place name in the title.",
+							"quote": null
+						},
+						{
+							"place": "Le Claire, IA",
+							"areaSpecific": false,
+							"reason": "No own text beyond the place name in the title.",
+							"quote": null
+						},
+						{
+							"place": "Omaha",
+							"areaSpecific": false,
+							"reason": "Only a map image alt of Nebraska, which is not local content about the service.",
+							"quote": null
+						},
+						{
+							"place": "Urbandale",
+							"areaSpecific": false,
+							"reason": "No own text beyond the place name in the title.",
+							"quote": null
+						}
+					]
+				},
+				"garage-doors-3": {
+					"areaPages": true,
+					"reason": "Six garage door repair pages, each for a different Utah city (Alpine, Cottonwood Heights, Mapleton, Park City, South Jordan, Tooele), built from one template with the city name swapped in. Each page's only distinct content is a list of nearby towns, so they are area pages with no local content.",
+					"pages": [
+						{
+							"place": "Alpine",
+							"areaSpecific": false,
+							"reason": "Its only unique text is a list of nearby towns, which doesn't count as local content.",
+							"quote": null
+						},
+						{
+							"place": "Cottonwood Heights",
+							"areaSpecific": false,
+							"reason": "Its only unique text is a list of nearby cities, and the rest is the shared template.",
+							"quote": null
+						},
+						{
+							"place": "Mapleton",
+							"areaSpecific": false,
+							"reason": "Its only unique text is a list of neighboring towns, with no local jobs, conditions or terms.",
+							"quote": null
+						},
+						{
+							"place": "Park City",
+							"areaSpecific": false,
+							"reason": "It has no unique text beyond the swapped city name.",
+							"quote": null
+						},
+						{
+							"place": "South Jordan",
+							"areaSpecific": false,
+							"reason": "Its only unique text is a list of nearby cities, which adds nothing specific to South Jordan.",
+							"quote": null
+						},
+						{
+							"place": "Tooele",
+							"areaSpecific": false,
+							"reason": "It has no unique text beyond the swapped city name.",
+							"quote": null
+						}
+					]
+				},
+				"garage-doors-2": {
+					"areaPages": true,
+					"reason": "Six pages for the same garage door repair service, each aimed at a different Grand Rapids-area town (Allendale, Byron Center, Cutlerville, Grandville, Kentwood, Walker), so they are area pages. Each has its own substantial local copy.",
+					"pages": [
+						{
+							"place": "Allendale",
+							"areaSpecific": true,
+							"reason": "Describes GVSU student rentals, landlord turnaround needs and farm pole barns specific to Allendale, plus drive route and landlord FAQ.",
+							"quote": "For Allendale rentals we prioritize broken springs and security-risk calls, and we give the owner the price before any work starts"
+						},
+						{
+							"place": "Byron Center",
+							"areaSpecific": true,
+							"reason": "Covers Byron Center's mix of new subdivisions and farm properties with pole barns, tied to garage door calls, plus local landmarks and drive time.",
+							"quote": "In the newer subdivisions, doors are usually insulated steel with a Wi-Fi opener, and the common calls are opener repairs"
+						},
+						{
+							"place": "Cutlerville",
+							"areaSpecific": true,
+							"reason": "Gives Cutlerville-specific housing (postwar ranches, manufactured-home communities), 8-minute response and a hospital-area FAQ.",
+							"quote": "Cutlerville's housing leans toward modest postwar ranch homes: tidy single and double doors, often still running their original torsion spring and hardware."
+						},
+						{
+							"place": "Grandville",
+							"areaSpecific": true,
+							"reason": "Describes Grandville's older downtown single doors versus 1980s-2000s subdivision double doors, and moisture near the Grand River affecting parts.",
+							"quote": "Near the Grand River and the lower-lying north edge, attached garages take on extra moisture, which is rough on rollers, hinges, and steel cables…"
+						},
+						{
+							"place": "Kentwood",
+							"areaSpecific": true,
+							"reason": "Explains Kentwood's 1960s-1990s housing stock with aging springs and openers, condos near Woodland Mall, and newer builds near the airport.",
+							"quote": "A big share of the city is 1960s through 1990s subdivisions: solid single-family homes with attached two-car garages"
+						},
+						{
+							"place": "Walker",
+							"areaSpecific": true,
+							"reason": "Covers Walker's commercial and industrial corridor along Alpine Ave with sectional overhead doors on shops and warehouses, plus older neighborhoods and rural edges.",
+							"quote": "Along the Alpine Ave corridor and the industrial pockets nearby, we handle the sectional overhead doors on shops and warehouses"
+						}
+					]
+				},
+				"garage-doors-4": {
+					"areaPages": true,
+					"reason": "The group is a garage door company's site with a builders page, a seasonal care guide, a roller comparison, a specials page and two city repair pages (Kuna, Meridian). Only pages 3 and 4 target different places, so area pages exist, but the others differ by topic.",
+					"pages": [
+						{
+							"place": null,
+							"areaSpecific": false,
+							"reason": "A manufacturer builder-tools page with no place focus.",
+							"quote": null
+						},
+						{
+							"place": "Boise",
+							"areaSpecific": false,
+							"reason": "A seasonal care guide that mentions Boise climate but is a single blog topic, not a place-targeted page in the group, and the content is not tied to local jobs or rules.",
+							"quote": null
+						},
+						{
+							"place": "Kuna",
+							"areaSpecific": false,
+							"reason": "Generic service text with Kuna swapped in, plus a list of nearby towns; the wildfire battery-backup remark is not tied to Kuna specifically.",
+							"quote": null
+						},
+						{
+							"place": "Meridian",
+							"areaSpecific": false,
+							"reason": "Mostly generic FAQ and service text with Meridian swapped in; the headquarters mention is a thin local fact, but it is the only one and is not about the service in Meridian.",
+							"quote": null
+						},
+						{
+							"place": null,
+							"areaSpecific": false,
+							"reason": "A general roller comparison article with no place.",
+							"quote": null
+						},
+						{
+							"place": null,
+							"areaSpecific": false,
+							"reason": "A specials page listing discounts, not tied to a place.",
+							"quote": null
+						}
+					]
+				},
+				"handyman-1": {
+					"areaPages": true,
+					"reason": "Six pages from one contractor, each tied to a city (Barrie, Burlington, Mississauga, Oakville, Toronto), but they differ in service (painting, ceiling repair, interior painting, handyman, deck and fence) as well as place. Each is aimed at a different city, so they are area pages, and each page needs its own local content to pass.",
+					"pages": [
+						{
+							"place": "Barrie",
+							"areaSpecific": true,
+							"reason": "Barrie-specific pricing and paint-lifespan answers tie to local weather, though the rest is generic text with the town name swapped in.",
+							"quote": "In Barrie, areas exposed to strong sun, moisture, snow, wind, or peeling paint may need repainting closer to the 5-year mark"
+						},
+						{
+							"place": "Burlington",
+							"areaSpecific": false,
+							"reason": "Only the city name is swapped into generic painting copy; nothing describes work, conditions or rules in Burlington.",
+							"quote": null
+						},
+						{
+							"place": "Mississauga",
+							"areaSpecific": false,
+							"reason": "Ceiling service descriptions are generic with the city name inserted; the claimed 15 years in Mississauga has no detail and the reviews are not tied to the place.",
+							"quote": null
+						},
+						{
+							"place": "Mississauga",
+							"areaSpecific": false,
+							"reason": "Generic interior painting copy with the city name swapped in and a list of nearby towns; no local detail.",
+							"quote": null
+						},
+						{
+							"place": "Oakville",
+							"areaSpecific": false,
+							"reason": "Generic handyman copy with Oakville inserted; the same-day, warranty and rates answers are not shown to differ for Oakville.",
+							"quote": null
+						},
+						{
+							"place": "Toronto",
+							"areaSpecific": true,
+							"reason": "Cites Toronto's Fence By-law (Municipal Code Chapter 447) with specific height limits, a local rule relevant to fence work.",
+							"quote": "The height restrictions for fences in Toronto, Canada, are outlined in the Toronto Municipal Code, Chapter 447, Fence By-law."
+						}
+					]
+				},
+				"house-cleaning-2": {
+					"areaPages": false,
+					"reason": "The pages are different cleaning services (commercial, post-construction, residential, window) on one site, not pages aimed at different places; the only place mention is a single Burlington, VT line on the residential page.",
+					"pages": [
+						{
+							"place": null,
+							"areaSpecific": false,
+							"reason": "Service page for commercial cleaning, not aimed at a place.",
+							"quote": null
+						},
+						{
+							"place": null,
+							"areaSpecific": false,
+							"reason": "Service page for post-construction cleaning, not aimed at a place.",
+							"quote": null
+						},
+						{
+							"place": null,
+							"areaSpecific": false,
+							"reason": "Service page for residential cleaning; the Burlington mention is just a service-area line, not a place-targeted page.",
+							"quote": null
+						},
+						{
+							"place": null,
+							"areaSpecific": false,
+							"reason": "Service page for window cleaning, not aimed at a place.",
+							"quote": null
+						}
+					]
+				},
+				"house-cleaning-1": {
+					"areaPages": true,
+					"reason": "Six Fernwood Clean pages, each aimed at a different Wisconsin city with the same template. Each adds only local attractions and a reworded hiring blurb, so they are area pages.",
+					"pages": [
+						{
+							"place": "Brookfield, WI",
+							"areaSpecific": false,
+							"reason": "Own text covers parks, a performing arts center and wine, which are tourist filler with nothing about cleaning jobs or local conditions.",
+							"quote": null
+						},
+						{
+							"place": "Delafield, WI",
+							"areaSpecific": false,
+							"reason": "Only describes Lapham Peak, Nagawicka Lake and downtown shops, which are unrelated to the cleaning service.",
+							"quote": null
+						},
+						{
+							"place": "Greenfield, WI",
+							"areaSpecific": false,
+							"reason": "Only describes parks and community events, which is filler with no tie to cleaning work there.",
+							"quote": null
+						},
+						{
+							"place": "Mukwonago, WI",
+							"areaSpecific": false,
+							"reason": "Only describes county and village parks and permits for park vehicles, unrelated to the cleaning service.",
+							"quote": null
+						},
+						{
+							"place": "Palmyra, WI",
+							"areaSpecific": false,
+							"reason": "Only describes parks and restaurants, which is filler with nothing about local cleaning work.",
+							"quote": null
+						},
+						{
+							"place": "Summit, WI",
+							"areaSpecific": false,
+							"reason": "Only covers the state forest, a golf club and local eateries, with nothing about cleaning in Summit.",
+							"quote": null
+						}
+					]
+				},
+				"handyman-2": {
+					"areaPages": true,
+					"reason": "Six handyman pages, each aimed at a different Colorado Springs-area city or town, built from one template with the place swapped; areaPages is true because the place is the only thing that differs.",
+					"pages": [
+						{
+							"place": "Castle Rock",
+							"areaSpecific": false,
+							"reason": "Only swaps Castle Rock into generic sentences, with a no-travel-fee line and no local detail about jobs, housing or neighborhoods.",
+							"quote": null
+						},
+						{
+							"place": "Colorado Springs",
+							"areaSpecific": false,
+							"reason": "Mostly generic, with a list of neighborhoods and developments (Flying Horse, Briargate) that is just name-dropping with no local problems or jobs.",
+							"quote": null
+						},
+						{
+							"place": "Falcon",
+							"areaSpecific": false,
+							"reason": "Names Meridian Ranch and Paint Brush Hills and Peyton rural properties, but only as a list of areas with no description of local work or problems.",
+							"quote": null
+						},
+						{
+							"place": "Manitou Springs",
+							"areaSpecific": true,
+							"reason": "Addresses historic older homes and hillside/mountain properties needing careful access, which is a local housing issue relevant to the service.",
+							"quote": "Many homes in Manitou Springs have unique character and age-related challenges."
+						},
+						{
+							"place": "Monument",
+							"areaSpecific": false,
+							"reason": "Lists neighborhoods (Woodmoor, Jackson Creek, Sanctuary Pointe) and Highway 105 but says nothing specific about work or conditions there.",
+							"quote": null
+						},
+						{
+							"place": "Security-Widefield",
+							"areaSpecific": false,
+							"reason": "Mentions streets and neighborhoods like Fontaine Boulevard and Mesa Ridge Parkway only as a list, with generic service text.",
+							"quote": null
+						}
+					]
+				},
+				"house-cleaning-3": {
+					"areaPages": true,
+					"reason": "Six location pages for a Hoboken-area maid service, each aimed at a different Hudson County town or neighborhood on a shared template, so they are area pages. Most local content is neighborhood trivia and landmarks, with a few housing-type details tied to the cleaning work.",
+					"pages": [
+						{
+							"place": "Downtown Jersey City",
+							"areaSpecific": false,
+							"reason": "Mostly landmarks and things to do (Grove Street, Exchange Place) plus a Hoboken block pasted in; no housing or service detail specific to Downtown JC cleaning.",
+							"quote": null
+						},
+						{
+							"place": "Edgewater",
+							"areaSpecific": true,
+							"reason": "Ties the service to Edgewater's housing stock, such as waterfront condos, townhomes and River Road high-rises, in addition to landmark filler.",
+							"quote": "Edgewater's waterfront condos and townhomes deserve waterfront quality care."
+						},
+						{
+							"place": "Jersey City",
+							"areaSpecific": false,
+							"reason": "Generic cleaning copy and an Airbnb section with the city name swapped in; nothing about Jersey City itself.",
+							"quote": null
+						},
+						{
+							"place": "Newport",
+							"areaSpecific": true,
+							"reason": "Describes Newport's luxury towers and its frequent-traveler residents, linking the cleaning service to the local housing and lifestyle.",
+							"quote": "From weekly upkeep in a Newport tower to a top-to-bottom deep clean before guests arrive"
+						},
+						{
+							"place": "Union City",
+							"areaSpecific": true,
+							"reason": "Mentions cleaning needs for Palisade Avenue walk-ups and growing families, which tie to the local housing, alongside trivia.",
+							"quote": "from a weekly refresh in a Palisade Avenue walk-up to a top-to-bottom deep clean for a growing family"
+						},
+						{
+							"place": "Weehawken",
+							"areaSpecific": true,
+							"reason": "Ties cleaning to Weehawken's housing mix, such as historic Boulevard East homes and Port Imperial townhouses, and to ferry commuters.",
+							"quote": "a full deep clean of a historic home on Boulevard East"
+						}
+					]
+				},
+				"hvac-2": {
+					"areaPages": true,
+					"reason": "Six service-area pages for different cities across TN, KY and AL that share one template with only the place name swapped. They are aimed at different places, so these are area pages.",
+					"pages": [
+						{
+							"place": "Bowling Green, KY",
+							"areaSpecific": false,
+							"reason": "Only the city name and a phone/ZIP line differ; no local content.",
+							"quote": null
+						},
+						{
+							"place": "Clarksville, TN",
+							"areaSpecific": false,
+							"reason": "Every line is shared template text with the city name swapped.",
+							"quote": null
+						},
+						{
+							"place": "Columbia, TN",
+							"areaSpecific": false,
+							"reason": "Only the city name and a ZIP/phone line differ; nothing local to the service.",
+							"quote": null
+						},
+						{
+							"place": "Franklin, TN",
+							"areaSpecific": false,
+							"reason": "It notes the corporate office is here, but the rest is the generic intro with 'Williamson County' swapped in, and the office note is thin.",
+							"quote": null
+						},
+						{
+							"place": "Huntsville, AL",
+							"areaSpecific": false,
+							"reason": "Only an address line differs; no local service content.",
+							"quote": null
+						},
+						{
+							"place": "Murfreesboro, TN",
+							"areaSpecific": false,
+							"reason": "Only the place name and a phone line differ; template text throughout.",
+							"quote": null
+						}
+					]
+				},
+				"hvac-1": {
+					"areaPages": true,
+					"reason": "Six pages from one Oklahoma HVAC/plumbing/electrical company, each pairing a service with a city (Arcadia, Jones, Piedmont) from the same template. The place changes with each page, so they are area pages, though they also differ by service.",
+					"pages": [
+						{
+							"place": "Arcadia",
+							"areaSpecific": false,
+							"reason": "Local content is generic climate talk and a proximity line to the Edmond base, with no Arcadia-specific jobs, codes or conditions.",
+							"quote": null
+						},
+						{
+							"place": "Jones",
+							"areaSpecific": true,
+							"reason": "The Deep Fork location and red-clay soil are tied to plumbing, but the page is mostly generic drain content with the town name swapped in; the shared Jones text adds the local detail.",
+							"quote": "Jones sits just east of our Edmond home base along the Deep Fork, so we reach it quickly for routine and emergency calls alike."
+						},
+						{
+							"place": "Arcadia",
+							"areaSpecific": false,
+							"reason": "Winter freeze and ice storm discussion is generic regional climate, and the rest is template text with the name swapped in.",
+							"quote": null
+						},
+						{
+							"place": "Jones",
+							"areaSpecific": true,
+							"reason": "It has the same Deep Fork proximity line, and the shared Jones section covers older farmhouses, well water and storm exposure, but the page's own text is generic heat pump content.",
+							"quote": "Jones sits just east of our Edmond home base along the Deep Fork, so we reach it quickly for routine and emergency calls alike."
+						},
+						{
+							"place": "Jones",
+							"areaSpecific": true,
+							"reason": "It mentions spring storm surges and older-home panels in Jones, relevant to electrical work, and the page carries the Deep Fork response-time detail.",
+							"quote": "Jones electrical systems face frequent spring storm surges and grid hits, and older homes here often run panels never sized for today's HVAC, EV,…"
+						},
+						{
+							"place": "Piedmont",
+							"areaSpecific": true,
+							"reason": "It includes a paragraph on Piedmont's larger properties, well water and acreage needs, which is local detail, though only loosely tied to sewer work.",
+							"quote": "Piedmont's larger properties and well-water systems create specific needs: robust water filtration and softening, standby generators for properties farther from quick utility repairs"
+						}
+					]
+				},
+				"hvac-3": {
+					"areaPages": true,
+					"reason": "Six heat pump service-area pages for different Maine towns, built from one template, so they are area pages. Each page was checked for local content tied to heat pump work.",
+					"pages": [
+						{
+							"place": "Auburn",
+							"areaSpecific": true,
+							"reason": "Gives Auburn-specific housing age, fuel mix, the city Electrical Department inspection and the CMP utility, all tied to heat pump work.",
+							"quote": "On the permitting side, Auburn's own Electrical Department administers the Electrical Code and performs the city's electrical inspections."
+						},
+						{
+							"place": "Brunswick",
+							"areaSpecific": true,
+							"reason": "Covers Brunswick's mixed housing stock, Maine Natural Gas availability, and historic district placement constraints for equipment.",
+							"quote": "Maine Natural Gas runs distribution lines in town, and about 21% of households heat with utility gas."
+						},
+						{
+							"place": "Kennebunk",
+							"areaSpecific": true,
+							"reason": "Covers Kennebunk's fuel mix, Kennebunk Light & Power utility affecting running costs, and install approach for historic homes.",
+							"quote": "Kennebunk Light & Power District, a locally owned, municipally governed utility that began in 1893 as the town's street-lighting department"
+						},
+						{
+							"place": "Naples",
+							"areaSpecific": true,
+							"reason": "Explains Naples' newer lake homes, high propane and oil use, lack of a gas distributor, and seasonal vacancy relevant to heat pumps.",
+							"quote": "State utility regulators list no natural-gas distributor for Naples."
+						},
+						{
+							"place": "South Berwick",
+							"areaSpecific": true,
+							"reason": "Includes local permit rule (no electrical permit for single-family homes), oil dependence, no gas main and historic village core.",
+							"quote": "South Berwick's code office states plainly that single-family homes need no electrical permit or inspection at all"
+						},
+						{
+							"place": "Wells",
+							"areaSpecific": true,
+							"reason": "Describes Wells' seasonal housing, propane and oil dependence, minimal gas use, and partial KLPD electric service, all tied to heat pump projects.",
+							"quote": "Utility gas is only about 1%, even though Unitil includes Wells in its list of Maine gas communities"
+						}
+					]
+				},
+				"hvac-4": {
+					"areaPages": true,
+					"reason": "Six city pages for one Maine HVAC company, each aimed at a different town (Arundel, Brunswick, Gray, Lewiston, Scarborough, Wells) with a shared template. Each page also has its own substantial local housing, climate and equipment content.",
+					"pages": [
+						{
+							"place": "Arundel",
+							"areaSpecific": true,
+							"reason": "Describes Arundel's semi-rural housing, barns and outbuildings, exposed lots and oil/propane heating, with an FAQ about heating detached barns and garages.",
+							"quote": "Barns, outbuildings, and detached garages are common, and some owners want comfort extended into those spaces."
+						},
+						{
+							"place": "Brunswick",
+							"areaSpecific": true,
+							"reason": "Covers Brunswick's historic homes near Bowdoin, Brunswick Landing and Cook's Corner, and the radiator and no-duct heating systems they use.",
+							"quote": "Downtown and campus-area homes in Brunswick frequently run on oil or gas boilers with cast-iron radiators or baseboard"
+						},
+						{
+							"place": "Gray",
+							"areaSpecific": true,
+							"reason": "Describes Gray's rural housing, inland winters, oil/propane/wood heating and oil-to-heat-pump conversions, along with its crossroads location and the nearby Gorham base.",
+							"quote": "Heating in Gray runs heavily on oil and propane, with older furnaces and boilers common in the village and farmhouses"
+						},
+						{
+							"place": "Lewiston",
+							"areaSpecific": true,
+							"reason": "Covers Lewiston's mill-era triple-deckers, Little Canada, steam and hot-water boilers, and landlord work.",
+							"quote": "rows of late-1800s and early-1900s multi-family triple-deckers and tenement-style buildings in neighborhoods like Little Canada"
+						},
+						{
+							"place": "Scarborough",
+							"areaSpecific": true,
+							"reason": "Covers Scarborough's split between coastal cottages and inland subdivisions, with salt-air equipment needs and seasonal-to-year-round cottage conversions.",
+							"quote": "The eastern beaches and marshes face direct salt air, ocean wind, and fog that are hard on outdoor equipment"
+						},
+						{
+							"place": "Wells",
+							"areaSpecific": true,
+							"reason": "Covers Wells' beach cottages near Drakes Island, salt-air corrosion, seasonal cottage upgrades and inland Route 1 homes.",
+							"quote": "Homes near Wells Beach, Drakes Island, and the marshes sit in salt-laden coastal air that corrodes standard outdoor units faster."
+						}
+					]
+				},
+				"pest-control-2": {
+					"areaPages": true,
+					"reason": "Three pest-control pages for the same company, each aimed at a different Louisiana place (Abita Springs, Jefferson Parish, St. John the Baptist Parish), built from one template with the place name swapped.",
+					"pages": [
+						{
+							"place": "Abita Springs",
+							"areaSpecific": false,
+							"reason": "It names the serving branch, a landmark and a parish, but none of it ties to pest problems or work done there, so it is filler plus a town list.",
+							"quote": null
+						},
+						{
+							"place": "Jefferson Parish",
+							"areaSpecific": false,
+							"reason": "It has a branch, a parish length and a national park mention, plus a town list, with nothing about local pest issues or jobs.",
+							"quote": null
+						},
+						{
+							"place": "St. John the Baptist Parish",
+							"areaSpecific": false,
+							"reason": "It has geography (river, lakes, towns) and a branch, but nothing about local pest conditions or work done there.",
+							"quote": null
+						}
+					]
+				},
+				"pest-control-1": {
+					"areaPages": true,
+					"reason": "These are state-level service area pages for a pest control company, each aimed at a different state and differing only by a short list of city names. Each page is a different place, so areaPages is true, but none adds any local substance beyond city lists.",
+					"pages": [
+						{
+							"place": "Georgia",
+							"areaSpecific": false,
+							"reason": "Only lists cities (Alpharetta, Buford) with no local pest information or work described.",
+							"quote": null
+						},
+						{
+							"place": "Kansas",
+							"areaSpecific": false,
+							"reason": "Has no own text at all beyond the shared template.",
+							"quote": null
+						},
+						{
+							"place": "Nevada",
+							"areaSpecific": false,
+							"reason": "Only a list of cities (Las Vegas, Mesquite) with nothing about local pest issues or jobs.",
+							"quote": null
+						},
+						{
+							"place": "Oklahoma",
+							"areaSpecific": false,
+							"reason": "Only names one city, Tulsa, with no local detail.",
+							"quote": null
+						},
+						{
+							"place": "Tennessee",
+							"areaSpecific": false,
+							"reason": "Lists cities and a phone number, with no local pest problems or work described.",
+							"quote": null
+						},
+						{
+							"place": "Utah",
+							"areaSpecific": false,
+							"reason": "Only a list of cities (St. George, Salt Lake City) with no local content.",
+							"quote": null
+						}
+					]
+				},
+				"landscaping-1": {
+					"areaPages": true,
+					"reason": "Six city landing pages for one landscaper (Beaverton, Hillsboro, Portland, Sherwood, Tigard, Tualatin) built on a shared template, each aimed at a different place. Each page adds its own local content on soil, terrain, neighborhoods and permits.",
+					"pages": [
+						{
+							"place": "Beaverton",
+							"areaSpecific": true,
+							"reason": "Describes the headquarters there, clay-heavy soil drainage, and local neighborhoods tied to the work.",
+							"quote": "a crew that already knows how the clay-heavy soil around Beaverton drains in a wet February"
+						},
+						{
+							"place": "Hillsboro",
+							"areaSpecific": true,
+							"reason": "Covers newer builder-grade yards with thin topsoil over compacted fill, local neighborhoods, and city permit and Clean Water Services rules.",
+							"quote": "Many of these yards were graded fast during construction, with a thin layer of topsoil over compacted fill."
+						},
+						{
+							"place": "Portland",
+							"areaSpecific": true,
+							"reason": "Addresses West Hills slopes, small eastside lots, hillside and landslide-prone permit requirements, and Portland rain drainage.",
+							"quote": "hillside or landslide-prone lots can carry extra requirements"
+						},
+						{
+							"place": "Sherwood",
+							"areaSpecific": true,
+							"reason": "Discusses fast-growing newer subdivisions with builder grading, City of Sherwood fence rules, and HOA guidelines.",
+							"quote": "Fence height limits and taller retaining walls are generally covered by City of Sherwood rules, and many newer neighborhoods also have HOA guidelines."
+						},
+						{
+							"place": "Tigard",
+							"areaSpecific": true,
+							"reason": "Covers Bull Mountain and sloped lots that drain toward houses, with wall-building specifics for those slopes.",
+							"quote": "Plenty of Tigard backyards slope toward the house or toward the neighbors, and that changes how everything gets built."
+						},
+						{
+							"place": "Tualatin",
+							"areaSpecific": true,
+							"reason": "Addresses flat, slow-draining ground near the Tualatin River and river and wetland permit requirements.",
+							"quote": "Work near the river or a wetland can carry extra requirements."
+						}
+					]
+				},
+				"plumbing-1": {
+					"areaPages": true,
+					"reason": "Six service-area pages for different places (Aberdeen Park, Adams Grove, Brentwood, Franklin, Hermitage, Oak Hill) that share identical template text with only the place name swapped in the heading and service-area list. Each targets a different place, so they are area pages.",
+					"pages": [
+						{
+							"place": "Aberdeen Park",
+							"areaSpecific": false,
+							"reason": "The page has no text of its own, only the template with the place name swapped in.",
+							"quote": null
+						},
+						{
+							"place": "Adams Grove",
+							"areaSpecific": false,
+							"reason": "The page has no text of its own, only the template with the place name swapped in.",
+							"quote": null
+						},
+						{
+							"place": "Brentwood",
+							"areaSpecific": false,
+							"reason": "The page has no text of its own, only the template with the place name swapped in.",
+							"quote": null
+						},
+						{
+							"place": "Franklin",
+							"areaSpecific": false,
+							"reason": "The page has no text of its own, only the template with the place name swapped in.",
+							"quote": null
+						},
+						{
+							"place": "Hermitage",
+							"areaSpecific": false,
+							"reason": "The page has no text of its own, only the template with the place name swapped in.",
+							"quote": null
+						},
+						{
+							"place": "Oak Hill",
+							"areaSpecific": false,
+							"reason": "The page has no text of its own, only the template with the place name swapped in.",
+							"quote": null
+						}
+					]
+				},
+				"plumbing-3": {
+					"areaPages": true,
+					"reason": "Six Valewood location pages, each for a different Colorado city (Arvada, Boulder, Centennial, Golden, Northglenn, Thornton), sharing template text with the city name swapped, so they are area pages.",
+					"pages": [
+						{
+							"place": "Arvada",
+							"areaSpecific": false,
+							"reason": "Only generic claims such as 'understand the homes unique to Arvada' and city-name swaps; no concrete local detail.",
+							"quote": null
+						},
+						{
+							"place": "Boulder",
+							"areaSpecific": false,
+							"reason": "Generic HVAC, plumbing and electrical copy with Boulder swapped in; nothing specific to Boulder.",
+							"quote": null
+						},
+						{
+							"place": "Centennial",
+							"areaSpecific": false,
+							"reason": "Long generic service copy and FAQs with the city name inserted; no local jobs, codes or conditions.",
+							"quote": null
+						},
+						{
+							"place": "Golden",
+							"areaSpecific": false,
+							"reason": "Mentions older homes in Golden needing upgrades, but this is a generic claim with no real local detail.",
+							"quote": null
+						},
+						{
+							"place": "Northglenn",
+							"areaSpecific": false,
+							"reason": "Generic service list and company awards with Northglenn swapped in; nothing specific to the area.",
+							"quote": null
+						},
+						{
+							"place": "Thornton",
+							"areaSpecific": false,
+							"reason": "Generic service lists with the city name inserted; 'Local winters' is not a Thornton-specific fact.",
+							"quote": null
+						}
+					]
+				},
+				"pest-control-3": {
+					"areaPages": true,
+					"reason": "These are franchise location pages for pest control, each aimed at a different Pennsylvania town (Adamsburg, Carnegie, Harrison City, Leetsdale, Railroad, Thorndale) with the same template text and only the place name swapped, so they are area pages.",
+					"pages": [
+						{
+							"place": "Adamsburg",
+							"areaSpecific": false,
+							"reason": "Everything on the page is shared template text with the town name swapped in, plus a list of nearby towns.",
+							"quote": null
+						},
+						{
+							"place": "Carnegie",
+							"areaSpecific": false,
+							"reason": "Entirely shared template text with only the town name changed.",
+							"quote": null
+						},
+						{
+							"place": "Harrison City",
+							"areaSpecific": false,
+							"reason": "Its own lines are rewritten generic copy and FAQs that only insert the town name, with no local facts.",
+							"quote": null
+						},
+						{
+							"place": "Leetsdale",
+							"areaSpecific": false,
+							"reason": "The only own content is one extra town in the service-area list, which does not count.",
+							"quote": null
+						},
+						{
+							"place": "Railroad",
+							"areaSpecific": false,
+							"reason": "It has franchise-level offers and reviews, including one customer mentioning a wooded 2.5 acre property in Lancaster County, but these are not specific to Railroad and are shared across the franchise area.",
+							"quote": null
+						},
+						{
+							"place": "Thorndale",
+							"areaSpecific": false,
+							"reason": "It adds the West Chester franchise's reviews and offers and a town list, but nothing tied specifically to Thorndale.",
+							"quote": null
+						}
+					]
+				},
+				"plumbing-2": {
+					"areaPages": true,
+					"reason": "These are service-area pages for one Utah plumbing/HVAC company, with a parent hub page and city or county pages (Clearfield, Layton, Ogden, Riverton, Summit County) built on a shared template. Most are aimed at different places, so areaPages is true.",
+					"pages": [
+						{
+							"place": null,
+							"areaSpecific": false,
+							"reason": "This is the parent hub page for the service area, with a list of counties and generic Salt Lake City copy, and it targets no single place.",
+							"quote": null
+						},
+						{
+							"place": "Clearfield, UT",
+							"areaSpecific": false,
+							"reason": "The page is mostly template copy with the city name swapped in; the Hill Air Force Base and suburban details are general facts about the city and are not tied to the service work.",
+							"quote": null
+						},
+						{
+							"place": "Layton, UT",
+							"areaSpecific": false,
+							"reason": "The page has a generic service list with Layton swapped in and no local jobs, codes, or conditions.",
+							"quote": null
+						},
+						{
+							"place": "Ogden, UT",
+							"areaSpecific": false,
+							"reason": "The page is generic service copy with Ogden inserted and has no local detail.",
+							"quote": null
+						},
+						{
+							"place": "Riverton, UT",
+							"areaSpecific": false,
+							"reason": "The page is generic service copy with Riverton inserted and no local jobs or conditions.",
+							"quote": null
+						},
+						{
+							"place": "Summit County, UT",
+							"areaSpecific": false,
+							"reason": "The page mostly lists nearby towns, though its snow melt driveway service for Summit County winters is somewhat relevant, it is still generic copy without a real local job or condition described.",
+							"quote": null
+						}
+					]
+				},
+				"plumbing-6": {
+					"areaPages": true,
+					"reason": "Six service-area pages for one Spokane-area plumber, each aimed at a different town and built from one template with only the place name swapped. Area pages is true because the pages differ only by place.",
+					"pages": [
+						{
+							"place": "Airway Heights",
+							"areaSpecific": false,
+							"reason": "Only the place name is swapped into the template; no local content of its own.",
+							"quote": null
+						},
+						{
+							"place": "Colbert",
+							"areaSpecific": false,
+							"reason": "Only the place name is swapped into the template; no local content of its own.",
+							"quote": null
+						},
+						{
+							"place": "Liberty Lake",
+							"areaSpecific": false,
+							"reason": "Only the place name is swapped into the template; no local content of its own.",
+							"quote": null
+						},
+						{
+							"place": "Newman Lake",
+							"areaSpecific": false,
+							"reason": "Its only own line is the shared technician paragraph with the town name, which is generic and says nothing local.",
+							"quote": null
+						},
+						{
+							"place": "Otis Orchards",
+							"areaSpecific": false,
+							"reason": "Only the place name is swapped into the template; no local content of its own.",
+							"quote": null
+						},
+						{
+							"place": "Spokane Valley",
+							"areaSpecific": false,
+							"reason": "Only the place name is swapped into the template; no local content of its own.",
+							"quote": null
+						}
+					]
+				},
+				"plumbing-7": {
+					"areaPages": true,
+					"reason": "Six pages for the same plumbing company, each aimed at a different Washington town (Chattaroy, Clayton, Four Lakes, Liberty Lake, Reardon, Spokane). They share identical text with only the place name swapped, so they are area pages.",
+					"pages": [
+						{
+							"place": "Chattaroy",
+							"areaSpecific": false,
+							"reason": "Only the place name is swapped into generic text and the footer; there are no local jobs, conditions or terms.",
+							"quote": null
+						},
+						{
+							"place": "Clayton",
+							"areaSpecific": false,
+							"reason": "Every line is shared template text with the town name swapped in; nothing is specific to Clayton.",
+							"quote": null
+						},
+						{
+							"place": "Four Lakes",
+							"areaSpecific": false,
+							"reason": "The footer only swaps in the town name and repeats the Spokane Valley office; there is no local content.",
+							"quote": null
+						},
+						{
+							"place": "Liberty Lake",
+							"areaSpecific": false,
+							"reason": "The footer only swaps in the town name and repeats the Spokane Valley office; there is no local content.",
+							"quote": null
+						},
+						{
+							"place": "Reardon",
+							"areaSpecific": false,
+							"reason": "Every line is shared template text with the town name swapped in; nothing is specific to Reardon.",
+							"quote": null
+						},
+						{
+							"place": "Spokane",
+							"areaSpecific": false,
+							"reason": "Every line is shared template text with the city name swapped in; nothing is specific to Spokane.",
+							"quote": null
+						}
+					]
+				},
+				"plumbing-4": {
+					"areaPages": true,
+					"reason": "Six ZIP-code pages for one plumbing company, each aimed at a different place (Bardstown, Pewee Valley, South Louisville, Jacobs/Hazelwood, Middletown/East End, Corydon IN). Each has its own sections on local housing, ground conditions and plumbing problems, so these are area pages.",
+					"pages": [
+						{
+							"place": "Bardstown (40004)",
+							"areaSpecific": true,
+							"reason": "Describes Bardstown's historic homes near Court Square, karst limestone, clay, hard water and rural well/septic properties, tied to the plumbing problems found there.",
+							"quote": "The historic streets near Court Square are shaded by oaks, maples, sycamores, and hackberries that have grown for generations."
+						},
+						{
+							"place": "Pewee Valley (40056)",
+							"areaSpecific": true,
+							"reason": "Covers Pewee Valley's Victorian homes, tree-lined historic lots, KY-146 crawl space ranches, limestone and moderately hard water, all tied to plumbing problems.",
+							"quote": "Pewee Valley is known for its trees. Towering oaks, maples, and beeches have shaded its streets and big historic lots for well over a…"
+						},
+						{
+							"place": "South Louisville (40208)",
+							"areaSpecific": true,
+							"reason": "Gives real local detail on student rentals near UofL, shotgun homes, galvanized pipes, semester move-in call spikes and Derby week.",
+							"quote": "We see a rise in calls around semester move-in and move-out each year, when landlords want leaks fixed and drains cleared before new tenants…"
+						},
+						{
+							"place": "Jacobs and Hazelwood (40215)",
+							"areaSpecific": true,
+							"reason": "Describes post-war ranches, slab and crawl space leaks, and water heaters squeezed into small utility closets in this area.",
+							"quote": "Many ranches tucked their tanks into tight utility closets or hallway nooks that were sized for smaller units."
+						},
+						{
+							"place": "Middletown and East End (40245)",
+							"areaSpecific": true,
+							"reason": "Covers East End housing eras, Louisville Water and MSD sewer lateral ownership, and finished basements with ejector and sump pumps.",
+							"quote": "Most homes in 40245 are on Louisville Water and MSD sewer."
+						},
+						{
+							"place": "Corydon, IN (47112)",
+							"areaSpecific": true,
+							"reason": "Focuses on Harrison County's rocky karst soil, shallow water lines, freezing pipes under manufactured homes, wells and septic.",
+							"quote": "Rocky soil makes it harder to bury water lines deep, so some lines run shallower than they should."
+						}
+					]
+				},
+				"plumbing-5": {
+					"areaPages": true,
+					"reason": "Six service-area pages for one Raleigh-based company, each aimed at a different Wake County town on a shared template, so they are area pages. Each has its own local paragraph, so the question is whether that paragraph ties housing and service needs to the place.",
+					"pages": [
+						{
+							"place": "Apex",
+							"areaSpecific": true,
+							"reason": "Describes Apex's mix of historic downtown homes, 1990s subdivisions and new construction, and ties each to the services needed.",
+							"quote": "historic homes downtown, 1990s subdivisions off Ten-Ten Road and US-64, and brand-new neighborhoods still under construction toward Holly Springs and New Hill."
+						},
+						{
+							"place": "Cary",
+							"areaSpecific": true,
+							"reason": "Explains that Cary's 1980s-2000s housing means second or third HVAC systems and aging original water heaters and plumbing, and names neighborhoods.",
+							"quote": "Much of the town was built between the 1980s and early 2000s, which means a lot of homes are on their second or third…"
+						},
+						{
+							"place": "Fuquay-Varina",
+							"areaSpecific": true,
+							"reason": "Mentions well pump and septic issues on properties outside town limits and the older homes and subdivisions in the area, relevant to the services.",
+							"quote": "well pump and septic issues on properties outside town limits, AC and heat pump replacements, and generator installs"
+						},
+						{
+							"place": "Holly Springs",
+							"areaSpecific": true,
+							"reason": "Explains that Holly Springs' newness means first-generation HVAC systems and water heaters are reaching replacement age, and names neighborhoods.",
+							"quote": "A town this new means a wave of first-generation HVAC systems and water heaters hitting replacement age at once."
+						},
+						{
+							"place": "Rolesville",
+							"areaSpecific": true,
+							"reason": "Ties Rolesville's rapid growth and homes built in the last twenty years to first-generation systems nearing replacement and demand for generators, EV chargers and filtration.",
+							"quote": "Newer homes mean first-generation HVAC systems and water heaters approaching replacement, plus demand for generators, EV chargers and water filtration."
+						},
+						{
+							"place": "Wendell",
+							"areaSpecific": true,
+							"reason": "Describes Wendell's mix of historic homes, Wendell Falls and rural properties, with well pump and septic work for the rural ones.",
+							"quote": "It pairs a historic downtown and older homes with Wendell Falls, one of the largest new communities in the county, and rural properties in…"
+						}
+					]
+				},
+				"plumbing-8": {
+					"areaPages": true,
+					"reason": "Four Louisville-area plumbing pages from one template, each for a different neighborhood or city (Buechel, Middletown, Okolona, St Matthews), so they are area pages. Each page's own text is only generic place description, tourism and moving filler, with nothing about plumbing work in that place.",
+					"pages": [
+						{
+							"place": "Buechel",
+							"areaSpecific": false,
+							"reason": "Own text is generic neighborhood description, attractions and moving filler with no plumbing-relevant local detail, jobs, codes or service terms.",
+							"quote": null
+						},
+						{
+							"place": "Middletown",
+							"areaSpecific": false,
+							"reason": "Population, history, parks and visitor info are unrelated to plumbing, and nothing describes work or conditions in Middletown.",
+							"quote": null
+						},
+						{
+							"place": "Okolona",
+							"areaSpecific": false,
+							"reason": "Only generic neighborhood, attractions and commute filler, with nothing tied to plumbing service in Okolona.",
+							"quote": null
+						},
+						{
+							"place": "St Matthews",
+							"areaSpecific": false,
+							"reason": "Describes the city, festival and attractions but nothing about plumbing jobs, local problems, codes or service terms there.",
+							"quote": null
+						}
+					]
+				},
+				"plumbing-10": {
+					"areaPages": true,
+					"reason": "Four franchise location pages for Ohio towns share one template with only the town name swapped, plus lists of nearby towns and generic reviews. Each targets a different place, so they are area pages.",
+					"pages": [
+						{
+							"place": "Adamsville",
+							"areaSpecific": false,
+							"reason": "Its only own content is a list of nearby towns; nothing describes plumbing work or conditions in Adamsville.",
+							"quote": null
+						},
+						{
+							"place": "Hanoverton",
+							"areaSpecific": false,
+							"reason": "Its own lines are a long list of nearby towns, a phone number and generic reviews that never mention Hanoverton or describe local conditions.",
+							"quote": null
+						},
+						{
+							"place": "Lockbourne",
+							"areaSpecific": false,
+							"reason": "Every line is shared template text with the town name swapped in.",
+							"quote": null
+						},
+						{
+							"place": "New Albany",
+							"areaSpecific": false,
+							"reason": "Every line is shared template text with the town name swapped in.",
+							"quote": null
+						}
+					]
+				},
+				"plumbing-11": {
+					"areaPages": true,
+					"reason": "Three backflow prevention pages that differ only by the place name (Bon Air, Highland Springs, West End) in the same Virginia service area, so they are area pages. None has any text of its own.",
+					"pages": [
+						{
+							"place": "Bon Air",
+							"areaSpecific": false,
+							"reason": "The page has no unique text; only the place name is swapped into the shared template.",
+							"quote": null
+						},
+						{
+							"place": "Highland Springs",
+							"areaSpecific": false,
+							"reason": "The page has no unique text; only the place name is swapped into the shared template.",
+							"quote": null
+						},
+						{
+							"place": "West End",
+							"areaSpecific": false,
+							"reason": "The page has no unique text; only the place name is swapped into the shared template.",
+							"quote": null
+						}
+					]
+				},
+				"plumbing-9": {
+					"areaPages": true,
+					"reason": "Six pages for one Ohio plumber, each aimed at a different city (Beavercreek, Brookville, Kettering, Miamisburg, Riverside, Trenton) on the same template. The only differences are city names and filler about each city's parks, history and population.",
+					"pages": [
+						{
+							"place": "Beavercreek",
+							"areaSpecific": false,
+							"reason": "Own text covers parks and population plus a generic service list, with no local plumbing jobs, conditions or terms.",
+							"quote": null
+						},
+						{
+							"place": "Brookville",
+							"areaSpecific": false,
+							"reason": "It has city history, population and a tornado mention, but nothing ties these to plumbing work or customers there.",
+							"quote": null
+						},
+						{
+							"place": "Kettering",
+							"areaSpecific": false,
+							"reason": "It covers the inventor, parks and venues, which is filler unrelated to plumbing service in Kettering.",
+							"quote": null
+						},
+						{
+							"place": "Miamisburg",
+							"areaSpecific": false,
+							"reason": "It is local history and industry filler plus a generic services pitch, with no local plumbing detail.",
+							"quote": null
+						},
+						{
+							"place": "Riverside",
+							"areaSpecific": false,
+							"reason": "It covers city geography, boundaries and the Air Force museum, with no plumbing-relevant local information.",
+							"quote": null
+						},
+						{
+							"place": "Trenton",
+							"areaSpecific": false,
+							"reason": "It has history, parks and population, plus generic pricing and satisfaction claims that apply everywhere.",
+							"quote": null
+						}
+					]
+				},
+				"plumbing-12": {
+					"areaPages": true,
+					"reason": "These are state-level location directory pages for a plumbing franchise, each aimed at a different state (Alaska, Connecticut, Iowa, Mississippi, Utah) with the same template text. The only differences are lists of cities, so they are area pages with no local content.",
+					"pages": [
+						{
+							"place": "Alaska",
+							"areaSpecific": false,
+							"reason": "Only the state name is swapped in and two towns are listed, with nothing about plumbing in Alaska.",
+							"quote": null
+						},
+						{
+							"place": "Connecticut",
+							"areaSpecific": false,
+							"reason": "Its only unique content is a long list of Connecticut towns, which does not count as local information.",
+							"quote": null
+						},
+						{
+							"place": "Iowa",
+							"areaSpecific": false,
+							"reason": "Its only unique content is a list of Iowa cities, with no local detail about service or conditions.",
+							"quote": null
+						},
+						{
+							"place": "Mississippi",
+							"areaSpecific": false,
+							"reason": "Its only unique content is a list of Mississippi towns, with no local detail about service or conditions.",
+							"quote": null
+						},
+						{
+							"place": "Utah",
+							"areaSpecific": false,
+							"reason": "Its only unique content is a list of Utah cities, with no local detail about service or conditions.",
+							"quote": null
+						}
+					]
+				},
+				"pool-service-2": {
+					"areaPages": true,
+					"reason": "Four suburb pages (Dutton Park, Holland Park, Norman Park, Sinnamon Park) for one Brisbane pool service business, identical apart from the suburb name, so they are aimed at different places.",
+					"pages": [
+						{
+							"place": "Dutton Park",
+							"areaSpecific": false,
+							"reason": "Only the suburb name is swapped into generic sentences, and the 'South Brisbane conditions' line names no actual local condition.",
+							"quote": null
+						},
+						{
+							"place": "Holland Park",
+							"areaSpecific": false,
+							"reason": "All of its text is shared template text with the suburb name swapped in, and it has no local detail.",
+							"quote": null
+						},
+						{
+							"place": "Norman Park",
+							"areaSpecific": false,
+							"reason": "All of its text is shared template text with the suburb name swapped in, and it has no local detail.",
+							"quote": null
+						},
+						{
+							"place": "Sinnamon Park",
+							"areaSpecific": false,
+							"reason": "All of its text is shared template text with the suburb name swapped in, and it has no local detail.",
+							"quote": null
+						}
+					]
+				},
+				"pool-service-1": {
+					"areaPages": true,
+					"reason": "Three pages for the same pool service company, each aimed at a different place (Lakewood Ranch, Palmer Ranch, Siesta Key) on a shared template, so these are area pages.",
+					"pages": [
+						{
+							"place": "Lakewood Ranch",
+							"areaSpecific": true,
+							"reason": "Has a section on new-construction pools in this master-planned community, with startup steps for new plaster and equipment commissioning that fit the area's new housing.",
+							"quote": "Lakewood Ranch is one of the fastest-growing master-planned communities in the country, and many of its pools are brand new."
+						},
+						{
+							"place": "Palmer Ranch",
+							"areaSpecific": true,
+							"reason": "Ties its renovation pitch to Palmer Ranch's housing stock built in the 1990s and 2000s, which is relevant to resurfacing and upgrades, though the claim is brief.",
+							"quote": "Many of the beautiful homes in Palmer Ranch were built in the 1990s and 2000s."
+						},
+						{
+							"place": "Siesta Key",
+							"areaSpecific": true,
+							"reason": "Describes how salt air and coastal conditions wear on pool surfaces and equipment on the island, which is a real local problem tied to the service.",
+							"quote": "the equipment is struggling against the salt air, it's time for an upgrade."
+						}
+					]
+				},
+				"roofing-1": {
+					"areaPages": true,
+					"reason": "Three county service-area pages for the same Ohio roofer, identical except for the county name and a short list of nearby counties and cities, so each page targets a different place.",
+					"pages": [
+						{
+							"place": "Delaware County, Ohio",
+							"areaSpecific": false,
+							"reason": "Its only unique content is a list of nearby counties and cities, with no local jobs, conditions, codes or other detail.",
+							"quote": null
+						},
+						{
+							"place": "Franklin County, Ohio",
+							"areaSpecific": false,
+							"reason": "Its only unique content is a list of nearby counties and cities, with nothing true of Franklin County for roofing.",
+							"quote": null
+						},
+						{
+							"place": "Muskingham County, Ohio",
+							"areaSpecific": false,
+							"reason": "Its only unique content is a list of nearby towns and counties, with no local roofing detail.",
+							"quote": null
+						}
+					]
+				},
+				"roofing-2": {
+					"areaPages": true,
+					"reason": "The pages sit under /service-areas/ and each names a different Indiana town (Alexandria, Beech Grove, Fishers, Indianapolis, New Palestine, Plainfield), but they also differ by service. Each is aimed at a particular place, so they count as area pages, and the question is whether each adds anything true of its place.",
+					"pages": [
+						{
+							"place": "Alexandria, IN",
+							"areaSpecific": false,
+							"reason": "It mentions Madison County storms and the 'Small Town USA' nickname, but the weather is generic Indiana weather and the rest is the place name swapped into generic text.",
+							"quote": null
+						},
+						{
+							"place": "Beech Grove, IN",
+							"areaSpecific": false,
+							"reason": "It describes Beech Grove's older homes and established neighborhoods in relation to siding, but the content is generic and could apply to any older suburb.",
+							"quote": null
+						},
+						{
+							"place": "Fishers, IN",
+							"areaSpecific": false,
+							"reason": "It is generic wind damage copy with the town name swapped in; no local jobs, codes or conditions.",
+							"quote": null
+						},
+						{
+							"place": "Indianapolis, IN",
+							"areaSpecific": false,
+							"reason": "It is generic attic insulation copy with the city name inserted; nothing specific to Indianapolis.",
+							"quote": null
+						},
+						{
+							"place": "New Palestine, IN",
+							"areaSpecific": false,
+							"reason": "It is generic roof repair copy with the town name swapped in; no local detail.",
+							"quote": null
+						},
+						{
+							"place": "Plainfield, IN",
+							"areaSpecific": false,
+							"reason": "It is generic commercial roofing copy; the Indianapolis Apartment Association membership is not specific to Plainfield.",
+							"quote": null
+						}
+					]
+				},
+				"roofing-4": {
+					"areaPages": true,
+					"reason": "Three roofing pages from one Iowa contractor, each aimed at a different city (Adel, Marshalltown, Osceola) with the same template and a swapped place name, so they are area pages. Each has its own local paragraphs, but the depth varies.",
+					"pages": [
+						{
+							"place": "Adel",
+							"areaSpecific": true,
+							"reason": "Describes Adel's housing mix (Craftsman homes near the courthouse, newer ranches) and Dallas County growth, and answers a county-coverage question, which gives local context tied to roofing jobs.",
+							"quote": "There's Craftsman homes near the courthouse and newer $350K ranches on the south side."
+						},
+						{
+							"place": "Marshalltown",
+							"areaSpecific": true,
+							"reason": "Covers the 2018 tornado and 2020 derecho, their effect on local roofs, failed patch repairs, and insurance questions for older storm damage, all directly relevant to roofing there.",
+							"quote": "Some properties got quick repairs that are already failing. If your roof was patched after either event and is showing problems"
+						},
+						{
+							"place": "Osceola",
+							"areaSpecific": true,
+							"reason": "Mentions Osceola's older housing stock, hail exposure and southern service radius, which is thin but gives some local detail relevant to roofing.",
+							"quote": "Affordable doesn't mean immune to hail. The residential core has older housing stock that needs attention"
+						}
+					]
+				},
+				"roofing-3": {
+					"areaPages": true,
+					"reason": "Six pages for roof replacement in different cities named Garden City in different states, with shared template text and only the state and ZIP changing, so they target different places.",
+					"pages": [
+						{
+							"place": "Garden City, AL",
+							"areaSpecific": false,
+							"reason": "Only the state name and ZIP codes differ; no local detail about work or conditions in Garden City, AL.",
+							"quote": null
+						},
+						{
+							"place": "Garden City, CO",
+							"areaSpecific": false,
+							"reason": "Adds a generic fastening line labeled 'county-aware' with no actual local code or fact, plus a ZIP.",
+							"quote": null
+						},
+						{
+							"place": "Garden City, KS",
+							"areaSpecific": false,
+							"reason": "Contains Wikipedia-style city facts, a list of unrelated towns, and fake-looking business listings, none describing real local roofing work.",
+							"quote": null
+						},
+						{
+							"place": "Garden City, MN",
+							"areaSpecific": false,
+							"reason": "A one-line generic testimonial and a ZIP code, with nothing tied to the place.",
+							"quote": null
+						},
+						{
+							"place": "Garden City, SC",
+							"areaSpecific": false,
+							"reason": "Census and geography filler, a town list, and generic listings with no local roofing detail.",
+							"quote": null
+						},
+						{
+							"place": "Garden City, TX",
+							"areaSpecific": false,
+							"reason": "Extra generic warranty, inspection and skylight lines that are not specific to Texas, plus a ZIP.",
+							"quote": null
+						}
+					]
+				},
+				"roofing-5": {
+					"areaPages": true,
+					"reason": "Six city pages for Redwing Roofing, each aimed at a different South Plains town, built from one template with the town name swapped. So these are area pages, and what matters is whether each page adds anything true and relevant to roofing in that town.",
+					"pages": [
+						{
+							"place": "Abernathy",
+							"areaSpecific": false,
+							"reason": "Own text is mostly the template with Abernathy swapped in; the I-27 location, the Antelopes and 'farming town' are generic color or filler, with no local roofing detail, job or service term.",
+							"quote": null
+						},
+						{
+							"place": "Brownfield",
+							"areaSpecific": false,
+							"reason": "Terry County, the Cubs and cotton-and-oil grit are town flavor, not roofing facts, jobs or terms specific to Brownfield.",
+							"quote": null
+						},
+						{
+							"place": "Idalou",
+							"areaSpecific": false,
+							"reason": "Describes the cotton country and Wildcats, but nothing about roofing work, codes, jobs or service terms in Idalou; the image shows a Lubbock home.",
+							"quote": null
+						},
+						{
+							"place": "Levelland",
+							"areaSpecific": false,
+							"reason": "Mentions Hockley County, the Lobos, South Plains College and the Llano Estacado, but these are filler with no local roofing detail or job.",
+							"quote": null
+						},
+						{
+							"place": "Shallowater",
+							"areaSpecific": false,
+							"reason": "Mustangs, FM 179 and 'tight-knit town' are color only, with no Shallowater jobs, codes or roofing-specific local information.",
+							"quote": null
+						},
+						{
+							"place": "Wolfforth",
+							"areaSpecific": true,
+							"reason": "Includes a review from a Wolfforth customer about a roof replacement there and a note on fast-growing new builds with older streets near Frenship, though the review is fairly generic.",
+							"quote": "I recently hired Redwing Services for a roof replacement in Wolfforth, and I couldn't be happier."
+						}
+					]
+				},
+				"tree-service-1": {
+					"areaPages": true,
+					"reason": "Six pages for different cities named Garden City in different US states, all from one template with only the state swapped and no local content. The pages target different places, so areaPages is true, but none add anything real for their place.",
+					"pages": [
+						{
+							"place": "Garden City, Alabama",
+							"areaSpecific": false,
+							"reason": "Only a ZIP code line differs; everything else is the shared template.",
+							"quote": null
+						},
+						{
+							"place": "Garden City, Colorado",
+							"areaSpecific": false,
+							"reason": "Only a ZIP code and a generic line about neighbors differ; nothing local to the service.",
+							"quote": null
+						},
+						{
+							"place": "Garden City, Kansas",
+							"areaSpecific": false,
+							"reason": "Adds Wikipedia-style population and landmark facts, a list of unrelated towns, and fake-looking business listings, none tied to local tree work.",
+							"quote": null
+						},
+						{
+							"place": "Garden City, Minnesota",
+							"areaSpecific": false,
+							"reason": "Only a ZIP code line differs from the template.",
+							"quote": null
+						},
+						{
+							"place": "Garden City, South Carolina",
+							"areaSpecific": false,
+							"reason": "Adds census and geography facts, a list of unrelated towns, and placeholder business listings; the storm paragraph is generic and says nothing about the coast.",
+							"quote": null
+						},
+						{
+							"place": "Garden City, Texas",
+							"areaSpecific": false,
+							"reason": "Own lines are generic service copy plus a ZIP code, with nothing specific to the place.",
+							"quote": null
+						}
+					]
+				},
+				"tree-service-2": {
+					"areaPages": true,
+					"reason": "Six location pages for a tree-care company, each aimed at a different town in a different state and built from one template, so they are area pages. Each swaps in the town, nearby towns, a branch office and a short list of local pests.",
+					"pages": [
+						{
+							"place": "Abernathy, TX",
+							"areaSpecific": true,
+							"reason": "It has a local paragraph on how hot, humid summers and storms affect trees, and lists local conditions such as cotton root rot and hypoxylon canker.",
+							"quote": "common tree diseases, insects, and conditions we treat in Abernathy include: hypoxylon canker, cotton root rot, and june beetles (white grubs)."
+						},
+						{
+							"place": "Califon, NJ",
+							"areaSpecific": false,
+							"reason": "It only adds a nearby-town list, the branch office and a short pest list in a template sentence, with no real local explanation or work.",
+							"quote": null
+						},
+						{
+							"place": "Hastings, MN",
+							"areaSpecific": false,
+							"reason": "It only has a town list, the branch office and a template pest list, with no local explanation or jobs.",
+							"quote": null
+						},
+						{
+							"place": "Los Altos, CA",
+							"areaSpecific": true,
+							"reason": "It has a local paragraph on summer heat, drought and temperature swings and how they stress trees, plus local pests such as armillaria root rot.",
+							"quote": "understands the challenges Los Altos’s intense summer heat, drought conditions, and harsh winter weather may present to your trees and plants."
+						},
+						{
+							"place": "Riverside, RI",
+							"areaSpecific": false,
+							"reason": "It only has a nearby-town list, the branch office and a template pest list, with nothing explaining local conditions or work.",
+							"quote": null
+						},
+						{
+							"place": "Sussex, WI",
+							"areaSpecific": false,
+							"reason": "It only has a town list, the branch office and a template pest list, with no local detail beyond swapped names.",
+							"quote": null
+						}
+					]
+				},
+				"roofing-6": {
+					"areaPages": true,
+					"reason": "These are city landing pages for one roofing company (Des Moines, Kansas City, Liberty, Oklahoma City, Springfield, Swansea), each aimed at a different place from a shared template, so they are area pages. Several add real local content such as county storm logs with dated events, but others only swap the place name.",
+					"pages": [
+						{
+							"place": "Des Moines, IA",
+							"areaSpecific": true,
+							"reason": "It has a Polk County storm log with dated hail and wind events at named local spots, plus a local office in Urbandale, which is real local detail.",
+							"quote": "Sep 8, 2026 | High wind | Des Moines airport | 66 mph gust | NWS Des Moines |"
+						},
+						{
+							"place": "Kansas City, MO",
+							"areaSpecific": true,
+							"reason": "It has a Jackson County storm log with dated events at named local places, which other pages don't have.",
+							"quote": "Jun 13, 2026 | High wind | near Lake Tapawingo | 60 mph gust | NWS Kansas City |"
+						},
+						{
+							"place": "Liberty, MO",
+							"areaSpecific": false,
+							"reason": "It is mostly generic service text with the town name swapped in; the Clay County weather remarks are vague and it has no local jobs or data.",
+							"quote": null
+						},
+						{
+							"place": "Oklahoma City, OK",
+							"areaSpecific": true,
+							"reason": "It has an Oklahoma County storm log with dated hail and wind events at named nearby towns.",
+							"quote": "Nov 22, 2026 | High wind | near Bethany | 66 mph gust | NWS Norman |"
+						},
+						{
+							"place": "Springfield, MO",
+							"areaSpecific": true,
+							"reason": "It shows photos of Springfield jobs, a Greene County storm log, and local landmarks tied to the work.",
+							"quote": "From the older homes near Missouri State to the newer subdivisions south of James River Freeway, our Springfield crew is usually on a roof…"
+						},
+						{
+							"place": "Swansea, IL",
+							"areaSpecific": true,
+							"reason": "It has a St. Clair County storm log with dated hail and wind events at named places such as Belleville.",
+							"quote": "Apr 27, 2026 | Hail | near Belleville | 1 in. | NWS St. Louis |"
+						}
+					]
+				},
+				"water-damage-1": {
+					"areaPages": true,
+					"reason": "Four water damage restoration pages for Ankeny, Clive, Johnston and Waukee, each aimed at a different Des Moines-metro city, so they are area pages. The pages differ in how much local content they carry.",
+					"pages": [
+						{
+							"place": "Ankeny",
+							"areaSpecific": false,
+							"reason": "Mostly generic newer-home sump pump and plumbing content plus history and population filler, with Uptown older buildings and neighborhood names but no real local job, code or condition specific to Ankeny.",
+							"quote": null
+						},
+						{
+							"place": "Clive",
+							"areaSpecific": true,
+							"reason": "Describes Walnut Creek flooding, documented repetitive flooding near University Boulevard, city buyouts, and Category 3 handling of creek water, all tied to the service and to Clive.",
+							"quote": "The city has also documented repetitive flooding in the University Boulevard area, including a significant event in 2018, and has been buying out flood-prone…"
+						},
+						{
+							"place": "Johnston",
+							"areaSpecific": true,
+							"reason": "Includes drive distances from the shop, housing stock by neighborhood, Beaver Creek water entry, and a recent water job example (from neighboring Windsor Heights, but it describes the work).",
+							"quote": "A pump that fails in a storm or a power outage can soak a finished basement, which is common in newer Johnston subdivisions."
+						},
+						{
+							"place": "Waukee",
+							"areaSpecific": false,
+							"reason": "Only generic newer-home water loss statements, history and growth statistics, and a general service area sentence, with nothing specific to Waukee jobs or conditions.",
+							"quote": null
+						}
+					]
+				},
+				"water-damage-2": {
+					"areaPages": true,
+					"reason": "These are franchise location pages for Pennsylvania towns (Bristol, Delmont, Latrobe, Telford) built from one template with only the town name and lists of nearby towns changed, so they are aimed at different places.",
+					"pages": [
+						{
+							"place": "Bristol, PA",
+							"areaSpecific": false,
+							"reason": "Only the town name is swapped into generic text, and its own lines are just a list of nearby towns (and not even nearby ones), with no local detail.",
+							"quote": null
+						},
+						{
+							"place": "Delmont, PA",
+							"areaSpecific": false,
+							"reason": "Own content is the franchise name, a generic biohazard heading and a list of nearby towns, with no local jobs, conditions or rules.",
+							"quote": null
+						},
+						{
+							"place": "Latrobe, PA",
+							"areaSpecific": false,
+							"reason": "Own content is the franchise name and address in the footer plus a long list of towns, with no local detail about work or conditions.",
+							"quote": null
+						},
+						{
+							"place": "Telford, PA",
+							"areaSpecific": false,
+							"reason": "Only the town name is swapped in and the own lines are a list of towns, with nothing local about the service.",
+							"quote": null
+						}
+					]
+				}
+			}
+		}
+	]
+}
