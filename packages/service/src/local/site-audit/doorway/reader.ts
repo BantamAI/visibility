@@ -32,16 +32,24 @@ export interface ClusterReading {
 
 const h1Of = (text: string) => /^# (.+)$/m.exec(text)?.[1]?.trim() ?? "";
 
+function lastWordAt(parts: readonly string[]): number {
+	let at = parts.length - 1;
+	while (at >= 0 && (parts[at] as string).trim() === "") at--;
+	return at;
+}
+
 function masker(terms: ReadonlySet<string>): (line: string) => string {
 	return (line) => {
 		const out: string[] = [];
 		for (const token of line.split(/([\p{L}\p{N}]+)/u)) {
-			if (terms.has(token.toLowerCase())) {
-				// A place of several words ("San Ramon", "St Louis") becomes one mark.
-				const last = out.findLastIndex((part) => part.trim() !== "");
-				if (out[last] === PLACE_MARK) out.length = last + 1;
-				else out.push(PLACE_MARK);
-			} else out.push(token);
+			if (!terms.has(token.toLowerCase())) {
+				out.push(token);
+				continue;
+			}
+			// A place of several words ("San Ramon", "St Louis") becomes one mark.
+			const last = lastWordAt(out);
+			if (out[last] === PLACE_MARK) out.length = last + 1;
+			else out.push(PLACE_MARK);
 		}
 		return out.join("");
 	};
