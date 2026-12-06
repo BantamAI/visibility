@@ -407,6 +407,13 @@
       "when": 1796510439642,
       "tag": "0057_site_audit_monthly",
       "breakpoints": true
+    },
+    {
+      "idx": 58,
+      "version": "7",
+      "when": 1796515369892,
+      "tag": "0058_site_fix_actions",
+      "breakpoints": true
     }
   ]
 }
